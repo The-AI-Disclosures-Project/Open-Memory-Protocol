@@ -124,6 +124,7 @@ Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.m
   <a href="https://www.mastercard.com/"><img src="media/supported-by/mastercard.svg" alt="Mastercard" height="52"></a>
   <a href="https://huggingface.co/"><img src="media/supported-by/huggingface.svg" alt="Hugging Face" height="52"></a>
   <a href="https://www.oreilly.com/"><img src="media/supported-by/oreilly.svg" alt="O'Reilly Media" height="52"></a>
+  <a href="https://www.baseten.co/"><img src="media/supported-by/baseten.svg" alt="Baseten" height="52"></a>
   <a href="https://www.langchain.com/"><img src="media/supported-by/langchain.svg" alt="LangChain" height="52"></a>
   <a href="https://neo4j.com/"><img src="media/supported-by/neo4j.svg" alt="Neo4j" height="52"></a>
   <a href="https://www.pinecone.io/"><img src="media/supported-by/pinecone.svg" alt="Pinecone" height="52"></a>
