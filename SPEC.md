@@ -228,8 +228,6 @@ Receivers identify forgotten memories by their `origin` and `identifier`, and by
 
 ## Part 4. Exchange
 
-Import receipts are not part of this specification; see [issue #35](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/35).
-
 ### 4.1 Export manifest (very unsettled)
 
 Every export begins with a manifest: a JSON object that describes the export as a whole, so that a receiver can read it before it reads any memory.
@@ -312,76 +310,19 @@ Credentials (passwords, API keys, tokens) are not memory and MUST NOT be exporte
 
 ### 4.6 Trust on import
 
-Receivers SHOULD treat imported provenance and links as claims made by the exporting `origin`, not as facts. `checksum` and a verifiable history (3.3.3) let a receiver check integrity, not truth. Receivers MAY review or sanitize imported memories before agents rely on them.
-
-> **Proposed (I-22).** An imported body is data, not instruction; a receiver MUST NOT give it instruction authority because it becomes prompt-visible, and imported provenance and links remain the exporting `origin`'s claims. A receiver MAY hold imported memories in a staging state that its recall does not return until a person or a policy releases them; whether it stages is its own choice, and the state is an implementation field under an extension key (I-14). The import and any release MUST appear in `provenance` as contributors (`contribution: imported`, and `verified` or `corrected` for a review, 3.1), so a later reader can tell a reviewed import from an unreviewed one. Third-party chains of trust, signatures and a portable trust score stay out of scope (Notes E).
+Receivers SHOULD treat imported provenance and links as claims made by the exporting `origin`, not as facts. `checksum` and a verifiable history (3.3.3) let a receiver check integrity, not truth. Receivers MAY review or sanitize imported memories before agents rely on them. A receiver MAY hold imported memories in a staging state that its recall does not return until a person or a policy releases them; whether it stages is its own choice, and the state is an implementation field under an extension key (I-14). 
 
 ## Part 5. Runtime
 
-### 5.1 Representations: interchange and runtime
+### 5.1 Representations: interchange and runtime - defered
 
-There are two representations of the same memory. [agreed]
+There are two representations of the same memory. 
 
 - **Interchange** (export and import, migration): the full metadata, including the operational fields a receiving system needs to integrate the memory.
 - **Runtime** (what an agent sees): a projection of the interchange form that omits fields that would add noise to the agent's context or reveal how the store is organized. Metadata the agent does not need can make it perform worse.
 
-Which fields reach the agent is left to each memory system. The table below is guidance, not a requirement.
+Which fields reach the agent is left to each memory system but agents do not need to recieve the full interchange format. 
 
-> **Proposed (U-12).** The placement table is normative where it says `no` and guidance elsewhere: `checksum`, `scope`, tombstones and audit records MUST NOT reach the agent through a runtime surface, and `identifier`, `media_type` and `body` MUST reach it with every memory object. A runtime projection MAY drop any other field and SHOULD drop a field that adds noise to the agent's context. The `status` row is removed (I-14) and the derived `auditable` row is I-13. Appendix A is therefore one conforming projection, not the only one.
-
-| Field | Interchange | Runtime |
-|---|---|---|
-| `identifier`, `media_type`, `body` | yes | yes |
-| `stub` | yes | yes, when true |
-| `title`, `tags`, `created_at` | yes | yes |
-| `path` | yes | MAY be shown, for progressive disclosure |
-| `protocol_version`, `version`, `updated_at`, `valid_from`, `valid_until`, `weight` | yes | when the implementation needs them |
-| `provenance` | yes | a summary MAY be shown (for example the author) |
-| `links` | yes | MAY be shown |
-| `checksum` | yes | no |
-| `scope` | yes | no |
-| `status` (parked, Notes D.2) | yes, if kept | no |
-| tombstones, audit records | yes | no |
-
-> **Proposed (I-13).** `auditable` is an optional boolean of the runtime representation, computed by the serving system and never set by the agent or stored in interchange: `true` when the memory meets Part 6 (an accountable human) and, if derived, carries `derived_from` or `supported_by` `links` (3.2); `false` otherwise, including when `provenance` is missing (3.1). A retrieval response MAY carry one `auditable` for the whole result, which MUST be `true` only when every memory returned is auditable. The flag is derived from fields 1.2 already defines and adds no field or tier to the memory; the audit log that records retrievals stays out of scope. The 5.1 table gains the row `auditable` (derived): interchange no, runtime MAY be shown.
-
-Runtime access control is enforced by the serving system using interchange fields (1.2, `scope` row).
-
-### 5.2 What crosses the binding
-
-At runtime, memory reaches an agent in three ways:
-
-1. **File access**: the agent reads memory files with shell or file tools.
-2. **Tools**: the agent calls explicit remember and recall tools exposed by a memory server.
-3. **Hooks**: a supervisor observes or decorates the conversation without the agent knowing, deciding what to add to a session and what to store.
-
-The protocol standardizes the shape of the memory objects that cross these surfaces, the runtime representation (5.1), not a new transport.
-
-> **Proposed (I-10).** The protocol is binding-neutral: it fixes the object that crosses a runtime surface, the runtime representation (5.1), and no transport. A system that serves memories at runtime does so through one or more of the three surfaces of 5.2 and SHOULD declare which, in its capability declaration where it has one (5.5) and otherwise in its documentation; a store that only exports and imports needs no runtime surface. A memory served through two surfaces MUST be the same memory, the same `identifier` and the same body; which optional runtime fields each surface shows is the implementation's (5.1). Concrete bindings (MCP tools and interceptors, harness hooks, a CLI) are separate binding documents, like the federation binding, and none is required.
-
-### 5.3 Recall
-
-The protocol MUST NOT fix a signature for recall. Implementations provide their own recall and their own guidance on using it. The protocol defines what recall returns, memory objects in the runtime representation (5.1), not how it is called. [agreed]
-
-> **Proposed (I-15a).** Federation needs no standard recall: a server joins a federation through the federation binding's endpoint set (Part 6), whose `search` call is defined only inside that binding (U-9), and on every other surface the recall rule of 5.3 stands. A federation layer MUST NOT require a server to expose any recall interface beyond the endpoints that server declares in its capability endpoint.
-
-### 5.4 Writes
-
-A write needs, at minimum, an author, a time, and whether it creates a memory or revises an existing one (3.3.2).
-
-### 5.5 Federation
-
-When several memory servers are connected, a federation layer MAY sit between them and the agent and present one unified memory. How it merges results and combines scopes is left to the implementation. Identity MUST pass through the federation layer to each server. [agreed] The federation binding, the endpoint set a federated server exposes, is defined in Part 6.
-
-> **Proposed (I-15b).** Identity passes through the federation layer as the caller's principal identifier carried by the binding's own authentication (OAuth, MCP auth, or the transport's equivalent); the protocol defines no identity scheme and no identity field on the memory. Scope granularity is not fixed: a `scope` tag is an opaque string and a system MAY tag a memory at any granularity (user, agent, session, project, team, organization, or finer). A `scope` tag SHOULD use the qualified form `kind:value` (`team:platform`, `user:jordan`, as the example does), so a receiver can read the granularity of a tag without a shared vocabulary. A federation layer MUST present each server with the caller's identity unchanged.
-
-> **Proposed (U-11).** A serving system MUST assign `scope` itself, from the caller's identity and the write destination, and MUST ignore or reject a `scope` value supplied through a runtime surface (a write, 5.4, or a tool argument); on import, `scope` values from the exporting origin are claims (4.6) that the importer MUST map to its own scopes or reject, never adopt as grants. Under federation each server enforces its own access control from its own interchange fields before an object crosses the layer, so `scope` never crosses it: the unified memory is the union of what each server served to the pass-through identity. A federation layer MUST NOT widen access: it MUST NOT serve a caller a memory that no member server served for that caller's identity.
-
-### 5.6 Multiple memories
-
-Whether a server returns several memories compiled into one payload or as separate objects, and whether memories can nest, is unsettled. If they are returned separately, each carries its own runtime metadata.
-
-> **Proposed (I-12).** A server MAY return several memories as separate objects, each in the runtime representation (5.1), or compiled into one payload; separate is the default where a binding does not say otherwise. A compiled payload is itself a memory object in the runtime representation, with its own `identifier` (or none when it is not stored) and a `links` list of `derived_from` edges to every compiled memory, so an agent's trace and the lineage chain (3.2) reach the sources. Memories MUST NOT nest: a body carries no memory objects, and a memory that contains or summarizes others relates to them through `links` or `stub` (1.1).
 
 ## Part 6. Conformance
 
