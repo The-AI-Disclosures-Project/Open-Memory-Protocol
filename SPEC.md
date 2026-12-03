@@ -26,7 +26,7 @@ The table defines every standardized field within the Open Memory Protocol. Futu
 
 | Field | Type | Tier | Definition |
 |---|---|---|---|
-| `identifier` | string | required | Identifies the memory within its origin system. UUIDs are RECOMMENDED. MUST be unique among the memories in one export. |
+| `identifier` | string | required | Identifies the memory within its origin system. MUST be a UUID (RFC 9562) written in lowercase. MUST be unique among the memories in one export. Identifiers compare as exact strings: a receiver MUST NOT fold case, trim whitespace or normalize before comparing. |
 | `path` | string | optional | Where the memory sits in the origin store, as a relative path with `/` separators, for example `team/preferences/status.md`. A receiver MAY rebuild folder structure from it. |
 | `title` | string | optional | A human-readable label. May duplicate the body for fact-sized memories. |
 | `protocol_version` | string | optional | The version of this protocol the memory was written in. A receiver MUST import a memory whose `protocol_version` it does not recognise, and preserve the field. |
@@ -127,7 +127,7 @@ We therefore introduce the `provenance` field, which takes a list of contributor
 |---|---|---|
 | `id` | required | An identifier for the contributor (a person, an agent, a system). |
 | `kind` | required | `human`, `agent` or `system`. |
-| `contribution` | optional | What the contributor did, for example `authored`, `instructed`, `approved`, `edited`, `imported`, `verified`, `corrected`, `contradicted`. |
+| `contribution` | optional | What the contributor did, for example `authored`, `instructed`, `approved`, `edited`, `imported`, `verified`, `corrected`, `contradicted`, `redacted`. |
 | `ai_usage` | optional | How much AI was involved. Values to be aligned directly with EU AI Act terminology. |
 | `name` | optional | A name for the contributor, whether a human, an agent, a model or a system. |
 | `at` | optional | ISO 8601 timestamp for when this contributor acted. |
@@ -235,7 +235,7 @@ Every export begins with a manifest: a JSON object that describes the export as 
 | Field | Type | Tier | Definition |
 |---|---|---|---|
 | `protocol_version` | string | required | The version of this protocol the export follows. |
-| `origin` | string | required | An identifier generated once per store, for example `store:` followed by a UUID. `origin` plus `identifier` is the global key of a memory (1.2) and matches a tombstone to the memory it covers (3.3.5). A product or system name alone MUST NOT be used, since two stores of the same product would collide. |
+| `origin` | string | required | An identifier generated once per store, for example `store:` followed by a UUID. `origin` plus `identifier` is the global key of a memory (1.2) and matches a tombstone to the memory it covers (3.3.5). A product or system name alone MUST NOT be used, since two stores of the same product would collide. Compares as an exact string, like `identifier`. |
 | `origin_name` | string | optional | A human-readable name for the origin store. |
 | `exported_at` | ISO 8601 timestamp | required | The instant the export is as of (3.3.1). |
 | `profiles` | list of strings | optional | The profiles the export follows (Part 6). Absent means the minimal profile only. |
@@ -243,6 +243,7 @@ Every export begins with a manifest: a JSON object that describes the export as 
 | `intent` | string | required | The transfer intent: `copy`, `move` or `federation` (4.2). |
 | `media_types` | list of strings | optional | The body formats present in the export (1.2). |
 | `version_comparator` | string | optional | How `version` values in the export are ordered, for example `integer` or `semver`. Required when any memory carries `version` (3.3.1). |
+| `redacted` | boolean | optional | `true` when content was redacted before export (4.5). Absent means `false`. |
 | `extensions_required` | list of strings | optional | Extensions a receiver MUST understand to import this export. A receiver that does not understand one MUST reject the export or import it in a restricted state (4.6), never import it silently. |
 | `files` | list of file entries | bundle form | The files that carry the records (below). |
 | `tombstones` | list of tombstone records | inline form | The tombstones of 3.3.5. |
@@ -306,7 +307,9 @@ A link (3.2) is dangling when the receiver cannot resolve it: the target was lef
 
 ### 4.5 Credentials
 
-Credentials (passwords, API keys, tokens) are not memory and MUST NOT be exported as memory.
+Credentials (passwords, API keys, tokens, private keys) are not memory. The protocol defines no way to exchange them; moving them between systems is a separate administrative operation.
+
+An exporter MUST NOT include credentials it holds for its own operation in an export. Memory content SHOULD NOT contain credentials, and a system SHOULD NOT write a memory that contains a credential it recognizes. An exporter SHOULD let the user find and redact credentials before export. An export that redacts content MUST declare it in the manifest (`redacted`, 4.1), and a redacted memory SHOULD carry a `provenance` entry with `contribution: redacted` (3.1).
 
 ### 4.6 Trust on import
 
@@ -328,13 +331,13 @@ Which fields reach the agent is left to each memory system but agents do not nee
 
 What each profile requires. Rules that hold in every profile are stated in Parts 1 to 5 and pointed to from here; rules that hold only within one profile are stated here. An export's manifest declares the profiles it follows (4.1). Whether "markdown loading" and "federation binding" remain declarable profile names is open (#51).
 
-**Minimal profile.** The required fields of 1.2 (`identifier`, `media_type`, `created_at`), a body, and an export that preserves unknown fields (1.2). Reachable from a folder of markdown memories with no other metadata. Provenance and versioning are not required (3.1, 3.3.2). A store that deletes a memory meets the requirements of 3.3.5, and a receiver honours the tombstones it receives (3.3.5).
+**Minimal profile.** The required fields of 1.2 (`identifier`, `media_type`, `created_at`), a body, and an export that preserves unknown fields (1.2). Reachable from a folder of markdown memories whose front matter or sidecar carries those three fields. Provenance and versioning are not required (3.1, 3.3.2). A store that deletes a memory meets the requirements of 3.3.5, and a receiver honours the tombstones it receives (3.3.5).
 
 > **Proposed (U-13).** The dangling-reference rules of 4.4 belong to the minimal profile: every conforming import MUST keep a reference it cannot resolve and MUST NOT fail because of it, and a kept reference whose target the receiver cannot resolve counts as marked; the explicit `dangling` marker on the entry (U-2) and the evaluation note stay audit-profile items. Transfer intent is a rule on the export, not a field requirement of any profile (U-3), so a bare folder of markdown stays conformant.
 
 **Markdown loading profile.** The markdown loading profile is the directory and loading contract of a root `MEMORY.md`: deeper files deferred, deferred memory surfaced one level down, and selective reads. Metadata is carried as front matter or in a sidecar, and `path` (1.2) records each file's place. When a projection to this profile drops fields, it MUST declare the loss. Hierarchy metadata beyond `path`: I-19 (1.2).
 
-> **Proposed (U-15).** A file without front matter or sidecar derives its required fields: `identifier` and `path` are the file's relative path, `media_type` follows the extension (`.md` is `text/markdown`, otherwise `text/plain`), and `created_at` is the file's creation time or, where unavailable, its modification time. Front matter is YAML between `---` lines at the top of the file; a sidecar is `<file>.meta.yaml` beside the file with the same keys; front matter wins where both exist.
+> **Proposed (U-15).** A file without front matter or sidecar derives its required fields: `path` is the file's relative path, `identifier` is a UUID the loader generates on first read and writes back to front matter or a sidecar so it stays stable, `media_type` follows the extension (`.md` is `text/markdown`, otherwise `text/plain`), and `created_at` is the file's creation time or, where unavailable, its modification time. Front matter is YAML between `---` lines at the top of the file; a sidecar is `<file>.meta.yaml` beside the file with the same keys; front matter wins where both exist.
 
 **Federation binding.** The federation binding is an endpoint set of upload, search, read, delete and a required capability endpoint, carrying memory objects in the runtime representation (5.1); each server declares its capabilities. Identity passes through the federation layer to each server (5.5).
 
@@ -386,7 +389,7 @@ This is one possible projection (5.1): `scope`, `checksum` and the `approved` an
 
 ```markdown
 ---
-identifier: MEMORY.md
+identifier: 3c9d2f6e-1a4b-4c8d-9e2f-7b5a6d4c3e21
 media_type: text/markdown
 created_at: 2026-10-14T00:00:00Z
 ---
@@ -394,4 +397,4 @@ created_at: 2026-10-14T00:00:00Z
 The user prefers concise answers.
 ```
 
-No `provenance`, so the author is unknown (3.1). No `version`, so it cannot claim the audit profile (Part 6). No `protocol_version`: the minimal profile does not require it on the memory (1.2); the manifest carries it for the export as a whole (4.1).
+No `path`, so the file's place in the store is not recorded. No `provenance`, so the author is unknown (3.1). No `version`, so it cannot claim the audit profile (Part 6). No `protocol_version`: the minimal profile does not require it on the memory (1.2); the manifest carries it for the export as a whole (4.1).
