@@ -149,22 +149,22 @@ In addition to knowing who saved a memory, it is also important to know why a me
 | `type` | optional | What the target is, for example `memory`, `file`, `transcript`, or `url`. |
 | `origin` | optional | Origin store (4.1) when `target` is a memory in another store. |
 | `version` | optional | Pins a specific revision when `target` is a memory; omitted means current. |
-| `dangling` | optional | `true` when the target cannot be resolved or was excluded from export (4.5). |
+| `dangling` | optional | `true` when the target cannot be resolved or was excluded from export (4.4). |
 | `at` | optional | ISO 8601 timestamp for when the link was recorded. |
 
 Memories can be based on anything — transcripts, articles, files, URLs, or other memories. Therefore a link entry MAY point outside the store and MAY link to anything from a URL or file to a specific turn in a chat transcript. A memory SHOULD link to a system of record rather than copy from it.
 
-Links that point outside a memory store MAY be excluded from an export (see 4.5 for more details). A **derived memory** is one created from other memories or external sources (for example a summary, extracted claim, or consolidation); what the audit profile requires of its links is stated in Part 6.
+Links that point outside a memory store MAY be excluded from an export (see 4.4 for more details). A **derived memory** is one created from other memories or external sources (for example a summary, extracted claim, or consolidation); what the audit profile requires of its links is stated in Part 6.
 
 Links form a graph whose nodes are memories and external sources. How the graph is built, stored and traversed is left to the implementation, and a system MAY leave nodes unconnected; the audit profile requires that the full chain behind a memory can be reconstructed (Part 6). When consolidating memories, links to all inputs SHOULD be preserved.
 
 Implementations MAY add extension keys to a link object (for example citation metadata such as a source title or license); unknown keys MUST be preserved on export (1.2). Memories MAY also reference each other with inline links in the body (for example wiki syntax `[[identifier]]`, which works in any format that carries text). Inline links and metadata `links` are not exclusive.
 
-### 3.3 Versioning and lifecycle
+### 3.3 Versioning and lifecycle (still in flux)
 
 #### 3.3.1 Stores and snapshots
 
-Stores that change memories in place and stores that only write superseding revisions are both supported. By default an export is a snapshot as of the manifest's `exported_at`.  Exporting a fuller memory history means that  `identifier` MAY NOT be unique within a memory system in such a case version is used to diffrentiate and order memory revisions. A receiver MUST read objects sharing an `identifier` as revisions of one memory, never as duplicates. Versions should be floats and within one memory system SHOULD be directly comparible.
+Stores that change memories in place and stores that only write superseding revisions are both supported. By default an export is a snapshot as of the manifest's `exported_at` (4.1). An export that carries a fuller history MAY contain several objects with the same `identifier`; in that case `version` distinguishes and orders the revisions. A receiver MUST read objects sharing an `identifier` as revisions of one memory, never as duplicates. Versions SHOULD be floats and, within one memory system, SHOULD be directly comparable.
 
 #### 3.3.2 Immutable revisions
 
@@ -222,13 +222,15 @@ A snapshot or full-history export SHOULD carry every tombstone the store holds. 
 
 After a delete, the content of every covered revision MUST NOT be retrievable from the store or its exports. What the audit profile records about a delete is stated in Part 6.
 
-Deleting a memory SHOULD NOT automatically delete memories derived from it. References to deleted memories or revisions become dangling references (4.5) and MUST be preserved and marked as such. Derived memories remain until the implementation's policy deletes them, invalidates them using `valid_until` (3.3.4), or re-derives them.
+Deleting a memory SHOULD NOT automatically delete memories derived from it. References to deleted memories or revisions become dangling references (4.4) and MUST be preserved and marked as such. Derived memories remain until the implementation's policy deletes them, invalidates them using `valid_until` (3.3.4), or re-derives them.
 
 Receivers identify forgotten memories by their `origin` and `identifier`, and by `version` where provided. A tombstone applies to every copy of the covered revision, regardless of when that copy was exported. The `forgotten_at` timestamp is not required for anti-resurrection.
 
 ## Part 4. Exchange
 
-### 4.1 Export manifest
+Import receipts are not part of this specification; see [issue #35](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/35).
+
+### 4.1 Export manifest (very unsettled)
 
 Every export begins with a manifest: a JSON object that describes the export as a whole, so that a receiver can read it before it reads any memory.
 
@@ -243,7 +245,7 @@ Every export begins with a manifest: a JSON object that describes the export as 
 | `intent` | string | required | The transfer intent: `copy`, `move` or `federation` (4.2). |
 | `media_types` | list of strings | optional | The body formats present in the export (1.2). |
 | `version_comparator` | string | optional | How `version` values in the export are ordered, for example `integer` or `semver`. Required when any memory carries `version` (3.3.1). |
-| `extensions_required` | list of strings | optional | Extensions a receiver MUST understand to import this export. A receiver that does not understand one MUST reject the export or import it in a restricted state (4.7), never import it silently. |
+| `extensions_required` | list of strings | optional | Extensions a receiver MUST understand to import this export. A receiver that does not understand one MUST reject the export or import it in a restricted state (4.6), never import it silently. |
 | `files` | list of file entries | bundle form | The files that carry the records (below). |
 | `tombstones` | list of tombstone records | inline form | The tombstones of 3.3.5. |
 | `memories` | list of memory objects | inline form | The memory objects of Part 1. |
@@ -253,7 +255,7 @@ An export takes one of two forms:
 - **Inline.** One JSON object: the manifest with `tombstones` and `memories` carried inline, `tombstones` first. Suited to small exports such as a folder of markdown memories.
 - **Bundle.** A directory, or a `.tar` or `.zip` archive of one, holding `manifest.json`, one or more `.jsonl` files of records and an optional `blobs/` directory. The manifest lists every record file in `files` and carries no `tombstones` or `memories` of its own.
 
-A receiver MUST accept both forms. An exporter SHOULD use the bundle form above a size of its choosing.
+A receiver MUST accept both forms. An exporter SHOULD use the bundle form when the JSON object gets above a few megabytes.
 
 A file entry has these keys:
 
@@ -294,33 +296,21 @@ For example, the manifest of a bundle:
 
 ### 4.2 Transfer intent
 
-An export MUST declare its intent in the manifest (4.1): **copy**, the source keeps its memories; **move**, the source removes its memories only after a durable, conforming import on the receiving side, and leaves no tombstones for them (3.3.5); **federation**, no transfer, the memory is read where it resides (5.5). A receiving system that assigns its own identifiers MUST keep the origin-to-local mapping.
-
-> **Proposed (I-8).** An imported memory MUST keep its `identifier`; `origin` plus `identifier` (1.2) names the same memory in every store it passes through, and a receiver MUST NOT mint a new `identifier` for a memory it preserves. A receiver MAY address the memory by a local identifier of its own, in which case it MUST keep the origin-to-local mapping and report it in the receipt (4.4), and on re-export it MUST emit the origin pair, carrying an optional per-memory `origin` field (string) wherever the memory's origin is not the manifest's. A receiver that re-derives rather than preserves MUST give the new memory its own `identifier` under its own `origin` and a `derived_from` link (3.2) to the origin pair.
-
-> **Proposed (U-3).** Transfer intent is a requirement of the exchange, not of the memory, and this replaces the MUST of 4.2: it lives in the manifest as `intent`, one of `copy`, `move` or `federation` with the meanings in 4.2; an export with a manifest declares it there, and an export without a manifest or without the field is a `copy`, since copy obliges the source to nothing. No intent field is placed on the memory. This draft keeps what each intent means and the receiver's duties under it (the mapping in 4.2, the receipt in 4.4); the manifest proposal owns the field.
+An export MUST declare its intent in the manifest (4.1): **copy**, the source keeps its memories; **move**, the source removes its memories only after a durable, conforming import on the receiving side, and leaves no tombstones for them (3.3.5); **federation**, no transfer, the memory is read where it resides (5.5). A receiving system that assigns its own identifiers MUST keep the origin-to-local mapping and MUST transfer only the original identifiers at export. A receiver MUST NOT mint a new `identifier` for a memory it preserves.
 
 ### 4.3 Fidelity
 
 The receiving side SHOULD be able to check that it received the same memory with the same history; the audit profile requires it (Part 6).
 
-### 4.4 Receipts
-
-An import SHOULD produce a receipt that lists, per memory, whether it was accepted, transformed, omitted or rejected, with reasons and any identifier mappings (4.2). Retries MUST NOT duplicate memories.
-
-> **Proposed (U-14).** The identity a retry is checked against is `origin` plus `identifier` (I-8) plus `version` where the memory carries one, and `checksum` where it does not. A receiver that already holds a memory with that identity MUST NOT create a second one; it MUST treat the re-import as the same memory and report it in the receipt as accepted without change. The same identity with different content is a conflict, which the receiver MUST report in the receipt rather than resolve silently, except a memory that carries neither `version` nor `checksum`, where the copy with the later `exported_at` replaces the earlier and the receipt lists it as transformed; `conflict` joins the receipt outcomes of 4.4.
-
-> **Proposed (I-2b).** A receiving system MAY re-grain imported memories, splitting a document into claims or compiling claims into one memory, but only as new memories of its own: each MUST carry a `derived_from` link (3.2) to every imported memory it came from and a `provenance` entry with `contribution: imported` (3.1). The imported memories themselves MUST be kept as they arrived, or the receipt (4.4) MUST list each one as transformed. Whether a kept memory retains its origin `identifier` follows I-8.
-
-### 4.5 Dangling references
+### 4.4 Dangling references
 
 A link (3.2) is dangling when the receiver cannot resolve it: the target was left out of a partial export or deleted, lives outside the store (a session log, a file, a system of record), or is outside the reader's scope, so a link that resolves for one person dangles for another. A system MUST be able to hold dangling references. It MUST keep them and mark them as dangling rather than drop them silently. An import MUST NOT fail because of a dangling reference. A system MAY try to resolve dangling references during import or later, including by asking a person.
 
-### 4.6 Credentials
+### 4.5 Credentials
 
 Credentials (passwords, API keys, tokens) are not memory and MUST NOT be exported as memory.
 
-### 4.7 Trust on import
+### 4.6 Trust on import
 
 Receivers SHOULD treat imported provenance and links as claims made by the exporting `origin`, not as facts. `checksum` and a verifiable history (3.3.3) let a receiver check integrity, not truth. Receivers MAY review or sanitize imported memories before agents rely on them.
 
@@ -385,7 +375,7 @@ When several memory servers are connected, a federation layer MAY sit between th
 
 > **Proposed (I-15b).** Identity passes through the federation layer as the caller's principal identifier carried by the binding's own authentication (OAuth, MCP auth, or the transport's equivalent); the protocol defines no identity scheme and no identity field on the memory. Scope granularity is not fixed: a `scope` tag is an opaque string and a system MAY tag a memory at any granularity (user, agent, session, project, team, organization, or finer). A `scope` tag SHOULD use the qualified form `kind:value` (`team:platform`, `user:jordan`, as the example does), so a receiver can read the granularity of a tag without a shared vocabulary. A federation layer MUST present each server with the caller's identity unchanged.
 
-> **Proposed (U-11).** A serving system MUST assign `scope` itself, from the caller's identity and the write destination, and MUST ignore or reject a `scope` value supplied through a runtime surface (a write, 5.4, or a tool argument); on import, `scope` values from the exporting origin are claims (4.7) that the importer MUST map to its own scopes or reject, never adopt as grants. Under federation each server enforces its own access control from its own interchange fields before an object crosses the layer, so `scope` never crosses it: the unified memory is the union of what each server served to the pass-through identity. A federation layer MUST NOT widen access: it MUST NOT serve a caller a memory that no member server served for that caller's identity.
+> **Proposed (U-11).** A serving system MUST assign `scope` itself, from the caller's identity and the write destination, and MUST ignore or reject a `scope` value supplied through a runtime surface (a write, 5.4, or a tool argument); on import, `scope` values from the exporting origin are claims (4.6) that the importer MUST map to its own scopes or reject, never adopt as grants. Under federation each server enforces its own access control from its own interchange fields before an object crosses the layer, so `scope` never crosses it: the unified memory is the union of what each server served to the pass-through identity. A federation layer MUST NOT widen access: it MUST NOT serve a caller a memory that no member server served for that caller's identity.
 
 ### 5.6 Multiple memories
 
@@ -399,7 +389,7 @@ What each profile requires. Rules that hold in every profile are stated in Parts
 
 **Minimal profile.** The required fields of 1.2 (`identifier`, `media_type`, `created_at`), a body, and an export that preserves unknown fields (1.2). Reachable from a folder of markdown memories with no other metadata. Provenance and versioning are not required (3.1, 3.3.2). A store that deletes a memory meets the requirements of 3.3.5, and a receiver honours the tombstones it receives (3.3.5).
 
-> **Proposed (U-13).** The dangling-reference rules of 4.5 belong to the minimal profile: every conforming import MUST keep a reference it cannot resolve and MUST NOT fail because of it, and a kept reference whose target the receiver cannot resolve counts as marked; the explicit `dangling` marker on the entry (U-2) and the evaluation note stay audit-profile items. Transfer intent is a rule on the export, not a field requirement of any profile (U-3), so a bare folder of markdown stays conformant.
+> **Proposed (U-13).** The dangling-reference rules of 4.4 belong to the minimal profile: every conforming import MUST keep a reference it cannot resolve and MUST NOT fail because of it, and a kept reference whose target the receiver cannot resolve counts as marked; the explicit `dangling` marker on the entry (U-2) and the evaluation note stay audit-profile items. Transfer intent is a rule on the export, not a field requirement of any profile (U-3), so a bare folder of markdown stays conformant.
 
 **Markdown loading profile.** The markdown loading profile is the directory and loading contract of a root `MEMORY.md`: deeper files deferred, deferred memory surfaced one level down, and selective reads. Metadata is carried as front matter or in a sidecar, and `path` (1.2) records each file's place. When a projection to this profile drops fields, it MUST declare the loss. Hierarchy metadata beyond `path`: I-19 (1.2).
 
@@ -417,8 +407,8 @@ What each profile requires. Rules that hold in every profile are stated in Parts
 - on every derived memory (3.2), at least one `derived_from` or `supported_by` link to its source; if a source is unavailable or excluded from export, the link MUST NOT be silently dropped and is kept marked `dangling: true`;
 - the full chain behind a memory can be reconstructed from its links (3.2);
 - a record of when each delete occurred, who performed it and why (3.3.5); exporting this record is optional;
-- fidelity on receipt: the receiving side MUST be able to check that it received the same memory with the same history, using `checksum` (1.2) and the verifiable history (3.3.2, 4.3);
-- dangling references kept and marked (4.5); when a system is evaluated against this profile, its dangling references are noted.
+- fidelity on import: the receiving side MUST be able to check that it received the same memory with the same history, using `checksum` (1.2) and the verifiable history (3.3.2, 4.3);
+- dangling references kept and marked (4.4); when a system is evaluated against this profile, its dangling references are noted.
 
 > **Proposed (U-5).** The immutable-revisions item above means that a store MUST keep every revision it has exported, and every revision a current revision supersedes, as a stored revision or a tombstone (3.3.5), and MUST be able to export them as a full history (3.3.1); a delete of a retained revision leaves a tombstone. A revision, once written, MUST NOT later appear under the same `identifier` and `version` with a different `checksum`; how a store achieves that (append-only files, a database log, retained copies) is left to the implementation. The history SHOULD be verifiable by a hash chain: each revision MAY carry `previous_checksum` (string), the `checksum` of the revision it supersedes, which a receiver checks under 4.3.
 
