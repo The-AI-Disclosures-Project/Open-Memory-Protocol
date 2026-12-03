@@ -180,7 +180,7 @@ A memory stops applying at its `valid_until` without being deleted. A newer revi
 
 Because OMP transfers memories between systems, removing a memory from one store does not guarantee its deletion elsewhere. A store MAY remove a memory without retaining a record, but this is not a true delete as an older copy may later be imported and resurrect it. Preventing this requires a tombstone.
 
-Tombstones are separate records, not memory objects, and are not subject to the required memory fields in 1.2. They are exported in a separate `tombstones` list alongside memories and MUST NOT be served to agents at runtime.
+Tombstones are separate records, not memory objects, and are not subject to the required memory fields in 1.2. They are exported in a separate `tombstones` list alongside memories (4.1) and MUST NOT be served to agents at runtime.
 
 Tombstones are defined as follows:
 
@@ -228,23 +228,73 @@ Receivers identify forgotten memories by their `origin` and `identifier`, and by
 
 ## Part 4. Exchange
 
-### 4.1 Manifest dependency
+### 4.1 Export manifest
 
-This draft depends on these manifest fields (working text in Notes D):
+Every export begins with a manifest: a JSON object that describes the export as a whole, so that a receiver can read it before it reads any memory.
 
-- `origin`: with `identifier`, the memory's global key (1.2); matches a tombstone to the memory it covers (3.3.5); the party whose claims imported provenance and links are (4.7).
-- `exported_at`: the time the export is as of (3.3.1).
-- `protocol_version`, and the profiles the export follows (Part 6).
-- The body formats present (1.2).
-- Whether the export is a complete snapshot, a selection or a full history (3.3.1).
-- The transfer intent (4.2).
-- Where the `tombstones` list sits in an export (3.3.5).
+| Field | Type | Tier | Definition |
+|---|---|---|---|
+| `protocol_version` | string | required | The version of this protocol the export follows. |
+| `origin` | string | required | An identifier generated once per store, for example `store:` followed by a UUID. `origin` plus `identifier` is the global key of a memory (1.2) and matches a tombstone to the memory it covers (3.3.5). A product or system name alone MUST NOT be used, since two stores of the same product would collide. |
+| `origin_name` | string | optional | A human-readable name for the origin store. |
+| `exported_at` | ISO 8601 timestamp | required | The instant the export is as of (3.3.1). |
+| `profiles` | list of strings | optional | The profiles the export follows (Part 6). Absent means the minimal profile only. |
+| `selection` | string | optional | `snapshot` (the current revisions as of `exported_at`), `selection` (a chosen subset) or `history` (every retained revision, including memories no longer valid). Absent means `snapshot`. |
+| `intent` | string | required | The transfer intent: `copy`, `move` or `federation` (4.2). |
+| `media_types` | list of strings | optional | The body formats present in the export (1.2). |
+| `version_comparator` | string | optional | How `version` values in the export are ordered, for example `integer` or `semver`. Required when any memory carries `version` (3.3.1). |
+| `extensions_required` | list of strings | optional | Extensions a receiver MUST understand to import this export. A receiver that does not understand one MUST reject the export or import it in a restricted state (4.7), never import it silently. |
+| `files` | list of file entries | bundle form | The files that carry the records (below). |
+| `tombstones` | list of tombstone records | inline form | The tombstones of 3.3.5. |
+| `memories` | list of memory objects | inline form | The memory objects of Part 1. |
 
-The version comparator is declared in the manifest (I-4). Absence from a partial export MUST NOT be read as deletion.
+An export takes one of two forms:
+
+- **Inline.** One JSON object: the manifest with `tombstones` and `memories` carried inline, `tombstones` first. Suited to small exports such as a folder of markdown memories.
+- **Bundle.** A directory, or a `.tar` or `.zip` archive of one, holding `manifest.json`, one or more `.jsonl` files of records and an optional `blobs/` directory. The manifest lists every record file in `files` and carries no `tombstones` or `memories` of its own.
+
+A receiver MUST accept both forms. An exporter SHOULD use the bundle form above a size of its choosing.
+
+A file entry has these keys:
+
+| Key | Tier | Definition |
+|---|---|---|
+| `path` | required | The file's path relative to the manifest. |
+| `kind` | required | `tombstones` or `memories`. |
+| `count` | required | The number of records in the file. |
+| `checksum` | optional | `algorithm:hex` over the file's bytes, as for `checksum` in 1.2. |
+
+Record files are JSON Lines: each line is one complete JSON object, a tombstone record or a memory object. A receiver MUST be able to process a record file one line at a time without holding the whole file in memory. A large store MAY split its memories across several files of the same `kind`.
+
+Tombstones come before memories, in `files` order and inline, so that a receiver knows what is retired before it meets a memory (3.3.5). In a `history` export the revisions of one `identifier` SHOULD be adjacent and in ascending `version` order, so that a receiver can verify a hash chain (3.3.2) as it reads.
+
+Non-text and oversized bodies MAY be carried in `blobs/`, each file named by the body's `checksum`, with the memory carrying `stub: true` and a `body_uri` relative to the manifest (1.1).
+
+An exporter MUST present a consistent view as of `exported_at`, or declare a `selection` other than `snapshot`. Absence from a `selection` export MUST NOT be read as deletion.
+
+For example, the manifest of a bundle:
+
+```json
+{
+  "protocol_version": "0.6",
+  "origin": "store:6f1c2a9e-4b7d-4e2a-9c1f-3d8e5a7b0c42",
+  "origin_name": "Jordan's notes",
+  "exported_at": "2026-12-03T18:00:00Z",
+  "profiles": ["minimal", "audit"],
+  "selection": "snapshot",
+  "intent": "copy",
+  "media_types": ["text/markdown", "application/json"],
+  "version_comparator": "integer",
+  "files": [
+    { "path": "tombstones.jsonl", "kind": "tombstones", "count": 12, "checksum": "sha256:..." },
+    { "path": "memories.jsonl", "kind": "memories", "count": 1840211, "checksum": "sha256:..." }
+  ]
+}
+```
 
 ### 4.2 Transfer intent
 
-An export MUST declare its intent: **copy**, the source keeps its memories; **move**, the source removes its memories only after a durable, conforming import on the receiving side, and leaves no tombstones for them (3.3.5); **federation**, no transfer, the memory is read where it resides (5.5). A receiving system that assigns its own identifiers MUST keep the origin-to-local mapping.
+An export MUST declare its intent in the manifest (4.1): **copy**, the source keeps its memories; **move**, the source removes its memories only after a durable, conforming import on the receiving side, and leaves no tombstones for them (3.3.5); **federation**, no transfer, the memory is read where it resides (5.5). A receiving system that assigns its own identifiers MUST keep the origin-to-local mapping.
 
 > **Proposed (I-8).** An imported memory MUST keep its `identifier`; `origin` plus `identifier` (1.2) names the same memory in every store it passes through, and a receiver MUST NOT mint a new `identifier` for a memory it preserves. A receiver MAY address the memory by a local identifier of its own, in which case it MUST keep the origin-to-local mapping and report it in the receipt (4.4), and on re-export it MUST emit the origin pair, carrying an optional per-memory `origin` field (string) wherever the memory's origin is not the manifest's. A receiver that re-derives rather than preserves MUST give the new memory its own `identifier` under its own `origin` and a `derived_from` link (3.2) to the origin pair.
 
@@ -345,7 +395,7 @@ Whether a server returns several memories compiled into one payload or as separa
 
 ## Part 6. Conformance
 
-What each profile requires. Rules that hold in every profile are stated in Parts 1 to 5 and pointed to from here; rules that hold only within one profile are stated here. An export's manifest declares the profiles it follows (Notes D). Whether "markdown loading" and "federation binding" remain declarable profile names is handed to the manifest proposal (Notes D).
+What each profile requires. Rules that hold in every profile are stated in Parts 1 to 5 and pointed to from here; rules that hold only within one profile are stated here. An export's manifest declares the profiles it follows (4.1). Whether "markdown loading" and "federation binding" remain declarable profile names is open (#51).
 
 **Minimal profile.** The required fields of 1.2 (`identifier`, `media_type`, `created_at`), a body, and an export that preserves unknown fields (1.2). Reachable from a folder of markdown memories with no other metadata. Provenance and versioning are not required (3.1, 3.3.2). A store that deletes a memory meets the requirements of 3.3.5, and a receiver honours the tombstones it receives (3.3.5).
 
@@ -413,4 +463,4 @@ created_at: 2026-10-14T00:00:00Z
 The user prefers concise answers.
 ```
 
-No `provenance`, so the author is unknown (3.1). No `version`, so it cannot claim the audit profile (Part 6). No `protocol_version`: the minimal profile does not require it on the memory (1.2); the manifest carries it for the export as a whole (Notes D).
+No `provenance`, so the author is unknown (3.1). No `version`, so it cannot claim the audit profile (Part 6). No `protocol_version`: the minimal profile does not require it on the memory (1.2); the manifest carries it for the export as a whole (4.1).
