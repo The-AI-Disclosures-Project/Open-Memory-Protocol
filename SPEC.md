@@ -10,7 +10,7 @@ This document is the top-level specification for the Open Memory Protocol (OMP),
 
 Memory in the Open Memory Protocol is defined as a **body** plus **metadata**. The body is the part of the memory that contains information for the agent about the past. The metadata holds additional information alongside the body that defines how the agent and other memory systems can use the memory. It also helps the memory systems keep track of provenance and versioning, linking memories to each other, and controlling who can access them.
 
-We do not enforce the size of a memory: it can be anything from a single fact to an entire document, and every field in 1.2 MUST work at any size. A receiving system MAY refactor, split, or merge an imported memory to fit its own format, as long as it maintains a link back to the original memory's `identifier`.
+We do not enforce the size of a memory: it can be anything from a single fact to an entire document, and every field in 1.2 MUST work at any size. A receiving system MAY refactor, split, or merge an imported memory to fit its own format.
 
 **Body Format**
 
@@ -53,6 +53,7 @@ Each field has one of four tiers, adopted as the v0.6 baseline:
 | `links` | list of link objects | optional | References to other memories or external sources, including supporting evidence, lineage, and supersession (3.2). |
 | `weight` | float | optional | A relative ordering of importance among memories from one `origin` (4.1). Values from different origins are not comparable. A receiving system MAY interpret `weight` however it wants. |
 | `body` | string | required | The content of the memory, in the format `media_type` declares. A UTF-8 string (1.1). |
+
 
 `checksum` is computed over the UTF-8 bytes of `identifier`, `version` (if present, as its shortest round-trip decimal string, for example `2` or `2.5`), `created_at`, `updated_at` (if present) and `media_type`, each followed by a newline (`0x0A`), then the body bytes — decoded first if `body_encoding` is set, or the UTF-8 bytes of the body string as carried for a by-reference stub. Its value is `algorithm:hex`; implementations MUST support `sha256`.
 
@@ -292,7 +293,11 @@ For example, the manifest of a bundle:
 
 ### 4.2 Transfer intent (unsettled)
 
-An export MUST declare its intent in the manifest (4.1): **copy**, the source keeps its memories; **move**, the source removes its memories only after a durable, conforming import on the receiving side, and leaves no tombstones for them (3.3.5); **federation**, no transfer, the memory is read where it resides. A keys memories by its own internal identifiers MUST keep the origin-to-local mapping and MUST transfer only the original identifiers at export. 
+An export MUST declare its `intent` in the manifest (4.1):
+- **copy:** the source keeps its memories.
+- **move:** the source removes its memories only after a durable, conforming import on the receiving side, and leaves no tombstones for them (3.3.5).
+- **federation:** no transfer; memories are read where they reside.
+
 
 ### 4.3 Dangling references
 
@@ -307,6 +312,14 @@ Credentials (passwords, API keys, tokens, private keys) are not memory. Memory c
 ### 4.5 Trust on import
 
 Receivers SHOULD treat imported provenance and links as claims made by the exporting `origin`, not as facts. `checksum` and a verifiable history (3.3.2) let a receiver check integrity, not truth. Receivers MAY review or sanitize imported memories before agents rely on them. A receiver MAY hold imported memories in a staging state that its recall does not return until a person or a policy releases them; whether it stages is its own choice, and the state is an implementation field under an extension key.
+
+### 4.6 Internal representation
+
+The protocol does not prescribe how a memory system stores memories internally. A receiving system MAY store imported memories in its own format, under its own internal IDs, and with its own internal versioning scheme.
+
+When a system preserves an imported memory, it SHOULD keep a mapping to the original `identifier` and export the original `identifier` rather than its internal one. If the system uses another versioning scheme internally (such as semantic versions or commit hashes), it SHOULD map its revisions to numeric `version` values on export (3.3.1) in ascending order and keep previously exported `version` numbers consistent.
+
+When a system instead refactors, splits, or merges an imported memory to fit its own format (1.1), the resulting memories get their own identifiers and SHOULD link back to the original memory's `identifier`.
 
 ## Part 5. Runtime
 
