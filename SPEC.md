@@ -296,7 +296,9 @@ An export MUST declare its intent in the manifest (4.1): **copy**, the source ke
 
 ### 4.3 Dangling references
 
-A link (3.2) is dangling when the receiver cannot resolve it: the target was left out of a partial export or deleted, lives outside the store (a session log, a file, a system of record), or is outside the reader's scope, so a link that resolves for one person dangles for another. A system MUST be able to hold dangling references. It MUST keep them and mark them as dangling rather than drop them silently. An import MUST NOT fail because of a dangling reference. A system MAY try to resolve dangling references during import or later, including by asking a person.
+A link (3.2) is dangling when the receiver cannot resolve its target. This happens when the target was deleted, left out of a partial export, lives outside the store (such as a file or external URL), or falls outside the reader's access scope.
+
+An import MUST NOT fail because of a dangling link. A receiver MUST keep dangling links and mark them as dangling rather than dropping them, and MAY try to resolve them during import or later.
 
 ### 4.4 Credentials
 
