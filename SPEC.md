@@ -167,15 +167,13 @@ Memory stores that edit memories in place and stores that keep a history of revi
 
 By default, an export is a `snapshot` as of the manifest's `exported_at` (4.1) and contains at most one object per `identifier`. A `history` export MAY include multiple revisions of the same memory, sharing an `identifier`, and each revision MUST have a distinct `version`. A receiver MUST read objects sharing an `identifier` as revisions of one memory, never as duplicates.
 
-#### 3.3.2 Immutable revisions
+#### 3.3.2 Revision history
 
-A change SHOULD create a new revision that supersedes the old one, rather than overwrite it in place, so history can be read as of a point in time. This is RECOMMENDED, not required, outside the audit profile (Part 6). A store that offers a verifiable history MUST still verify after a delete (3.3.5); a tombstone MAY carry the deleted revision's `checksum` for that purpose.
-
-Even where the body never changes, a system MAY update lifecycle metadata such as `valid_until` and supersession links.
+A change SHOULD create a new revision that supersedes the old one rather than overwrite it in place, so history can be read as of a point in time (this is required in the audit profile, Part 6). A store that offers a verifiable history MUST still verify after a delete (3.3.5); a tombstone MAY carry the deleted revision's `checksum` for that purpose.
 
 #### 3.3.4 Invalidation and supersession
 
-A memory stops applying at its `valid_until` without being deleted. A newer revision or another memory MAY supersede it with a `supersedes` link (3.2). Current reads SHOULD exclude memories past `valid_until` and superseded memories. Historical reads SHOULD be explicit.
+A memory stops applying at its `valid_until` without being deleted or modified. A newer revision or another memory MAY supersede it with a `supersedes` link (3.2). Current reads SHOULD exclude memories past `valid_until` and superseded memories. Historical reads SHOULD be explicit.
 
 #### 3.3.5 Removing and deleting memories
 
