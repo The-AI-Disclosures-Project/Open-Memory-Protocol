@@ -33,7 +33,7 @@ Each field has one of four tiers, adopted as the v0.6 baseline:
 
 | Field | Type | Tier | Definition |
 |---|---|---|---|
-| `identifier` | string | required | Identifies the memory within its origin system. MUST be a UUID (RFC 9562) written in lowercase. MUST be unique among the memories in one export.|
+| `identifier` | string | required | Identifies the memory within its origin system. MUST be a UUID (RFC 9562) written in lowercase. Each `identifier` (or `identifier` and `version` combination) MUST be unique within the memory system.|
 | `path` | string | optional | Where the memory sits in the origin store, as a relative path with `/` separators, for example `team/preferences/status.md`. A receiver MAY rebuild folder structure from it. |
 | `title` | string | optional | A human-readable label. May duplicate the body for fact-sized memories. |
 | `protocol_version` | string | optional | The version of this protocol the memory was written in. A receiver MUST import a memory whose `protocol_version` it does not recognise, and preserve the field. |
@@ -163,7 +163,9 @@ Implementations MAY add extension keys to a link object (for example citation me
 
 #### 3.3.1 Stores and snapshots
 
-Stores that change memories in place and stores that only write superseding revisions are both supported. By default an export is a snapshot as of the manifest's `exported_at` (4.1). An export that carries a fuller history MAY contain several objects with the same `identifier`; in that case `version` distinguishes and orders the revisions. A receiver MUST read objects sharing an `identifier` as revisions of one memory, never as duplicates. Versions SHOULD be floats; within one memory system a higher `version` is the newer revision, so revisions compare without any declared comparator.
+Memory stores that edit memories in place and stores that keep a history of revisions are both supported. When a new revision of a memory is written, it keeps the same `identifier` and uses a higher `version`. Versions SHOULD be floats, where a higher number is a newer revision within the same memory system.
+
+By default, an export is a `snapshot` as of the manifest's `exported_at` (4.1) and contains at most one object per `identifier`. A `history` export MAY include multiple revisions of the same memory, sharing an `identifier`, and each revision MUST have a distinct `version`. A receiver MUST read objects sharing an `identifier` as revisions of one memory, never as duplicates.
 
 #### 3.3.2 Immutable revisions
 
