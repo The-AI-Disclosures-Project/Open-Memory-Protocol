@@ -8,7 +8,7 @@ This document is the top-level specification for the Open Memory Protocol (OMP),
 
 ### 1.1 What is a memory object
 
-Memory in the Open Memory Protocol is defined as a **body** plus **metadata**. The body is the part of the memory that is relevant to an agent. The metadata is there to help transfer additional information alongside the body to other memory stores that the agent interacts with. It also helps the memory systems keep track of provenance and versioning, linking memories to each other, and controlling who can access them.
+Memory in the Open Memory Protocol is defined as a **body** plus **metadata**. The body is the part of the memory that contains information for the agent about the past. The metadata holds additional information alongside the body that defines how the agent and other memory systems can use the memory. It also helps the memory systems keep track of provenance and versioning, linking memories to each other, and controlling who can access them.
 
 We do not enforce the size of a memory: it can be anything from a single fact to an entire document, and every field in 1.2 MUST work at any size. A receiving system MAY refactor, split, or merge an imported memory to fit its own format, as long as it maintains a link back to the original memory's `identifier`.
 
@@ -23,6 +23,13 @@ Large text documents MAY also be carried as stubs using `stub: true` and an opti
 ### 1.2 Field table
 
 The table defines every standardized field within the Open Memory Protocol. Future versions of the protocol will aim to officially adopt commonly used extension fields.
+
+Each field has one of four tiers, adopted as the v0.6 baseline:
+
+- **required** (`identifier`, `media_type`, `created_at`, `body`): carried by every memory.
+- **audit-required** (`version`, `checksum`, `provenance`, plus `derived_from` or `supported_by` `links` for derived memories): required in the audit profile (Part 6) and optional otherwise.
+- **ACL-required** (`scope`): required where access control applies; access control and its profile are deferred out of the base specification to the administrative specification.
+- **optional** (all other fields): may be omitted in every profile.
 
 | Field | Type | Tier | Definition |
 |---|---|---|---|
@@ -46,14 +53,6 @@ The table defines every standardized field within the Open Memory Protocol. Futu
 | `links` | list of link objects | optional | References to other memories or external sources, including supporting evidence, lineage, and supersession (3.2). |
 | `weight` | float | optional | A relative ordering of importance among memories from one `origin` (4.1). Values from different origins are not comparable. A receiving system MAY interpret `weight` however it wants. |
 | `body` | string | required | The content of the memory, in the format `media_type` declares. A UTF-8 string (1.1). |
-
-
-Each field has one of four tiers, adopted as the v0.6 baseline:
-
-- **required** (`identifier`, `media_type`, `created_at`, `body`): carried by every memory.
-- **audit-required** (`version`, `checksum`, `provenance`, plus `derived_from` or `supported_by` `links` for derived memories): required in the audit profile (Part 6) and optional otherwise.
-- **ACL-required** (`scope`): required where access control applies; access control and its profile are deferred out of the base specification to the administrative specification.
-- **optional** (all other fields): may be omitted in every profile.
 
 `checksum` is computed over the UTF-8 bytes of `identifier`, `version` (if present, as its shortest round-trip decimal string, for example `2` or `2.5`), `created_at`, `updated_at` (if present) and `media_type`, each followed by a newline (`0x0A`), then the body bytes — decoded first if `body_encoding` is set, or the UTF-8 bytes of the body string as carried for a by-reference stub. Its value is `algorithm:hex`; implementations MUST support `sha256`.
 
