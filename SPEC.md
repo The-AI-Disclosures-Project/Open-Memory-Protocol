@@ -59,6 +59,8 @@ Each field has one of four tiers, adopted as the v0.6 baseline:
 
 Implementations MAY add fields. Unknown fields MUST be preserved on export and MUST NOT change the meaning of standard fields.
 
+`identifier`, `origin` and a link's `target` compare as exact UTF-8 strings. A receiver MUST NOT fold case, trim whitespace or apply Unicode normalization before comparing.
+
 ### 1.3 Example memory object
 
 ```json
@@ -166,7 +168,7 @@ Implementations MAY add extension keys to a link object (for example citation me
 
 Memory stores that edit memories in place and stores that keep a history of revisions are both supported. When a new revision of a memory is written, it keeps the same `identifier` and uses a higher `version`. Versions SHOULD be floats, where a higher number is a newer revision within the same memory system.
 
-By default, an export is a `snapshot` as of the manifest's `exported_at` (4.1) and contains at most one object per `identifier`. A `history` export MAY include multiple revisions of the same memory, sharing an `identifier`, and each revision MUST have a distinct `version`. A receiver MUST read objects sharing an `identifier` as revisions of one memory, never as duplicates.
+By default, an export is a `snapshot` as of the manifest's `exported_at` (4.1) and contains at most one object per `identifier`. A `history` export MAY include multiple revisions of the same memory, sharing an `identifier`, and each revision MUST have a distinct `version`. A receiver MUST read objects sharing an `identifier` as revisions of one memory, never as duplicates. Importing a memory the receiver already holds, with the same `origin`, `identifier` and `version`, MUST NOT create a second copy.
 
 #### 3.3.2 Revision history
 
@@ -307,7 +309,7 @@ An import MUST NOT fail because of a dangling link. A receiver MUST keep danglin
 
 ### 4.4 Credentials
 
-Credentials (passwords, API keys, tokens, private keys) are not memory. Memory content SHOULD NOT contain credentials, and a system SHOULD NOT write a memory that contains a credential it recognizes.
+Credentials (passwords, API keys, tokens, private keys) are not memory. Memory content SHOULD NOT contain credentials, and a system SHOULD NOT write a memory that contains a credential it recognizes. An exporter MUST NOT include in an export the credentials it holds for its own operation.
 
 ### 4.5 Trust on import
 
