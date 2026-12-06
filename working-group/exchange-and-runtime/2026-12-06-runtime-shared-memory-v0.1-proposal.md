@@ -64,24 +64,52 @@
 
 ## Part 1. The memory object at runtime
 
-The memory object is SPEC.md's. 1.1 lists what this proposal adds to it or changes; 1.2 says which fields the system sets and which reach the agent.
+The memory object at runtime needs to contain a certain set of fields. They split into obligatory fields, optional fields and fields that exist only for interchange; for each, 1.1 says whether it travels in an export (interchange), whether an agent sees it at runtime, and what it means. The fields are SPEC.md v0.6's; the ones this proposal adds or changes are marked. 1.2 then says which fields the system sets and which may never come from the agent.
 
-### 1.1 Fields this proposal adds
+### 1.1 Fields
 
-| Field | Type | Set by | Interchange | Runtime | Meaning |
-|---|---|---|---|---|---|
-| `identifier` | string, UUID (RFC 9562) | the system | yes | yes | changed: a UUID is required for a memory minted through a runtime surface, where SPEC.md 1.3 recommends one (3.1) |
-| `rev` | string, opaque, non-empty | the system | yes | yes, on every result | new: with `(origin, identifier)` names one immutable revision; never reused; outside the checksum (3.2) |
-| `links[].rev`, `evidence[].rev` | string | the system for a `supersedes` link, from `remember`'s `supersedes`; a caller on other links and evidence | yes | optional | changed: pins a revision by `rev` in place of `version` (SPEC.md I-5b, U-2); a self-targeting `supersedes` link carrying the parent's `rev` is how revisions order (3.2) |
-| `version` | scalar | the system | yes | when the implementation needs it | changed: informational; carried untouched (3.2) |
-| `scope`, `access.*` | see 5.2 | the system | yes | no | the shared-memory profile's permission fields; `scope` one entry per exported object (5.2) |
-| `checksum` | string | the system | yes | no | changed: coverage adds the minting origin's canonical `{ scope, access }` (5.2 rule 5) |
-| `consent` | string: `explicit`, `implicit`, `terms`, `none` | the system, from the harness's declaration or a user action | yes | optional | new: how the person the memory is about, or who supplied it, allowed it to be stored and used |
-| `risk` | string: `none`, `sensitive`, `flagged`; default `none` | the system, after ingest | yes | optional | new: a post-ingest safety assessment the system filters or suppresses on at `recall` (4.2) |
-| tombstone | U-10 object plus `origin` and optional `rev` | the system | yes | no | changed: `rev` present covers that revision only (3.4) |
-| withdrawal record | `{ withdrawal: true, origin, identifier, space, at, by }` | the system | travels like a tombstone; not a memory field | no | new: a `demote` that travels and erases nothing (5.2 rule 4) |
+**Obligatory.** Every memory carries these, and every runtime result returns them.
 
-This document writes the new fields bare, as an exception to I-21 it asks the group to grant: a runtime surface needs one name across implementations, and the names are proposed for SPEC.md 1.3 with this document. `consent` records the basis on which the memory is held; `use_constraints` (SPEC.md I-23b) records what the origin withholds from its use; neither implies the other, and a withdrawal of consent is a forget with `reason: user_request` (U-10), never a change of `consent`. `consent` and `risk` are outside the checksum (U-1) and outside the revision: a system MAY re-assess `risk` without minting a `rev`, and on import both are the exporter's claims (SPEC.md 3.5.7) that the receiver MAY re-assess. `session_id` is a request field, never a memory field (1.2).
+| Field | Interchange | Runtime | Meaning |
+|---|---|---|---|
+| `identifier` (changed) | yes | yes | The memory's permanent name inside the store it came from. It stays the same when the memory is edited, so a link to it keeps working. At runtime it MUST be a UUID, so renaming or moving a memory never changes its name (3.1) |
+| `rev` (new) | yes | yes | A short id for this exact version of the memory. Every edit gets a new one, and each new version names the one it replaces, so two systems can tell whether they hold the same version and which is newer (3.2) |
+| `media_type` | yes | yes | What format the body is in, given as a MIME type such as `text/markdown`, so the reader knows how to read it |
+| `body` | yes | yes | The content itself: the fact, note or document the memory holds |
+| `created_at` | yes | yes | When the store first recorded the memory. Not when the thing it says became true; that is `valid_from` |
+
+**Optional.** A memory carries these when it has something to say; a runtime result shows them when they help the agent.
+
+| Field | Interchange | Runtime | Meaning |
+|---|---|---|---|
+| `title` | yes | yes | A short label a person can read |
+| `tags` | yes | yes | Words that say what kind of memory this is (a preference, a decision, a fact), so memories can be filtered by kind |
+| `path` | yes | may be shown | Where the memory sat in the store's folder structure, so a reader can browse by folder |
+| `stub` | yes | when true | `true` when the body is only a summary or a pointer and the full content can be fetched separately |
+| `protocol_version` | yes | when needed | Which version of this protocol the memory was written against, so an old memory can be brought forward when the protocol changes |
+| `valid_from`, `valid_until` | yes | when needed | When the thing the memory says started being true and when it stops. A memory with a `valid_until` in the past is expired and is not recalled |
+| `updated_at` | yes | when needed | When this version of the memory was written |
+| `version` (changed) | yes | when needed | A revision number for people to read. It no longer decides which version is newer; `rev` does (3.2) |
+| `weight` | yes | when needed | A number the origin store uses to rank its own memories. It has no fixed meaning and cannot be compared across stores |
+| `provenance` | yes | a summary may be shown | Who contributed to this version: the person who asked for it, the agent that wrote it, the person who approved it. At runtime the system writes it, never the agent (3.3) |
+| `evidence` | yes | may be shown | What the memory rests on: a transcript turn, a document, a web page or another memory. Says where the memory came from, not whether it is true |
+| `links` (changed) | yes | may be shown | Pointers to other memories with a relation, such as "replaces" or "derived from". A link to a memory can name the exact version it means, by `rev` (3.2) |
+| `consent` (new) | yes | may be shown | How the person the memory is about, or who supplied it, allowed it to be kept and used: `explicit` (they said so), `implicit` (it follows from what they did), `terms` (a terms of service covers it) or `none` |
+| `risk` (new) | yes | may be omitted | The system's own safety label, set after the memory is stored: `none`, `sensitive` or `flagged`. A system can hold back sensitive or flagged memories when an agent recalls, and the agent cannot lift that |
+| `use_constraints` | yes | no | What the origin store forbids doing with the memory: `no_export`, `no_derive`, `no_train` |
+| `auditable` | no | may be shown | Worked out by the system at read time: `true` when the memory can be traced to a responsible person |
+
+**Interchange only.** These travel between stores and never reach an agent, because they describe how the store is organized or protect the memory's integrity (1.2).
+
+| Field | Interchange | Runtime | Meaning |
+|---|---|---|---|
+| `scope` (changed) | yes | no | Which space the memory belongs to, such as a user's own space or a team's; access rules attach to it. Under the shared-memory profile an export carries one space per copy of the memory (5.2) |
+| `access.*` (new) | yes | no | For shared memory: who decides how the memory is shared, whether it has been promoted to a wider space, and which grant list applied when it was exported (5.2) |
+| `checksum` (changed) | yes | no | An integrity hash so a receiver can check the memory was not altered on the way. It now also covers `scope` and `access` as the origin set them (5.2 rule 5) |
+| tombstone (changed) | yes | no | The record that a memory was forgotten, kept so the memory does not come back from an old copy. It can name the one version it covers, by `rev` (3.4) |
+| withdrawal record (new) | yes | no | The record that a memory was taken out of a shared space. It travels like a tombstone but erases nothing (5.2 rule 4) |
+
+Three notes on the new fields. They are written without a vendor prefix, as an exception to SPEC.md I-21 this document asks the group to grant: a runtime surface needs one name across implementations, and the names are proposed for SPEC.md 1.3 with this document. `consent` and `use_constraints` are different things: `consent` records the basis on which the memory is held, `use_constraints` what the origin forbids doing with it, and neither implies the other; a person withdrawing consent is a forget with `reason: user_request` (U-10), never a change of `consent`. `consent` and `risk` sit outside the checksum and outside the revision: a system MAY re-assess `risk` without minting a new `rev`, and on import both are the exporter's claims (SPEC.md 3.5.7) that the receiver MAY re-assess. `session_id` is a request field, never a memory field (1.2).
 
 ### 1.2 The trust boundary
 
