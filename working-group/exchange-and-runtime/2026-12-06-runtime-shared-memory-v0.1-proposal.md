@@ -62,6 +62,8 @@
 }
 ```
 
+**The calls, in one line each.** An agent saves with `remember`, searches with `recall` and fetches one memory by name with `lookup`; a harness may also run `observe` after each turn to save what is worth keeping and `decorate` before each turn to attach what the agent will need. Part 4 defines each, with its request, response and an example; Part 1 first says what a memory contains.
+
 ## Part 1. The memory object at runtime
 
 The memory object at runtime needs to contain a certain set of fields. They split into obligatory fields, optional fields and fields that exist only for interchange; for each, 1.1 says whether it travels in an export (interchange), whether an agent sees it at runtime, and what it means. The fields are SPEC.md v0.6's; the ones this proposal adds or changes are marked. 1.2 then says which fields the system sets and which may never come from the agent.
@@ -179,11 +181,21 @@ A forget tombstone is U-10's object with `origin` and an optional `rev` (`rev` p
 
 ## Part 4. The runtime surface
 
-Three calls, carried by the bindings of Part 6. `remember` and `recall` are suggested signatures: a system SHOULD offer them in this shape and MAY extend them; what it MUST do is keep the memory object shape of 4.0, the trust boundary of 1.2 and the receiving rule of 3.2. `lookup` is required (4.3).
+Five calls. Three belong to the agent: `remember` saves something, `recall` searches, `lookup` fetches one memory by its name. Two belong to the harness and run around each turn without the agent asking: `observe` watches the conversation and saves what is worth keeping, `decorate` attaches relevant memories to a turn before the agent sees it. Each section below says what the call is for, who calls it and when, the request, the response, the rules and an example.
+
+| Call | Who calls it | When | The question it answers | Blocks the agent's turn? | Status |
+|---|---|---|---|---|---|
+| `remember` (4.1) | the agent | when it meets something worth keeping | "keep this" | until the system accepts it; `queued` returns at once | suggested signature |
+| `recall` (4.2) | the agent | when it needs context for what it is doing | "what do you know about this?" | yes | suggested signature |
+| `lookup` (4.3) | the agent, the harness or an SDK | following a link, reading back a write, reading a pinned revision | "give me exactly this memory" | yes | required |
+| `observe` (4.5) | the harness | after every turn | none; it saves as a side effect | never | optional |
+| `decorate` (4.5) | the harness | before the agent sees a turn | "what should the agent know for this turn?" | yes, behind a deadline; fails open | optional |
+
+Signatures are written as TypeScript types; a binding renders them as a tool schema, a function, a subcommand or an endpoint (Part 6). `remember` and `recall` are suggested signatures: a system SHOULD offer them in this shape and MAY extend them; what it MUST keep is the memory shape of 4.0, the trust boundary of 1.2 and the receiving rule of 3.2. `lookup` is required of every system. `observe` and `decorate` are optional; a system that offers either declares it (4.6).
 
 ### 4.0 Shapes
 
-The memory object as it crosses a runtime surface, and the two reference shapes the calls share. Signatures are written as TypeScript types; a binding renders them as a tool schema, a function, a subcommand or an endpoint.
+The memory object as it crosses a runtime surface, and the three reference shapes the calls share. Every call below returns memories in this shape and no other.
 
 ```ts
 type Memory = {                       // the runtime representation (SPEC.md 3.4) as 1.2 projects it
@@ -208,7 +220,12 @@ type Evidence = { ref?: string; relation: string; dangling?: boolean; at?: strin
 type Contributor = { id: string; kind: "human" | "agent" | "system"; contribution?: string; name?: string; at?: string; accountable?: boolean };   // SPEC.md 3.1.1
 ```
 
+
 ### 4.1 remember (suggested signature)
+
+**Purpose.** The agent has met something worth keeping: an instruction from the user, a fact it worked out, a decision, a correction. It hands the content and as little metadata as it has to the memory system. The system builds the full memory object around it: it names the memory, records who was in the session, stamps the time, assigns the space, and returns a receipt saying what happened. To edit an existing memory the agent sends the same call with the memory's `identifier` and the revision it is replacing; the system then decides whether the edit lands, is stale, or creates a second head (3.2).
+
+**Request.**
 
 ```ts
 remember(request: RememberRequest): RememberResponse
@@ -229,7 +246,11 @@ type RememberRequest = {
   provenance_hint?: { id: string; contribution: "instructed" | "approved" | "edited" }[];   // 3.3
   idempotency_key?: string;
 };
+```
 
+**Response.** The receipt says what happened; everything else about the stored memory is read back with `lookup` (4.3).
+
+```ts
 type RememberResponse = {
   identifier?: string; rev?: string;  // absent on rejected
   receipt: Receipt;
@@ -244,7 +265,15 @@ type Receipt = {
 };
 ```
 
-Rules:
+| `outcome` | Meaning |
+|---|---|
+| `created` | a new memory; `identifier` and `rev` are its names |
+| `updated` | a new revision of an existing memory landed as its head |
+| `branched` | the revision landed but another head remains; `heads` lists them and `conflict` names the conflict (3.2) |
+| `queued` | accepted, with final `identifier` and `rev`; the system finishes the write off the agent's turn (4.4) |
+| `rejected` | refused; `reason` says why and nothing was written |
+
+**Rules.**
 
 - A request MAY carry only the fields of `RememberRequest` and dot-prefixed extension fields (I-21, stored as sent); a system that extends the signature declares the extra fields (4.6). Every other standard field of SPEC.md 1.3 is the system's (1.2): it assigns `identifier` (3.1), `rev`, `scope`, `provenance`, `checksum`, `created_at`, `consent` and `risk`, and sets or leaves absent `version`, `weight` and `use_constraints`. On a create the revision's `origin` is the system's own; on a revise it is the memory's, so a request `origin` names an existing memory and is never written.
 - `supersedes` is the only way a `remember` names parents; the system writes each entry as a self-targeting `supersedes` link on the new revision (3.2). A `links` entry targeting the request's own `identifier` with `rel: supersedes` is a system field (1.2).
@@ -254,7 +283,25 @@ Rules:
 - `body` alone is a valid request: a bare string is read as `{ "body": <string>, "media_type": "text/plain" }`.
 - A system MUST keep an `idempotency_key` for at least 24 hours; a repeated call by the same principal with the same key returns the first call's result, or its settled outcome once a `queued` write has landed, and changes nothing.
 
+**Example.** Jordan asks the agent to remember a team decision, then corrects it.
+
+```json
+// request
+{ "body": "Status updates are due Fridays from Sep 15.", "media_type": "text/plain", "tags": ["preference", "team-process"], "session_id": "sess-4f2a", "provenance_hint": [{ "id": "user:jordan", "contribution": "instructed" }] }
+// response
+{ "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "rev": "a41c9d02", "receipt": { "outcome": "created" } }
+
+// request: revise it, naming the revision being replaced
+{ "body": "Status updates are due Fridays from Sep 15. They were due Tuesdays before that.", "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "supersedes": ["a41c9d02"], "session_id": "sess-4f2a" }
+// response
+{ "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "rev": "b7e1c0a4", "receipt": { "outcome": "updated" } }
+```
+
 ### 4.2 recall (suggested signature)
+
+**Purpose.** The agent needs context for what it is doing and asks the memory system in plain words. The system decides how to find and rank the answers; that is its own business and the protocol does not touch it. What the protocol fixes is the shape of the question and the shape of the answer, so an agent built against one memory system can ask another the same way and read the results the same way. Filters narrow the search by tag, folder, time of writing or time of validity; `spaces` narrows it to named spaces under the shared-memory profile (Part 5).
+
+**Request.**
 
 ```ts
 recall(request: RecallRequest): RecallResponse
@@ -268,7 +315,11 @@ type RecallRequest = {
   limit?: number; cursor?: string;
   shape?: object;                     // optional JSON Schema the caller wants each result projected into
 };
+```
 
+**Response.** A list of memories in the runtime shape (4.0), each with the optional extras the system adds: the space it came from, a conflict id when the memory has more than one head, a relevance score, a highlight.
+
+```ts
 type RecallResponse = {
   results: {
     memory: Memory;                   // 4.0
@@ -280,25 +331,60 @@ type RecallResponse = {
 };
 ```
 
-Rules:
+**Rules.**
 
 - The protocol fixes the request and response shape, not the retrieval. Ranking, the retrieval algorithm and the backend (vector, graph, text) stay with the implementation and MUST NOT leak into the request. Any further parameter is implementation-defined, declared in the capability declaration (4.6), and MUST NOT carry a query language or traversal; implementations SHOULD NOT add a parameter whose meaning overlaps one above under another name. This replaces the first sentence of SPEC.md 3.6.2 for runtime surfaces: the protocol fixes the shape of `recall` and still not its ranking or retrieval. `tags`: every listed tag must be present (U-9). `limit` bounds result entries, heads counted separately.
 - Results are memory objects in the runtime representation, without the fields 1.2 withholds on read, plus `rev`. Results exclude superseded revisions and memories not valid at `valid_at`, or now when it is absent (SPEC.md 3.3.4). A result MAY carry `consent` (1.2). A system MAY further suppress or filter results by `risk` (1.1) and need not return it; the filter is the system's, since the agent can neither set nor lift `risk` (1.2). A memory with unresolved heads is returned once per head, each carrying the same `conflict` id (3.2). A memory linked `contradicts` (I-23a) is a different memory and gets no conflict id here. A `decorate` result (4.5) is a `recall` result: it MUST NOT contain a memory `recall` would not return for the same principal and `session_id`.
 - A system that supports `shape` declares so (4.6) and returns `data` conforming to the schema beside the memory; `data` is absent for a result the system cannot project, and a system that does not support `shape` MUST ignore the field. The memory object itself is never reshaped. The schema is plain JSON Schema, tied to no vendor.
 
+**Example.**
+
+```json
+// request
+{ "query": "when are status updates due?", "tags": ["team-process"], "session_id": "sess-4f2a", "limit": 5 }
+// response
+{ "results": [ { "memory": { "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "rev": "b7e1c0a4", "media_type": "text/plain", "title": "Status updates move to Friday", "tags": ["preference", "team-process"], "created_at": "2026-09-15T09:30:00Z", "body": "Status updates are due Fridays from Sep 15. They were due Tuesdays before that.", "consent": "explicit", "auditable": true }, "score": 0.92, "highlight": "due Fridays from Sep 15" } ] }
+```
+
 ### 4.3 lookup
 
+**Purpose.** `recall` answers "what is relevant?"; `lookup` answers "give me exactly this one". It exists for three jobs: following a `links` or `evidence` entry, which names a memory by identifier; reading back the full memory after a `remember`, which returns only names and a receipt; and reading the exact revision a link pins. It is a plain read: no ranking, no substitution, no following of links, no expanding of stubs. Every system MUST implement it, though it MAY keep it off the agent's tool list and expose it only to the harness or an SDK.
+
+**Request and response.**
+
+```ts
+lookup(request: LookupRequest): LookupResponse
+
+type LookupRequest = {
+  identifier: string;                 // required
+  rev?: string;                       // this revision; absent: the current head (one entry per head when several exist)
+  origin?: string;                    // the origin the identifier belongs to; default the system's own
+};
+
+type LookupResponse =
+  | { results: { memory: Memory; conflict?: string }[] }   // Memory as 4.0
+  | { error: "not_found" }                                 // unknown, forgotten, or not readable by the caller
+  | { error: "unavailable" };                              // held but not servable now; the caller MAY retry
 ```
-request  { "identifier": string, "rev"?: string, "origin"?: string }
-response { "results": [{ "memory": Memory, "conflict"?: string }] }            // Memory as 4.0
-         or not_found | unavailable
-```
+
+**Rules.**
 
 - Exact read by identity, for following `links` and `evidence`, reading back a memory `remember` created, and reading a pinned revision. It MUST NOT rank, substitute, follow links or expand stubs. A system MUST implement it, though it MAY keep it off the agent's tool list and expose it only to the harness or SDK.
 - `rev` present returns that revision; `rev` absent returns the current head, one entry per head when several exist. A forgotten identifier is `not_found`. An unauthorized lookup is `not_found`, never a distinguishable error. `unavailable` means the identifier is held but cannot be served now (a `queued` revision still being written, a stub whose body is not fetched); the caller MAY retry.
 - Validity is not filtered: a link may point at an expired memory, and the caller sees `valid_until`.
 
+**Example.**
+
+```json
+// request: the revision a link pinned
+{ "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "rev": "a41c9d02" }
+// response
+{ "results": [ { "memory": { "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "rev": "a41c9d02", "media_type": "text/plain", "created_at": "2026-09-15T09:30:00Z", "body": "Status updates are due Fridays from Sep 15.", "provenance": [{ "id": "user:jordan", "kind": "human", "contribution": "instructed" }, { "id": "agent:notes-assistant", "kind": "agent", "contribution": "authored" }] } } ] }
+```
+
 ### 4.4 Blocking
+
+Which calls hold up the agent's turn, and which run beside it.
 
 | Call | On the agent's turn | Note |
 |---|---|---|
@@ -311,12 +397,43 @@ The protocol sets no latency budget; it says which operations are off the agent'
 
 ### 4.5 observe and decorate
 
-A memory system that watches a session does so through two interceptors the harness invokes around each turn; neither is required.
+**Purpose.** The three calls above are explicit: someone asks. These two are passive: the harness runs them around every turn, so a memory system can watch a session and help without the agent having to think about memory at all. `observe` is the system-driven counterpart of `remember`: it looks at each turn after it happens and saves what is worth keeping. `decorate` is the system-driven counterpart of `recall`: it looks at each turn before the agent sees it and attaches the memories the agent will need. Neither is required; a system that offers either declares it (4.6). How a harness invokes them is the harness's own (Part 6).
 
-- **`observe(turn, session) → none`.** Runs after a turn, never blocks it, and creates memories as side effects through the system's own `remember` path with provenance per 3.3, the agent being `session.agent_id`; a human who confirms or edits adds `instructed`, `edited` or `approved` through the hint of 3.3. It SHOULD skip small talk, transient output and content the system already holds.
-- **`decorate(turn, session) → { turn, memories: [{ memory, reason, score? }] }`.** Runs before the agent sees a turn and attaches relevant memories, in the runtime representation, with a reason each, under the rule of 4.2. It SHOULD return nothing for turns that need nothing, and fails open: a timeout or error lets the turn through undecorated.
+**Shared types.** The harness, not the agent, supplies both; neither carries a scope (1.2).
 
-RECOMMENDED fields: `Turn { role, content, turn_number?, timestamp? }`; `SessionContext { session_id, user_id, agent_id, project_id?, origin, consent? }`. The harness, not the agent, supplies both. A `consent` the harness declares applies to every memory the session creates, by `remember` or `observe`, until a user action sets another; a harness without interceptors declares it once per connection in the binding (a connection option or an HTTP header the binding names), and a system with no declaration leaves `consent` absent. Neither object carries a scope (1.2).
+```ts
+type Turn = { role: "user" | "assistant" | "system" | string; content: string; turn_number?: number; timestamp?: string };
+type SessionContext = { session_id: string; user_id: string; agent_id: string; project_id?: string; origin: string; consent?: "explicit" | "implicit" | "terms" | "none" };
+```
+
+**observe.**
+
+```ts
+observe(turn: Turn, session: SessionContext): void
+```
+
+- Runs after a turn and never blocks it. It returns nothing: every memory it creates is a side effect through the system's own `remember` path, with provenance per 3.3, the agent being `session.agent_id`; a human who confirms or edits adds `instructed`, `edited` or `approved` through the hint of 3.3.
+- Worth keeping: an instruction that sets a preference or constraint ("I prefer concise answers"), an observation worth retaining ("the API returned 429; back off 30 s"), a fact likely to recur ("my timezone is UTC+2"), a correction ("the project is northwind, not north-wind"). It SHOULD skip small talk, transient output and content the system already holds.
+- A `consent` the harness declares in `SessionContext` applies to every memory the session creates, by `remember` or `observe`, until a user action sets another. A harness without interceptors declares it once per connection in the binding (a connection option or an HTTP header the binding names); a system with no declaration leaves `consent` absent.
+
+**decorate.**
+
+```ts
+decorate(turn: Turn, session: SessionContext): DecoratedTurn
+
+type DecoratedTurn = {
+  turn: Turn;                                           // the original turn, unchanged
+  memories: { memory: Memory; reason: string; score?: number }[];   // Memory as 4.0; reason: why this one
+};
+```
+
+- Runs before the agent sees a turn, under a deadline the harness sets, and fails open: a timeout or an error lets the turn through undecorated. The harness injects the returned memories into the agent's context in its own way.
+- It SHOULD return an empty list for turns that need nothing (a greeting) and memories for turns where the agent would otherwise lack context: the user states a preference, refers to a past decision, names a project or file.
+- A `decorate` result is a `recall` result: it MUST NOT contain a memory `recall` would not return for the same principal and `session_id` (4.2). The `reason` is for the agent ("matches the project", "the user mentioned this earlier"), not a score.
+
+**Together.** A turn may trigger both. `decorate` runs first, so the agent has context; `observe` runs after, so the turn can be kept. Both receive the same `Turn` and `SessionContext` and decide independently.
+
+**Example.** The user writes "Actually the project is called northwind, not north-wind." `decorate` returns the existing project memory with the reason "the user named the project"; after the turn, `observe` saves the correction as a new revision of that memory, `supersedes` naming its current `rev`, with Jordan as `instructed` and the agent as `authored`.
 
 ### 4.6 Capability declaration
 
