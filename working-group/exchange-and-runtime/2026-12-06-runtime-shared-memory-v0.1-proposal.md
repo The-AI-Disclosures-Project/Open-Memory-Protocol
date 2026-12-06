@@ -6,7 +6,7 @@
 
 ## Example
 
-**The whole payload as v0.6 carries it.** An export: the manifest once, then the memories, then the tombstones (SPEC.md notes D.1 for the manifest working text, SPEC.md 3.3.6 for tombstones). The memory is SPEC.md v0.6's example, unchanged; nothing in this document changes it except as 1.1 lists.
+**An interchange payload.** This is the shape that moves between a memory provider and a harness or a third-party server: the manifest once, then the memories, then the tombstones (SPEC.md notes D.1 for the manifest working text, SPEC.md 3.3.6 for tombstones). The memory is SPEC.md v0.6's example with the fields this proposal adds (1.1): `rev`, a `supersedes` link pinned by `rev` under the scalar `version` of SPEC.md I-4, I-5b and U-2, the `access` fields, `consent` and `risk`. The `checksum` is illustrative (5.2 rule 5 extends its coverage). A runtime read drops what 1.2 withholds: `scope`, `access` and `checksum` never reach the agent, and `risk` need not.
 
 ```json
 {
@@ -23,14 +23,21 @@
     {
       "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31",
       "protocol_version": "0.6",
+      "rev": "b7e1c0a4",
       "path": "team/preferences/status-update-day.md",
       "title": "Status updates move to Friday",
       "media_type": "text/markdown",
       "tags": ["preference", "team-process"],
       "scope": ["team:platform"],
+      "access": {
+        "owner": "user:jordan",
+        "promotion": { "status": "promoted", "from": "user:jordan", "by": "user:sam", "at": "2026-09-15T09:30:00Z" },
+        "acl": { "ref": "team:platform", "version": 7 }
+      },
       "created_at": "2026-09-15T09:30:00Z",
+      "updated_at": "2026-09-15T09:30:00Z",
       "valid_from": "2026-09-15T00:00:00Z",
-      "version": { "value": 2, "comparator": "integer" },
+      "version": 2,
       "checksum": "sha256:9f2c1e0b6d4a8f3e2b1c7d5a9e0f4b3c8d2a6e1f7b9c3d5e8a0f2b4c6d1e3a5",
       "provenance": [
         { "id": "user:jordan", "kind": "human", "contribution": "instructed", "at": "2026-09-15T09:28:00Z" },
@@ -43,55 +50,15 @@
         { "ref": "https://wiki.example.com/team/process", "relation": "observed", "dangling": true }
       ],
       "links": [
-        { "target": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "version": 1, "rel": "supersedes" }
+        { "target": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "rev": "a41c9d02", "rel": "supersedes" }
       ],
       "weight": 1.7,
+      "consent": "explicit",
+      "risk": "none",
       "body": "Status updates are due Fridays from Sep 15. They were due Tuesdays before that."
     }
   ],
   "tombstones": []
-}
-```
-
-**The same memory with the fields this proposal adds.** `rev`, a `supersedes` link pinned by `rev` under the scalar `version` of SPEC.md I-4, I-5b and U-2, the `access` fields, `consent` and `risk`; the `checksum` is illustrative (5.2 rule 5 extends its coverage). A runtime read drops what 1.2 withholds: `scope`, `access` and `checksum` never reach the agent, and `risk` need not.
-
-```json
-{
-  "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31",
-  "protocol_version": "0.6",
-  "rev": "b7e1c0a4",
-  "path": "team/preferences/status-update-day.md",
-  "title": "Status updates move to Friday",
-  "media_type": "text/markdown",
-  "tags": ["preference", "team-process"],
-  "scope": ["team:platform"],
-  "access": {
-    "owner": "user:jordan",
-    "promotion": { "status": "promoted", "from": "user:jordan", "by": "user:sam", "at": "2026-09-15T09:30:00Z" },
-    "acl": { "ref": "team:platform", "version": 7 }
-  },
-  "created_at": "2026-09-15T09:30:00Z",
-  "updated_at": "2026-09-15T09:30:00Z",
-  "valid_from": "2026-09-15T00:00:00Z",
-  "version": 2,
-  "checksum": "sha256:9f2c1e0b6d4a8f3e2b1c7d5a9e0f4b3c8d2a6e1f7b9c3d5e8a0f2b4c6d1e3a5",
-  "provenance": [
-    { "id": "user:jordan", "kind": "human", "contribution": "instructed", "at": "2026-09-15T09:28:00Z" },
-    { "id": "agent:notes-assistant", "kind": "agent", "contribution": "authored", "name": "example-model-1" },
-    { "id": "user:sam", "kind": "human", "contribution": "approved", "at": "2026-09-15T09:30:00Z" },
-    { "id": "agent:review-judge", "kind": "agent", "contribution": "verified", "name": "example-judge-1", "at": "2026-10-01T12:00:00Z" }
-  ],
-  "evidence": [
-    { "ref": "transcripts/2026-09-15-standup#turn-14", "relation": "stated" },
-    { "ref": "https://wiki.example.com/team/process", "relation": "observed", "dangling": true }
-  ],
-  "links": [
-    { "target": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "rev": "a41c9d02", "rel": "supersedes" }
-  ],
-  "weight": 1.7,
-  "consent": "explicit",
-  "risk": "none",
-  "body": "Status updates are due Fridays from Sep 15. They were due Tuesdays before that."
 }
 ```
 
