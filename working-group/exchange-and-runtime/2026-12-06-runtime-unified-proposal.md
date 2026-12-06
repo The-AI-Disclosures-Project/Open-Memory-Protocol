@@ -6,7 +6,40 @@
 
 ## Example
 
-One memory in interchange form, meeting the audit profile (SPEC.md 3.7): SPEC.md's example with the fields of 1.1 added, under the scalar `version` and the `rev`-pinned link of SPEC.md I-4, I-5b and U-2, with an illustrative `checksum` (5.2 rule 5 extends its coverage). A runtime read drops what 1.2 withholds: `scope`, `access` and `checksum` never reach the agent, and `risk` need not.
+**The memory object as SPEC.md v0.6 defines it.** One memory in interchange form, meeting the audit profile (SPEC.md 3.7); nothing in this document changes it except as 1.1 lists.
+
+```json
+{
+  "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31",
+  "protocol_version": "0.6",
+  "path": "team/preferences/status-update-day.md",
+  "title": "Status updates move to Friday",
+  "media_type": "text/markdown",
+  "tags": ["preference", "team-process"],
+  "scope": ["team:platform"],
+  "created_at": "2026-09-15T09:30:00Z",
+  "valid_from": "2026-09-15T00:00:00Z",
+  "version": { "value": 2, "comparator": "integer" },
+  "checksum": "sha256:9f2c1e0b6d4a8f3e2b1c7d5a9e0f4b3c8d2a6e1f7b9c3d5e8a0f2b4c6d1e3a5",
+  "provenance": [
+    { "id": "user:jordan", "kind": "human", "contribution": "instructed", "at": "2026-09-15T09:28:00Z" },
+    { "id": "agent:notes-assistant", "kind": "agent", "contribution": "authored", "name": "example-model-1" },
+    { "id": "user:sam", "kind": "human", "contribution": "approved", "at": "2026-09-15T09:30:00Z" },
+    { "id": "agent:review-judge", "kind": "agent", "contribution": "verified", "name": "example-judge-1", "at": "2026-10-01T12:00:00Z" }
+  ],
+  "evidence": [
+    { "ref": "transcripts/2026-09-15-standup#turn-14", "relation": "stated" },
+    { "ref": "https://wiki.example.com/team/process", "relation": "observed", "dangling": true }
+  ],
+  "links": [
+    { "target": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "version": 1, "rel": "supersedes" }
+  ],
+  "weight": 1.7,
+  "body": "Status updates are due Fridays from Sep 15. They were due Tuesdays before that."
+}
+```
+
+**The same memory with the fields this proposal adds.** `rev`, a `supersedes` link pinned by `rev` under the scalar `version` of SPEC.md I-4, I-5b and U-2, the `access` fields, `consent` and `risk`; the `checksum` is illustrative (5.2 rule 5 extends its coverage). A runtime read drops what 1.2 withholds: `scope`, `access` and `checksum` never reach the agent, and `risk` need not.
 
 ```json
 {
@@ -243,18 +276,18 @@ From PR #44 Parts 4 and 5. A memory system that watches a session does so throug
 - **`observe(turn, session) → none`.** Runs after a turn, never blocks it, and creates memories as side effects through the system's own `remember` path with provenance per 3.3, the agent being `session.agent_id`; a human who confirms or edits adds `instructed`, `edited` or `approved` through the hint of 3.3. It SHOULD skip small talk, transient output and content the system already holds. [call]
 - **`decorate(turn, session) → { turn, memories: [{ memory, reason, score? }] }`.** Runs before the agent sees a turn and attaches relevant memories, in the runtime representation, with a reason each, under the rule of 4.2. It SHOULD return nothing for turns that need nothing, and fails open: a timeout or error lets the turn through undecorated.
 
-RECOMMENDED fields: `Turn { role, content, turn_number?, timestamp? }`; `SessionContext { session_id, user_id, agent_id, project_id?, origin, consent? }`. The harness, not the agent, supplies both. A `consent` the harness declares applies to every memory the session creates, by `remember` or `observe`, until a user action sets another; a harness without interceptors declares it once per connection in the binding (an MCP initialization option, an HTTP header the binding names), and a system with no declaration leaves `consent` absent. Neither object carries a scope (1.2).
+RECOMMENDED fields: `Turn { role, content, turn_number?, timestamp? }`; `SessionContext { session_id, user_id, agent_id, project_id?, origin, consent? }`. The harness, not the agent, supplies both. A `consent` the harness declares applies to every memory the session creates, by `remember` or `observe`, until a user action sets another; a harness without interceptors declares it once per connection in the binding (a connection option or an HTTP header the binding names), and a system with no declaration leaves `consent` absent. Neither object carries a scope (1.2).
 
 ### 4.6 Capability declaration
 
-A system that claims a profile of Part 7 MUST declare what it implements, in a JSON object the binding carries (an MCP server's instructions, an HTTP `GET /omp/info`, a CLI `info` command):
+A system that claims a profile of Part 7 MUST declare what it implements, in a JSON object the binding carries (a server's instructions, an HTTP `GET /omp/info`, a CLI `info` command):
 
 ```json
 {
   "protocol_version": "0.6",
   "runtime": {
     "calls": { "remember": true, "recall": true, "lookup": "harness-only", "observe": false, "decorate": true },
-    "bindings": ["mcp", "http"],
+    "bindings": ["tools", "http"],
     "system_fields": "reject",
     "recall": { "shape": false, "extra_parameters": ["language"], "risk_assessed": true },
     "async_remember": true
@@ -344,15 +377,15 @@ Exported and re-imported, the memories follow 5.2 rule 1: they land in the impor
 
 ## Part 6. Bindings (guidance)
 
-### 6.1 MCP
+### 6.1 Tools and interceptors
 
 - `remember`, `recall` and `lookup` as tools with the schemas of Part 4; `lookup` MAY be omitted from the list the agent sees (4.3).
-- `observe` as an interceptor of type `validation`, `mode: audit` (SEP-2624's value for the same behaviour), `failOpen: true`; `decorate` as an interceptor of type `mutation` on user turns, `mode: active`, `failOpen: true`. The interceptors are named `observe` and `decorate`, nothing else. [call]
-- The destructive administration functions of 5.3 as tools carry `destructiveHint` and use elicitation for a person's decision.
+- `observe` as a non-blocking interceptor that only observes; `decorate` as a blocking interceptor on user turns that may attach memories and fails open. The interceptors are named `observe` and `decorate`, nothing else. [call]
+- The destructive administration functions of 5.3 as tools are marked destructive in the binding's own way and ask a person before running.
 
 ### 6.2 Harness hooks, CLI, HTTP
 
-The same three calls as functions, subcommands or endpoints. A harness exposes hooks, a CLI or MCP; an implementation targets whichever its harness has, and the shapes of Part 4 do not change. [note]
+The same three calls as functions, subcommands or endpoints. A harness exposes hooks, a CLI or a tool protocol; an implementation targets whichever its harness has, and the shapes of Part 4 do not change. [note]
 
 ### 6.3 Store-to-store sync (Option B)
 
@@ -396,7 +429,7 @@ One line per position. The sources are Sruly's 2026-12-02 note, the 2026-12-03 c
 - **Sruly (note).** Conflicts are listed; how a server detects or resolves them stays with implementations (3.2, 5.3).
 - **Sruly (note).** With the shape of `recall` fixed, a federation layer needs no further recall interface from the protocol; his reason for standardizing the runtime first (6.4).
 - **Sruly (note; call).** Permissions at the URL or connection level, not as a field of the memory: a space may be nothing more than an endpoint, OAuth deciding who reaches which (5.1).
-- **Sruly (note).** Harnesses such as Claude Code expose hooks, a CLI or MCP; an implementation adapts to whichever its harness has (6.2).
+- **Sruly (note).** Harnesses such as Claude Code expose hooks, a CLI or a tool protocol; an implementation adapts to whichever its harness has (6.2).
 - **Sruly, Vasilije (call).** Identifiers minted through a runtime surface are UUIDs; `origin` plus `identifier` is the global key, unique within the origin and, with the origin qualifier, across a federation (3.1).
 - **Carman (call).** A hybrid: agree the blocks both options need, then do A, with batching through the manifest as the step toward B (Part 2, R-4).
 - **Gabe (call).** Guide rather than restrict (Part 2).
@@ -405,7 +438,7 @@ One line per position. The sources are Sruly's 2026-12-02 note, the 2026-12-03 c
 - **Gabe (call).** A handshake between harness and memory system that agrees the session's participants and their kinds before the first write (R-5).
 - **Gabe (call).** How an identifier binds to an agent belongs with the administration surface (Part 5).
 - **Gabe (call).** `lookup` is required of every system but need not be on the agent's tool list (4.3).
-- **Gabe (call).** The passive creation surface is `observe`, not `audit`: SEP-2624's audit mode in function, a different meaning (4.5, 6.1).
+- **Gabe (call).** The passive creation surface is `observe`, not `audit`: the interceptor proposal's audit mode in function, a different meaning (4.5, 6.1).
 - **Gabe (call).** Latency is the implementation's innovation surface; the protocol sets no budget (4.4).
 - **Gabe (call).** Proposed parking the administration surface until the runtime surface settles; agreed to keep it after Vasilije's objection (Part 5).
 - **Gabe (reply to the note).** A bridge server that speaks each vendor's native memory format on one side and the sync binding on the other: the answer to B's main cost, that every vendor must sign on, and why B stays a binding rather than being dropped (6.3).
