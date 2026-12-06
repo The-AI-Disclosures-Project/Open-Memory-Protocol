@@ -6,36 +6,50 @@
 
 ## Example
 
-**The memory object as SPEC.md v0.6 defines it.** One memory in interchange form, meeting the audit profile (SPEC.md 3.7); nothing in this document changes it except as 1.1 lists.
+**The whole payload as v0.6 carries it.** An export: the manifest once, then the memories, then the tombstones (SPEC.md notes D.1 for the manifest working text, SPEC.md 3.3.6 for tombstones). The memory is SPEC.md v0.6's example, unchanged; nothing in this document changes it except as 1.1 lists.
 
 ```json
 {
-  "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31",
-  "protocol_version": "0.6",
-  "path": "team/preferences/status-update-day.md",
-  "title": "Status updates move to Friday",
-  "media_type": "text/markdown",
-  "tags": ["preference", "team-process"],
-  "scope": ["team:platform"],
-  "created_at": "2026-09-15T09:30:00Z",
-  "valid_from": "2026-09-15T00:00:00Z",
-  "version": { "value": 2, "comparator": "integer" },
-  "checksum": "sha256:9f2c1e0b6d4a8f3e2b1c7d5a9e0f4b3c8d2a6e1f7b9c3d5e8a0f2b4c6d1e3a5",
-  "provenance": [
-    { "id": "user:jordan", "kind": "human", "contribution": "instructed", "at": "2026-09-15T09:28:00Z" },
-    { "id": "agent:notes-assistant", "kind": "agent", "contribution": "authored", "name": "example-model-1" },
-    { "id": "user:sam", "kind": "human", "contribution": "approved", "at": "2026-09-15T09:30:00Z" },
-    { "id": "agent:review-judge", "kind": "agent", "contribution": "verified", "name": "example-judge-1", "at": "2026-10-01T12:00:00Z" }
+  "manifest": {
+    "protocol_version": "0.6",
+    "profiles": ["minimal", "audit"],
+    "origin": "store:6f1c2a9e-4b7d-4e2a-9c1f-3d8e5a7b0c42",
+    "exported_at": "2026-10-14T18:00:00Z",
+    "selection": "snapshot",
+    "intent": "copy",
+    "media_types": ["text/markdown"]
+  },
+  "memories": [
+    {
+      "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31",
+      "protocol_version": "0.6",
+      "path": "team/preferences/status-update-day.md",
+      "title": "Status updates move to Friday",
+      "media_type": "text/markdown",
+      "tags": ["preference", "team-process"],
+      "scope": ["team:platform"],
+      "created_at": "2026-09-15T09:30:00Z",
+      "valid_from": "2026-09-15T00:00:00Z",
+      "version": { "value": 2, "comparator": "integer" },
+      "checksum": "sha256:9f2c1e0b6d4a8f3e2b1c7d5a9e0f4b3c8d2a6e1f7b9c3d5e8a0f2b4c6d1e3a5",
+      "provenance": [
+        { "id": "user:jordan", "kind": "human", "contribution": "instructed", "at": "2026-09-15T09:28:00Z" },
+        { "id": "agent:notes-assistant", "kind": "agent", "contribution": "authored", "name": "example-model-1" },
+        { "id": "user:sam", "kind": "human", "contribution": "approved", "at": "2026-09-15T09:30:00Z" },
+        { "id": "agent:review-judge", "kind": "agent", "contribution": "verified", "name": "example-judge-1", "at": "2026-10-01T12:00:00Z" }
+      ],
+      "evidence": [
+        { "ref": "transcripts/2026-09-15-standup#turn-14", "relation": "stated" },
+        { "ref": "https://wiki.example.com/team/process", "relation": "observed", "dangling": true }
+      ],
+      "links": [
+        { "target": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "version": 1, "rel": "supersedes" }
+      ],
+      "weight": 1.7,
+      "body": "Status updates are due Fridays from Sep 15. They were due Tuesdays before that."
+    }
   ],
-  "evidence": [
-    { "ref": "transcripts/2026-09-15-standup#turn-14", "relation": "stated" },
-    { "ref": "https://wiki.example.com/team/process", "relation": "observed", "dangling": true }
-  ],
-  "links": [
-    { "target": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "version": 1, "rel": "supersedes" }
-  ],
-  "weight": 1.7,
-  "body": "Status updates are due Fridays from Sep 15. They were due Tuesdays before that."
+  "tombstones": []
 }
 ```
 
@@ -121,7 +135,7 @@ Some fields are the memory system's, never the agent's: the ones that would let 
 
 **The decision.** Standardize the agent runtime first (Option A) and build store-to-store sync (Option B, PR #42) as a binding on the same building blocks (Part 3), not as a competing track; batching through the manifest is the step from A toward B (R-4). [call] Option A is three things: messages sent to the memory server as they arrive, memories injected into the model's context, and explicit saves. [note] The first two are the optional surfaces `observe` and `decorate` (4.5); the third is `remember` (4.1).
 
-**Spec and guidance.** The shape of a memory crossing a runtime surface, the required/optional split and the fields an agent may never set (1.2) are spec; tool names, interceptor descriptors and endpoint paths are guidance (Part 6). [call]
+**Spec and guidance.** The shape of a memory crossing a runtime surface (4.0), the required/optional split and the fields an agent may never set (1.2) are spec; the `remember` and `recall` signatures (4.1, 4.2) are suggested, so that implementations converge on one shape without being bound to it; tool names, interceptor descriptors and endpoint paths are guidance (Part 6). [call]
 
 **Out of scope.** Each of these stays with its owner:
 
@@ -170,74 +184,105 @@ A forget tombstone is U-10's object with `origin` and the optional `rev` of PR #
 
 ## Part 4. The runtime surface
 
-Three calls, carried by the bindings of Part 6.
+Three calls, carried by the bindings of Part 6. `remember` and `recall` are suggested signatures: a system SHOULD offer them in this shape and MAY extend them; what it MUST do is keep the memory object shape of 4.0, the trust boundary of 1.2 and the receiving rule of 3.2. `lookup` is required (4.3).
 
-### 4.1 remember
+### 4.0 Shapes
 
+The memory object as it crosses a runtime surface, and the two reference shapes the calls share. Signatures are written as TypeScript types; a binding renders them as a tool schema, a function, a subcommand or an endpoint.
+
+```ts
+type Memory = {                       // the runtime representation (SPEC.md 3.4) as 1.2 projects it
+  identifier: string;                 // UUID (3.1)
+  rev: string;                        // the revision served (3.2)
+  media_type: string;
+  body: string;                       // body_encoding, body_uri, body_schema as SPEC.md I-17 and I-18 define them
+  title?: string; tags?: string[]; path?: string;
+  created_at?: string; valid_from?: string; valid_until?: string;
+  version?: number | string;          // informational (3.2)
+  weight?: number; stub?: boolean;
+  provenance?: Contributor[];         // a summary MAY be shown (1.2)
+  evidence?: (string | Evidence)[];
+  links?: Link[];
+  consent?: "explicit" | "implicit" | "terms" | "none";   // MAY be shown (1.2)
+  risk?: "none" | "sensitive" | "flagged";                // MAY be omitted (1.2)
+  auditable?: boolean;                // derived (SPEC.md I-13)
+  // never: scope, access, checksum, tombstones, audit records (1.2)
+};
+type Link = { target: string; rel: string; rev?: string; origin?: string };                       // SPEC.md I-5b, rev for version
+type Evidence = { ref?: string; relation: string; dangling?: boolean; at?: string; rev?: string; origin?: string };   // U-2
+type Contributor = { id: string; kind: "human" | "agent" | "system"; contribution?: string; name?: string; at?: string; accountable?: boolean };   // SPEC.md 3.1.1
 ```
-request
-{
-  "body": string,                      // required
-  "media_type": string,                // default text/plain
-  "body_encoding": string,             // I-17, with body
-  "title": string, "tags": [string], "path": string,
-  "valid_from": string, "valid_until": string,
-  "links": [{ "target", "rel", "rev"?, "origin"? }],                      // I-5b, rev for version
-  "evidence": [string | { "ref"?, "relation", "dangling"?, "at"?, "rev"?, "origin"? }],  // U-2, rev for version
-  "identifier": string,                // present: revise this memory
-  "origin": string,                    // with identifier: the origin it belongs to; default the system's own
-  "supersedes": [string],              // revs this write replaces; required with identifier
-  "space": string,                     // Part 5; default the system's declared default_space (4.6)
-  "session_id": string,                // the harness's (1.2, 4.5)
-  "provenance_hint": [{ "id", "contribution" }],   // 3.3
-  "idempotency_key": string
-}
-response
-{
-  "identifier"?: string, "rev"?: string,            // absent on rejected
-  "receipt": {
-    "outcome": "created" | "updated" | "branched" | "queued" | "rejected",
-    "heads"?: [string],                               // on branched: every current head
-    "conflict"?: string,                              // on branched: the conflict id (3.2)
-    "reason"?: "unknown_identifier" | "forgotten" | "stale" | "forbidden" | "invalid",   // on rejected
-    "ignored"?: [string]                              // fields dropped under system_fields: ignore (1.2)
-  }
-}
+
+### 4.1 remember (suggested signature)
+
+```ts
+remember(request: RememberRequest): RememberResponse
+
+type RememberRequest = {
+  body: string;                       // required; a bare string is read as { body, media_type: "text/plain" }
+  media_type?: string;                // default text/plain
+  body_encoding?: string;             // SPEC.md I-17, with body
+  title?: string; tags?: string[]; path?: string;
+  valid_from?: string; valid_until?: string;
+  links?: Link[];
+  evidence?: (string | Evidence)[];
+  identifier?: string;                // present: revise this memory
+  origin?: string;                    // with identifier: the origin it belongs to; default the system's own
+  supersedes?: string[];              // revs this write replaces; required with identifier (3.2)
+  space?: string;                     // Part 5; default the system's declared default_space (4.6)
+  session_id?: string;                // the harness's session (1.2, 4.5); accepted everywhere, may be ignored
+  provenance_hint?: { id: string; contribution: "instructed" | "approved" | "edited" }[];   // 3.3
+  idempotency_key?: string;
+};
+
+type RememberResponse = {
+  identifier?: string; rev?: string;  // absent on rejected
+  receipt: Receipt;
+};
+
+type Receipt = {
+  outcome: "created" | "updated" | "branched" | "queued" | "rejected";
+  heads?: string[];                   // on branched: every current head
+  conflict?: string;                  // on branched: the conflict id (3.2)
+  reason?: "unknown_identifier" | "forgotten" | "stale" | "forbidden" | "invalid";   // on rejected
+  ignored?: string[];                 // fields dropped under system_fields: ignore (1.2)
+};
 ```
 
 Rules:
 
-- A request MAY carry only the fields above and dot-prefixed extension fields (I-21, stored as sent). Every other standard field of SPEC.md 1.3 is the system's (1.2): it assigns `identifier` (3.1), `rev`, `scope`, `provenance`, `checksum`, `created_at`, `consent` and `risk`, and sets or leaves absent `version`, `weight` and `use_constraints`. On a create the revision's `origin` is the system's own; on a revise it is the memory's, so a request `origin` names an existing memory and is never written.
+- A request MAY carry only the fields of `RememberRequest` and dot-prefixed extension fields (I-21, stored as sent); a system that extends the signature declares the extra fields (4.6). Every other standard field of SPEC.md 1.3 is the system's (1.2): it assigns `identifier` (3.1), `rev`, `scope`, `provenance`, `checksum`, `created_at`, `consent` and `risk`, and sets or leaves absent `version`, `weight` and `use_constraints`. On a create the revision's `origin` is the system's own; on a revise it is the memory's, so a request `origin` names an existing memory and is never written.
 - `supersedes` is the only way a `remember` names parents; the system writes each entry as a self-targeting `supersedes` link on the new revision (3.2). A `links` entry targeting the request's own `identifier` with `rel: supersedes` is a system field (1.2).
 - `identifier` with `supersedes` is a revision and lands by the receiving rule of 3.2: forgotten → `rejected`, `reason: forgotten`; stale → `rejected`, `reason: stale`; apply → `updated`; a second head remains → `branched`, with `heads` and `conflict`. `identifier` unknown to the system is `rejected` with `reason: unknown_identifier`, since a caller does not mint identifiers. `identifier` without `supersedes`, `supersedes` without `identifier`, or a `supersedes` entry that names no revision of that memory, is `rejected` with `reason: invalid`. A `space` the caller cannot write, or an `identifier` the caller cannot read, is `rejected` with `reason: forbidden`. `identifier` absent creates a memory.
 - The receiving rule runs before any outcome is returned. A system MAY then finish the write later (indexing, embedding or the like) and return `queued` at once with final `identifier` and `rev`; the deferred work MUST NOT reject the revision, and until it finishes `lookup` by the caller returns the revision and `recall` need not. A write that awaits a person's review is a `proposed` promotion (5.3), not a `queued` remember. [call]
-- `session_id` MUST be accepted and MAY be ignored, on `remember` and `recall` alike.
+- `session_id` is part of both signatures: a system SHOULD accept it and MAY ignore it, on `remember` and `recall` alike.
 - `body` alone is a valid request: a bare string is read as `{ "body": <string>, "media_type": "text/plain" }`.
 - A system MUST keep an `idempotency_key` for at least 24 hours; a repeated call by the same principal with the same key returns the first call's result, or its settled outcome once a `queued` write has landed, and changes nothing.
 
-### 4.2 recall
+### 4.2 recall (suggested signature)
 
-```
-request
-{
-  "query": string,                     // required
-  "session_id": string,                // 4.1
-  "spaces": [string],                  // Part 5; default every space the caller can read
-  "tags": [string], "path_prefix": string,
-  "created_after": string, "created_before": string, "valid_at": string,
-  "limit": integer, "cursor": string,
-  "shape": object                      // optional JSON Schema the caller wants each result projected into
-}
-response
-{
-  "results": [{
-    "memory": { ...runtime representation (SPEC.md 3.4)..., "rev": string },
-    "space"?: string, "conflict"?: string,
-    "data"?: object,                   // present only when the system supports `shape`
-    "score"?: number, "highlight"?: string
-  }],
-  "next_cursor"?: string
-}
+```ts
+recall(request: RecallRequest): RecallResponse
+
+type RecallRequest = {
+  query: string;                      // required
+  session_id?: string;                // the harness's session (1.2, 4.5); accepted everywhere, may be ignored
+  spaces?: string[];                  // Part 5; default every space the caller can read
+  tags?: string[]; path_prefix?: string;
+  created_after?: string; created_before?: string; valid_at?: string;
+  limit?: number; cursor?: string;
+  shape?: object;                     // optional JSON Schema the caller wants each result projected into
+};
+
+type RecallResponse = {
+  results: {
+    memory: Memory;                   // 4.0
+    space?: string; conflict?: string;
+    data?: object;                    // present only when the system supports shape
+    score?: number; highlight?: string;
+  }[];
+  next_cursor?: string;
+};
 ```
 
 Rules:
@@ -250,7 +295,7 @@ Rules:
 
 ```
 request  { "identifier": string, "rev"?: string, "origin"?: string }
-response { "results": [{ "memory": { ...runtime representation..., "rev": string }, "conflict"?: string }] }
+response { "results": [{ "memory": Memory, "conflict"?: string }] }            // Memory as 4.0
          or not_found | unavailable
 ```
 
@@ -401,7 +446,7 @@ A federation layer fans `recall` out to several servers that implement Part 4 an
 
 | Profile | Requires |
 |---|---|
-| **runtime** | `identifier` and `rev` as 1.1 defines them, the trust boundary of 1.2, and Part 3; `remember`, `recall` and `lookup` (4.1 to 4.3); a capability declaration where the binding carries one (4.6) |
+| **runtime** | `identifier` and `rev` as 1.1 defines them, the trust boundary of 1.2, and Part 3; the memory object shape of 4.0; `remember` and `recall` in the suggested signatures of 4.1 and 4.2 or declared variants that keep 4.0 and 1.2; `lookup` (4.3); a capability declaration where the binding carries one (4.6) |
 | **runtime + passive** | runtime, plus `observe` or `decorate` (4.5) |
 | **shared memory** | runtime, plus either endpoint-per-space (5.1) or the fields and rules of 5.2 with the functions of 5.3; a system whose memories cross a store boundary SHOULD carry the fields of 5.2 |
 | **sync** | PR #42's Reader, Peer or Server level |
