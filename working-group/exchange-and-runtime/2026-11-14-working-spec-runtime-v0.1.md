@@ -587,59 +587,6 @@ Like `remember` and `recall`, `lookup` is binding-neutral (v0.6, I-10). In MCP i
 
 In a harness hook it is a function; in CLI it is a subcommand; over REST it is an endpoint; or it may be exposed through another surface the harness supports. The request and response shapes are the same across bindings.
 
----
-
-# MANUAL REVIEW BOUNDARY
-
-## Part 7. Capability declaration
-
-A memory system SHOULD declare which runtime surfaces it supports. The capability declaration follows the federation binding pattern (v0.6, 3.6.4): a JSON object with a `runtime` field:
-
-```json
-{
-  "runtime": {
-    "version": "0.6",
-    "endpoints": {
-      "remember": true,
-      "recall": true,
-      "observe": true,
-      "decorate": true
-    },
-    "bindings": ["mcp", "cli"],
-    "scopes": {
-      "user": {
-        "description": "Memories scoped to a single user"
-      },
-      "project": {
-        "description": "Memories scoped to a project/repository"
-      }
-    }
-  },
-  "memory_object": {
-    "version": "0.6",
-    "profiles": ["minimal", "audit"],
-    "manifest": "required for export"
-  }
-}
-```
-
-The `endpoints` object declares which of the four runtime plug-in points are implemented. `bindings` lists the transports (MCP, CLI, HTTP). `scopes` describes the scope model the system uses internally (v0.6, U-11 leaves scope granularity to implementations; the system declares what it actually supports).
-
-## Part 7. Next: management API (out of scope for this draft)
-
-This draft intentionally does not cover the management API. The following are deferred to a subsequent document:
-
-| Feature | Why deferred |
-|---|---|
-| Memory scope sharing | Requires defining how scopes are mapped across systems (v0.6, U-11 leaves this to implementations) |
-| Auth / identity | v0.6, I-15b delegates auth to the binding (OAuth, MCP auth, transport equivalent); the management API would add scope-to-identity mapping |
-| Forget / tombstone API | Covered by the `version` update path in Section 2.2, but a dedicated forget endpoint with reason codes (v0.6, U-10) is out of scope |
-| Retention policies | v0.6, I-23b mentions `no_export`/`no_derive` constraints; retention is implementation policy |
-| Consolidation / dreaming agents | Memory-maintenance agents are out of scope (v0.6, E); the management API would expose endpoints for external consolidation processes |
-| Export / import management | v0.6, 3.5; the manifest proposal (D) owns this |
-
-These build on the runtime plug-in points defined here: a management client would use `remember` to write forget markers, `recall` to query before forgetting, and the interceptors to observe what should be forgotten.
-
 ## Appendix A. Field mapping: runtime request → memory object
 
 This table shows how the fields in the `remember` request (Section 2.2) map to the memory object fields (v0.6, Section 1.3). Fields not listed are computed by the system.
@@ -705,19 +652,3 @@ Turn 3: agent outputs "Status updates are due Fridays."
   }
   → remember creates memory M2 (identifier: mem:def456)
 ```
-
-## Appendix C. Relationship to v0.6 sections
-
-| This spec | v0.6 reference |
-|---|---|
-| Runtime representation (Section 1.3) | 3.4, U-12 |
-| `identifier` + `origin` as global key | 1.3, I-8, 3.5.2 |
-| `scope` is system-set, not client-supplied | U-11 |
-| `checksum` computation | U-1 |
-| `version` comparator and immutability | I-4, 3.3.2, 3.3.3 |
-| `auditable` flag derivation | I-13 |
-| Provenance keys (`contribution`, `accountable`) | 3.1.1, I-3a, I-3b |
-| Evidence entry shape (`ref`, `relation`, `dangling`) | U-2 |
-| Two representations (interchange vs runtime) | 3.4 |
-| Bindings are separate from the spec | I-10 |
-| Recall signature is not standardized | 3.6.2 |
