@@ -1,6 +1,6 @@
 # Open Memory Protocol: Runtime and Shared Memory (v0.1 proposal)
 
-**v0.1 proposal, 2026-12-06.** Vasilije Markovic (Cognee), for the exchange-and-runtime working group. It takes the memory object of SPEC.md v0.6 as given and proposes the runtime surface an agent uses to write and read memories, the building blocks every surface shares, and an optional shared-memory profile. Not an adopted OMP standard. Companions: [SPEC.md](../../SPEC.md) (the memory object, v0.6), [agreed decisions](2026-11-09-working-spec-v0.6-decisions.md), [open questions and record](2026-11-09-working-spec-v0.6-notes.md), [threat model](2026-10-14-threat-model.md), and the [store-to-store sync draft](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/42), which this document treats as the sync binding (6.3).
+**v0.1 proposal, 2026-12-06.** Vasilije Markovic (Cognee), for the exchange-and-runtime working group. It takes the memory object of SPEC.md v0.6 as given and proposes the runtime surface an agent uses to write and read memories, the building blocks every surface shares, and an optional shared-memory profile. Not an adopted OMP standard. Companions: [SPEC.md](SPEC.md) (the memory object, v0.6), [agreed decisions](working-group/exchange-and-runtime/2026-11-09-working-spec-v0.6-decisions.md), [open questions and record](working-group/exchange-and-runtime/2026-11-09-working-spec-v0.6-notes.md), [threat model](working-group/exchange-and-runtime/2026-10-14-threat-model.md), and the [store-to-store sync draft](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/42), which this document treats as the sync binding (6.3).
 
 **How to read.** MUST, SHOULD and MAY are RFC 2119 keywords and every one of them is a proposal. An unqualified section number refers to this document; SPEC.md sections are written `SPEC.md 3.6.2`, ids such as U-11 and I-8 are SPEC.md's, and R-n are this document's open questions (Part 8). Appendix A names the sources.
 
@@ -119,7 +119,7 @@ Three notes on the new fields. They are written without a vendor prefix, as an e
 
 ### 1.2 The trust boundary
 
-Some fields are the memory system's, never the agent's: the ones that would let a prompt-injected agent widen access, spoof who said what, defeat integrity checks, lift a retrieval filter (`risk`) or claim a permission that was not given (`consent`) (the [threat model](2026-10-14-threat-model.md)).
+Some fields are the memory system's, never the agent's: the ones that would let a prompt-injected agent widen access, spoof who said what, defeat integrity checks, lift a retrieval filter (`risk`) or claim a permission that was not given (`consent`) (the [threat model](working-group/exchange-and-runtime/2026-10-14-threat-model.md)).
 
 | Field | Set by | On a runtime write | On a runtime read |
 |---|---|---|---|
