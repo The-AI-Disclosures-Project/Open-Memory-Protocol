@@ -2,7 +2,7 @@
 
 **Editors' draft v0.6.1, 2026-11-25.**
 
-This document is the top-level specification for the Open Memory Protocol (OMP), covering the minimal accepted core across its three surfaces (**Exchange**, **Runtime**, and **Admin**), with detailed per-area specifications linked as they are adopted. Open proposals are tracked as GitHub issues and pull requests.
+This document is the top-level specification for the Open Memory Protocol (OMP), covering the minimal accepted core across **Exchange**, **Runtime**, and optional **Shared Memory / Admin** surfaces, with detailed per-area specifications linked as they are adopted. Open proposals are tracked as GitHub issues and pull requests.
 
 ## Part 1. The memory object
 
@@ -26,14 +26,16 @@ The table defines every standardized field within the Open Memory Protocol. Futu
 
 Each field has one of four tiers, adopted as the v0.6 baseline:
 
-- **required** (`identifier`, `media_type`, `created_at`, `body`): carried by every memory.
-- **audit-required** (`version`, `checksum`, `provenance`, plus `derived_from` or `supported_by` `links` for derived memories): required in the audit profile (Part 6) and optional otherwise.
-- **ACL-required** (`scope`): required where access control applies; access control and its profile are deferred out of the base specification to the administrative specification.
+- **required** (`identifier`, `rev`, `media_type`, `created_at`, `body`): carried by every memory.
+- **audit-required** (`checksum`, `provenance`, plus `derived_from` or `supported_by` `links` for derived memories): required in the audit profile (Part 6) and optional otherwise.
+- **ACL-required** (`scope`): required where access control applies; multi-user scoping, `access.*` permission fields, and the optional shared-memory profile are defined in the runtime and shared-memory specification.
 - **optional** (all other fields): may be omitted in every profile.
 
 | Field | Type | Tier | Definition |
 |---|---|---|---|
-| `identifier` | string | required | Identifies the memory within its origin system. MUST be a UUID (RFC 9562) written in lowercase. Each `identifier` (or `identifier` and `version` combination) MUST be unique within the memory system.|
+| `identifier` | string | required | Identifies the memory within its origin system. MUST be a UUID (RFC 9562) written in lowercase. Each `identifier` (or `identifier` and `rev` combination) MUST be unique within the memory system. |
+| `rev` | string | required | An opaque, non-empty identifier for this exact revision of the memory, unique within `(origin, identifier)` and never reused (3.3.1). |
+| `ancestors` | list of strings | optional | Bounded, nearest-first list of earlier `rev` strings reachable through self-targeting `supersedes` links, so revision ordering survives dropped middle revisions (3.3.1). Omitted at runtime. |
 | `path` | string | optional | Where the memory sits in the origin store, as a relative path with `/` separators, for example `team/preferences/status.md`. A receiver MAY rebuild folder structure from it. |
 | `title` | string | optional | A human-readable label. May duplicate the body for fact-sized memories. |
 | `protocol_version` | string | optional | The version of this protocol the memory was written in. A receiver MUST import a memory whose `protocol_version` it does not recognise, and preserve the field. |
@@ -42,11 +44,11 @@ Each field has one of four tiers, adopted as the v0.6 baseline:
 | `body_uri` | string (URI) | optional | Where the full body can be fetched when `stub` is `true`. |
 | `body_encoding` | string | optional | How the body string is encoded. `base64` for non-text content; absent for text. |
 | `tags` | list of strings | optional | Semantic tags, free-form or from a vocabulary declared elsewhere. |
-| `scope` | list of strings | ACL-required | A list of scopes the user or agent needs to access memory. |
+| `scope` | list of strings | ACL-required | A list of scopes the user or agent needs to access memory. Interchange only; optional `access.*` permission fields are defined in the shared-memory profile. |
 | `created_at` | ISO 8601 timestamp | required | When the system recorded the memory. |
 | `valid_from` | ISO 8601 timestamp | optional | When the claim became true in the world. |
 | `valid_until` | ISO 8601 timestamp | optional | When the claim stops being true. MAY be in the future. |
-| `version` | float | audit-required | The current version of this memory. Within one memory system a higher `version` is the newer revision (3.3.1). |
+| `version` | number or string | optional | An informational revision label for display or audit. It does not decide revision order; `rev` and `supersedes` do (3.3.1). |
 | `updated_at` | ISO 8601 timestamp | optional | When this revision was written. |
 | `checksum` | string | audit-required | An integrity hash of the metadata-covered fields plus the body. |
 | `provenance` | list of contributors | audit-required | Everyone and everything that contributed to the memory (3.1). |
@@ -55,7 +57,7 @@ Each field has one of four tiers, adopted as the v0.6 baseline:
 | `body` | string | required | The content of the memory, in the format `media_type` declares. A UTF-8 string (1.1). |
 
 
-`checksum` is computed over the UTF-8 bytes of `identifier`, `version` (if present, as its shortest round-trip decimal string, for example `2` or `2.5`), `created_at`, `updated_at` (if present) and `media_type`, each followed by a newline (`0x0A`), then the body bytes — decoded first if `body_encoding` is set, or the UTF-8 bytes of the body string as carried for a by-reference stub. Its value is `algorithm:hex`; implementations MUST support `sha256`.
+`checksum` is computed over the UTF-8 bytes of `identifier`, `version` (if present, as its string or shortest round-trip decimal representation, for example `2` or `2.5`), `created_at`, `updated_at` (if present) and `media_type`, each followed by a newline (`0x0A`), then the body bytes — decoded first if `body_encoding` is set, or the UTF-8 bytes of the body string as carried for a by-reference stub. `rev` and `ancestors` sit outside `checksum` (a hashed `rev` MAY cover `checksum`). Its value is `algorithm:hex`; implementations MUST support `sha256`.
 
 Implementations MAY add fields. Unknown fields MUST be preserved on export and MUST NOT change the meaning of standard fields.
 
@@ -66,6 +68,8 @@ Implementations MAY add fields. Unknown fields MUST be preserved on export and M
 ```json
 {
   "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31",
+  "rev": "b7e1c0a4",
+  "ancestors": ["a41c9d02"],
   "protocol_version": "0.6",
   "path": "team/preferences/status-update-day.md",
   "title": "Status updates move to Friday",
@@ -74,7 +78,7 @@ Implementations MAY add fields. Unknown fields MUST be preserved on export and M
   "scope": ["team:platform"],
   "created_at": "2026-09-15T09:30:00Z",
   "valid_from": "2026-09-15T00:00:00Z",
-  "version": 2.0,
+  "version": 2,
   "checksum": "sha256:9f2c1e0b6d4a8f3e2b1c7d5a9e0f4b3c8d2a6e1f7b9c3d5e8a0f2b4c6d1e3a5",
   "provenance": [
     { "id": "user:jordan", "kind": "human", "contribution": "instructed", "at": "2026-09-15T09:28:00Z" },
@@ -83,7 +87,7 @@ Implementations MAY add fields. Unknown fields MUST be preserved on export and M
     { "id": "agent:review-judge", "kind": "agent", "contribution": "verified", "name": "example-judge-1", "at": "2026-10-01T12:00:00Z" }
   ],
   "links": [
-    { "rel": "supersedes", "type": "memory", "target": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "version": 1.0 },
+    { "rel": "supersedes", "type": "memory", "target": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "rev": "a41c9d02" },
     { "rel": "supported_by", "type": "transcript", "target": "transcripts/2026-09-15-standup#turn-14" },
     { "rel": "supported_by", "type": "url", "target": "https://wiki.example.com/team/process", "dangling": true },
     { "rel": "contradicts", "type": "memory", "target": "4f1a0d22-8c3b-4e91-a210-7d6e5c4b3a29" }
@@ -98,14 +102,14 @@ Implementations MAY add fields. Unknown fields MUST be preserved on export and M
 The protocol aims to enable a many-to-many mapping between agents, memory systems, and users without prescribing internal implementations. It standardizes three surfaces, each with a detailed specification linked from this document as it is adopted:
 
 1. **Exchange.** Data interoperability through import, export, and server-to-server federation, giving users portability and sovereignty over their data.
-2. **Runtime.** Agent interoperability, allowing a single memory system to serve multiple agents concurrently or interchangeably across core memory operations (create, semantic recall, recall by identifier, and forget), with recommended guidance for both active tools (such as MCP or CLI) and passive hooks rather than mandating a single binding.
-3. **Admin.** Control-plane interoperability for multi-user scoping, access control, and permissioning, deferred out of the base exchange specification into its own proposal.
+2. **Runtime.** Agent interoperability, allowing a single memory system to serve multiple agents concurrently or interchangeably across core memory operations (create, semantic recall, lookup by identifier, delete, and forget), with recommended guidance for both active tools (such as MCP or CLI) and passive hooks rather than mandating a single binding.
+3. **Shared memory and admin (optional profile).** Control-plane interoperability for multi-user spaces (with endpoint-per-space as the floor, and optional object-level `access.*` permission fields, a space visibility ladder, promotion/demotion, and space-management functions), defined as an optional profile in the runtime and shared-memory specification.
 
 While memory systems can be complex and different systems have different requirements, our core goal is to allow memories to move cleanly across systems and agents.
 
 Our aim is to enable:
 
-1. **Easy adoption.** Adopting the Open Memory Protocol should be simple for memory systems of all types. We do this by separating the exchange, runtime, and admin surfaces and making most metadata optional.
+1. **Easy adoption.** Adopting the Open Memory Protocol should be simple for memory systems of all types. We do this by separating the exchange, runtime, and optional shared-memory surfaces and making most metadata optional.
 2. **Auditability.** Supporting primitives that make it easy to track and audit provenance of and changes in memories.
 3. **Room for innovation.** The protocol standardizes interoperable surfaces and object shapes, not how memory is stored, ranked, or retrieved. We aim not to limit memory systems in any way.
 
@@ -113,9 +117,9 @@ We don't take a position on the following items:
 
 1. The underlying storage format the memory system uses.
 2. The size and semantic scope of a single memory.
-3. The recall function signature, ranking, or retrieval algorithms.
+3. Retrieval algorithms, ranking, or query languages (the runtime specification defines a suggested basic `recall` request and response shape without prescribing how memories are found or ranked).
 4. Whether agents integrate via tools (such as MCP) or hooks.
-5. Access-control policy languages or fixed scope hierarchies.
+5. Access-control policy languages or enforcement engines (the optional shared-memory profile defines an `agent → user → team → org` space ladder for promotion without requiring it for single-user or endpoint-per-space deployments).
 
 ## Part 3. Provenance, links, and lifecycle
 
@@ -150,7 +154,7 @@ In addition to knowing who saved a memory, it is also important to know why a me
 | `target` | required | A memory `identifier`, URI, path, or plain string when the source is not addressable. MAY be omitted only when `dangling` is `true`. |
 | `type` | optional | What the target is, for example `memory`, `file`, `transcript`, or `url`. |
 | `origin` | optional | Origin store (4.1) when `target` is a memory in another store. |
-| `version` | optional | Pins a specific revision when `target` is a memory; omitted means current. |
+| `rev` | optional | Pins a specific revision when `target` is a memory; omitted means current. |
 | `dangling` | optional | `true` when the target cannot be resolved or was excluded from export (4.3). |
 | `at` | optional | ISO 8601 timestamp for when the link was recorded. |
 
@@ -164,11 +168,13 @@ Implementations MAY add extension keys to a link object (for example citation me
 
 ### 3.3 Versioning and lifecycle (still in flux)
 
-#### 3.3.1 Stores and snapshots
+#### 3.3.1 Stores, revisions, and snapshots
 
-Memory stores that edit memories in place and stores that keep a history of revisions are both supported. When a new revision of a memory is written, it keeps the same `identifier` and uses a higher `version`. Versions SHOULD be floats, where a higher number is a newer revision within the same memory system.
+Memory stores that edit memories in place and stores that keep a history of revisions are both supported. Each revision of a memory keeps the same `identifier` and carries an opaque, non-empty `rev` string unique within `(origin, identifier)` and never reused (a hash over the revision and its parents, or a random unique id, is RECOMMENDED). A revision that arrives without `rev` from an exporter that does not mint one is assigned a receiver-minted `rev` at import.
 
-By default, an export is a `snapshot` as of the manifest's `exported_at` (4.1) and contains at most one object per `identifier`. A `history` export MAY include multiple revisions of the same memory, sharing an `identifier`, and each revision MUST have a distinct `version`. A receiver MUST read objects sharing an `identifier` as revisions of one memory, never as duplicates. Importing a memory the receiver already holds, with the same `origin`, `identifier` and `version`, MUST NOT create a second copy.
+Revisions are ordered by self-targeting `supersedes` links (`rel: "supersedes"`, `target` equal to the memory's own `identifier`, and `rev` naming each replaced parent revision). An initial revision has none, an ordinary revision has one, and a branch resolution has two or more. To preserve ordering when intermediate revisions are dropped (such as in a snapshot export, after history pruning, or after a single-revision delete), a revision SHOULD also carry `ancestors`: a bounded, nearest-first list of earlier `rev` strings reachable through self-targeting `supersedes` links (at least 32 entries RECOMMENDED). Wall-clock time and arrival order MUST NOT decide revision order. The optional `version` field (number or string) stays informational for display or audit and does not decide order.
+
+By default, an export is a `snapshot` as of the manifest's `exported_at` (4.1) and contains at most one object per `identifier` (or one per head if a memory has concurrent heads). A `history` export MAY include multiple revisions of the same memory, sharing an `identifier`, and each revision MUST have a distinct `rev`. A receiver MUST read objects sharing an `identifier` as revisions of one memory, never as duplicates. Importing a memory the receiver already holds, with the same `origin`, `identifier` and `rev`, MUST NOT create a second copy.
 
 #### 3.3.2 Revision history
 
@@ -189,9 +195,9 @@ Tombstones are defined as follows:
 | Field | Tier | Definition |
 |---|---|---|
 | `identifier` | required | Identifier of the forgotten memory. |
-| `version` | optional | Identifies a forgotten revision. If absent, the entire identifier is retired. |
+| `rev` | optional | Identifies a forgotten revision. If absent, the entire identifier is retired. |
 | `origin` | optional | Identifies the originating system if different from the export manifest's `origin`. |
-| `checksum` | optional | Checksum of the forgotten revision for history verification (3.3.2). Only permitted with `version`. |
+| `checksum` | optional | Checksum of the forgotten revision for history verification (3.3.2). Only permitted with `rev`. |
 | `forgotten_at` | optional | ISO 8601 timestamp of the delete. |
 | `reason` | optional | One of `user_request`, `legal`, `retention_expiry`, or `error`. |
 | `provenance` | optional | Identifies who performed the delete, using `contribution: forgot` and `at` (3.1). |
@@ -205,7 +211,7 @@ For example:
   "tombstones": [
     {
       "identifier": "9b2e7c14-...",
-      "version": 3.0
+      "rev": "a41c9d02"
     },
     {
       "identifier": "4f1a0d22-..."
@@ -216,9 +222,9 @@ For example:
 
 When deleting a memory a store SHOULD leave a tombstone to prevent it from being restored by a later import. A receiver MUST NOT import or restore a revision covered by a tombstone it has received, including from older archives or copies made before the delete.
 
-A tombstone with a `version` applies only to that revision. Other revisions MAY remain available, and new revisions MAY be created under the same identifier.
+A tombstone with a `rev` applies only to that revision. Other revisions MAY remain available, and new revisions MAY be created under the same identifier.
 
-A tombstone without a `version` retires the entire identifier, covering all existing and future revisions. A store MUST NOT create new revisions under a retired identifier, and receivers MUST NOT accept them. Unversioned memories MUST use this form of tombstone.
+A tombstone without a `rev` retires the entire identifier, covering all existing and future revisions. A store MUST NOT create new revisions under a retired identifier, and receivers MUST NOT accept them.
 
 A snapshot or full-history export SHOULD carry every tombstone the store holds. If the current revision of a memory is deleted and earlier revisions remain, a snapshot SHOULD export the latest remaining revision alongside the tombstone.
 
@@ -226,7 +232,7 @@ After a delete, the content of every covered revision MUST NOT be retrievable fr
 
 Deleting a memory SHOULD NOT automatically delete memories derived from it. References to deleted memories or revisions become dangling references (4.3) and MUST be preserved and marked as such. Derived memories remain until the implementation's policy deletes them, invalidates them using `valid_until` (3.3.4), or re-derives them.
 
-Receivers identify forgotten memories by their `origin` and `identifier`, and by `version` where provided. A tombstone applies to every copy of the covered revision, regardless of when that copy was exported. The `forgotten_at` timestamp is not required for anti-resurrection.
+Receivers identify forgotten memories by their `origin` and `identifier`, and by `rev` where provided. A tombstone applies to every copy of the covered revision, regardless of when that copy was exported. The `forgotten_at` timestamp is not required for anti-resurrection.
 
 ## Part 4. Exchange
 
@@ -245,6 +251,7 @@ Every export begins with a manifest: a JSON object that describes the export as 
 | `intent` | string | required | The transfer intent: `copy`, `move` or `federation` (4.2). |
 | `media_types` | list of strings | optional | The body formats present in the export (1.2). |
 | `extensions_required` | list of strings | optional | Extensions a receiver MUST understand to import this export. A receiver that does not understand one MUST reject the export or import it in a restricted state (4.5), never import it silently. |
+| `grants` | object or list | optional | Space grant lists with versions, used by the optional shared-memory profile; receivers never create local grants from them automatically. |
 | `files` | list of file entries | bundle form | The files that carry the records (below). |
 | `tombstones` | list of tombstone records | inline form | The tombstones of 3.3.5. |
 | `memories` | list of memory objects | inline form | The memory objects of Part 1. |
@@ -267,7 +274,7 @@ A file entry has these keys:
 
 Record files are JSON Lines: each line is one complete JSON object, a tombstone record or a memory object. A receiver MUST be able to process a record file one line at a time without holding the whole file in memory. A large store MAY split its memories across several files of the same `kind`.
 
-Tombstones come before memories, in `files` order and inline, so that a receiver knows what is retired before it meets a memory (3.3.5). In a `history` export the revisions of one `identifier` SHOULD be adjacent and in ascending `version` order, so that a receiver can verify a hash chain (3.3.2) as it reads.
+Tombstones come before memories, in `files` order and inline, so that a receiver knows what is retired before it meets a memory (3.3.5). In a `history` export the revisions of one `identifier` SHOULD be adjacent and in parent-before-child revision order (following `supersedes` links), so that a receiver can verify a hash chain (3.3.2) as it reads.
 
 Non-text and oversized bodies MAY be carried by reference in `references/`, each file named by the body's `checksum`, with the memory carrying `stub: true` and a `body_uri` relative to the manifest (1.1). The directory is listed in `files` as one entry of kind `references`, whose `path` is the directory; it carries no `checksum`, since each file's name is its own.
 
@@ -319,7 +326,7 @@ Receivers SHOULD treat imported provenance and links as claims made by the expor
 
 The protocol does not prescribe how a memory system stores memories internally. A receiving system MAY store imported memories in its own format, under its own internal IDs, and with its own internal versioning scheme.
 
-When a system preserves an imported memory, it SHOULD keep a mapping to the original `identifier` and export the original `identifier` rather than its internal one. If the system uses another versioning scheme internally (such as semantic versions or commit hashes), it SHOULD map its revisions to numeric `version` values on export (3.3.1) in ascending order and keep previously exported `version` numbers consistent.
+When a system preserves an imported memory, it SHOULD keep a mapping to the original `identifier` and export the original `identifier` rather than its internal one, and SHOULD preserve `rev` (along with any `ancestors` and informational `version`) verbatim rather than remapping revisions to numeric counters.
 
 When a system instead refactors, splits, or merges an imported memory to fit its own format (1.1), the resulting memories get their own identifiers and SHOULD link back to the original memory's `identifier`.
 
@@ -339,22 +346,22 @@ Which fields reach the agent is left to each memory system but agents do not nee
 
 What each profile requires. Rules that hold in every profile are stated in Parts 1 to 5 and pointed to from here; rules that hold only within one profile are stated here. An export's manifest declares the profiles it follows (4.1). Whether "markdown loading" and "federation binding" remain declarable profile names is open.
 
-**Minimal profile.** The required fields of 1.2 (`identifier`, `media_type`, `created_at`), a body, and an export that preserves unknown fields (1.2). Reachable from a folder of markdown memories whose front matter or sidecar carries those three fields. Provenance and versioning are not required (3.1, 3.3.2). A store that deletes a memory meets the requirements of 3.3.5, and a receiver honours the tombstones it receives (3.3.5).
+**Minimal profile.** The required fields of 1.2 (`identifier`, `rev`, `media_type`, `created_at`), a body, and an export that preserves unknown fields (1.2). Reachable from a folder of markdown memories whose front matter or sidecar carries those fields. Provenance and full revision history are not required (3.1, 3.3.2). A store that deletes a memory meets the requirements of 3.3.5, and a receiver honours the tombstones it receives (3.3.5).
 
-> **Proposed (U-13).** The dangling-reference rules of 4.3 belong to the minimal profile: every conforming import MUST keep a reference it cannot resolve and MUST NOT fail because of it, and a kept reference whose target the receiver cannot resolve counts as marked; the explicit `dangling` marker on the entry and the evaluation note stay audit-profile items. Transfer intent is a rule on the export, not a field requirement of any profile, so a folder of markdown carrying the three required fields stays conformant.
+> **Proposed (U-13).** The dangling-reference rules of 4.3 belong to the minimal profile: every conforming import MUST keep a reference it cannot resolve and MUST NOT fail because of it, and a kept reference whose target the receiver cannot resolve counts as marked; the explicit `dangling` marker on the entry and the evaluation note stay audit-profile items. Transfer intent is a rule on the export, not a field requirement of any profile, so a folder of markdown carrying the required fields stays conformant.
 
 **Markdown loading profile.** The markdown loading profile is the directory and loading contract of a root `MEMORY.md`: deeper files deferred, deferred memory surfaced one level down, and selective reads. Metadata is carried as front matter or in a sidecar, and `path` (1.2) records each file's place. When a projection to this profile drops fields, it MUST declare the loss. Hierarchy metadata beyond `path` is open.
 
-> **Proposed (U-15).** A file without front matter or sidecar derives its required fields: `path` is the file's relative path, `identifier` is a UUID the loader generates on first read and writes back to front matter or a sidecar so it stays stable, `media_type` follows the extension (`.md` is `text/markdown`, otherwise `text/plain`), and `created_at` is the file's creation time or, where unavailable, its modification time. Front matter is YAML between `---` lines at the top of the file; a sidecar is `<file>.meta.yaml` beside the file with the same keys; front matter wins where both exist.
+> **Proposed (U-15).** A file without front matter or sidecar derives its required fields: `path` is the file's relative path, `identifier` is a lowercase UUID and `rev` an opaque revision id the loader generates on first read and writes back to front matter or a sidecar so they stay stable, `media_type` follows the extension (`.md` is `text/markdown`, otherwise `text/plain`), and `created_at` is the file's creation time or, where unavailable, its modification time. Front matter is YAML between `---` lines at the top of the file; a sidecar is `<file>.meta.yaml` beside the file with the same keys; front matter wins where both exist.
 
 **Federation binding.** The federation binding is an endpoint set of upload, search, read, delete and a required capability endpoint, carrying memory objects in the runtime representation (5.1); each server declares its capabilities. Identity passes through the federation layer to each server unchanged.
 
-> **Proposed (U-9).** The federation `search` endpoint is a binding call, not a general recall interface: it is required only of servers that claim the federation binding (Part 6), and a binding MAY fix the wire shape of its own query call. A `search` request MUST carry a free-text `query` string and MAY carry `tags` (list, all must match), `path_prefix` (string), `created_after` / `created_before` (ISO 8601) and `valid_at` (ISO 8601: memories valid at that instant); any further parameter is server-defined and declared in the capability endpoint. A `search` response MUST be a list of memory objects in the runtime representation (5.1), in the order the server chose. Ranking, the retrieval algorithm and how the federation layer merges lists stay out of scope.
+> **Proposed (U-9).** The federation `search` endpoint aligns with the runtime specification's basic `recall` request and response shape for servers that claim both: a `search` request MUST carry a free-text `query` string and MAY carry `tags` (list, all must match), `path_prefix` (string), `created_after` / `created_before` (ISO 8601) and `valid_at` (ISO 8601: memories valid at that instant); any further parameter is server-defined and declared in the capability endpoint. A `search` response returns memory objects in the runtime representation (5.1), in the order the server chose. Ranking, the retrieval algorithm and how the federation layer merges lists stay out of scope.
 
 **Audit profile.** Everything in the minimal profile, plus:
 
 - `provenance` on every memory, with an accountable human (below);
-- `checksum` and `version` on every memory (1.2);
+- `checksum` on every memory (1.2);
 - immutable revisions with a verifiable history, for example a hash chain (3.3.2);
 - on every derived memory (3.2), at least one `derived_from` or `supported_by` link to its source; if a source is unavailable or excluded from export, the link MUST NOT be silently dropped and is kept marked `dangling: true`;
 - the full chain behind a memory can be reconstructed from its links (3.2);
@@ -362,7 +369,7 @@ What each profile requires. Rules that hold in every profile are stated in Parts
 - fidelity on import: the receiving side MUST be able to check that it received the same memory with the same history, using `checksum` (1.2) and the verifiable history (3.3.2);
 - dangling references kept and marked (4.3); when a system is evaluated against this profile, its dangling references are noted.
 
-> **Proposed (U-5).** The immutable-revisions item above means that a store MUST keep every revision it has exported, and every revision a current revision supersedes, as a stored revision or a tombstone (3.3.5), and MUST be able to export them as a full history (3.3.1); a delete of a retained revision leaves a tombstone. A revision, once written, MUST NOT later appear under the same `identifier` and `version` with a different `checksum`; how a store achieves that (append-only files, a database log, retained copies) is left to the implementation. The history SHOULD be verifiable by a hash chain: each revision MAY carry `previous_checksum` (string), the `checksum` of the revision it supersedes, which a receiver checks on import.
+> **Proposed (U-5).** The immutable-revisions item above means that a store MUST keep every revision it has exported, and every revision a current revision supersedes, as a stored revision or a tombstone (3.3.5), and MUST be able to export them as a full history (3.3.1); a delete of a retained revision leaves a tombstone. A revision, once written, MUST NOT later appear under the same `identifier` and `rev` with a different `checksum`; how a store achieves that (append-only files, a database log, retained copies) is left to the implementation. The history SHOULD be verifiable by a hash chain: each revision MAY carry `previous_checksum` (string), the `checksum` of the revision it supersedes, which a receiver checks on import.
 
 **Accountable human.** A memory is auditable if it can be traced to one or more accountable humans. [agreed] In the audit profile every memory MUST carry at least one `provenance` entry with `kind: human`, and SHOULD mark which human is accountable when several appear (for example the person who gave the instructions and the person who approved).
 
