@@ -27,6 +27,16 @@
 
 ---
 
+<!-- temporary: remove after the coding sprint -->
+> [!IMPORTANT]
+> ### Coding Sprint Materials
+>
+> - **Project board:** [OMPI Coding Sprint Board](https://github.com/orgs/The-AI-Disclosures-Project/projects/1)
+> - **Core specification (memory object & exchange):** [SPEC.md](SPEC.md)
+> - **Runtime & shared-memory draft:** [RUNTIME.md](RUNTIME.md)
+> - **Prototypes:** [prototypes/](prototypes/)
+> - **Coordination:** [Discord](https://discord.gg/B8Fhcech4) · [Open pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls)
+
 # Open Memory Protocol Initiative
 
 The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is building the Open Memory Protocol (OMP), an open protocol to *transport* and *convert* memory between different AI systems for **shared, interoperable memory**. It is hosted at the [AI Disclosures Project](https://ai-disclosures.org/) ([Code for Science & Society](https://www.codeforsociety.org/)) and co-convened with IBM and Mozilla. This repository holds the working specification, the contributed proposals, prototypes and the governance documents.
