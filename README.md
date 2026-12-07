@@ -35,7 +35,7 @@ The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is 
 
 Pre-1.0, no reference implementation yet. First target: coding-agent harnesses.
 
-- **Runtime:** the [runtime and shared-memory v0.1 proposal](working-group/exchange-and-runtime/2026-12-06-runtime-shared-memory-v0.1-proposal.md), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)). The runtime surface (`remember`, `recall`, `lookup`, `forget`), the building blocks every surface shares, and shared memory as an optional profile, with the [sync draft](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/42) as a binding. It supersedes the separate runtime (#44) and shared-memory (#43) drafts. A proposal, not adopted: the SPEC.md changes it implies are v0.7 items.
+- **Runtime:** the [runtime and shared-memory v0.1 proposal](working-group/exchange-and-runtime/2026-12-06-runtime-shared-memory-v0.1-proposal.md), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)).
 - **Background:** [September 28 notes](working-group/exchange-and-runtime/2026-09-28-common-ground.md), where the proposals agree and differ.
 - **Next:** online hackathon, early December. [Vote on the date](https://forms.gle/ditdHjo1trjm9X7YA). <!-- remove after the hackathon -->
 - [Open pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls)
@@ -135,7 +135,7 @@ SPEC.md · GOVERNANCE.md · SECURITY.md · LICENSE · README.md
 
 ## How to contribute
 
-- Issues and pull requests against the [v0.6 working spec](SPEC.md); proposals go in `working-group/past-proposals/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
+- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](working-group/exchange-and-runtime/2026-12-06-runtime-shared-memory-v0.1-proposal.md); proposals go in `working-group/past-proposals/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
 - Discussion: [Discord](https://discord.gg/B8Fhcech4) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance
