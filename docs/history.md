@@ -13,5 +13,6 @@ OMPI grew out of AI Disclosures Project work that began in August 2025; this rep
 - **October 2026** — In-person gathering at the O'Reilly open-source unconference (Berkeley). Editors' draft v0.1 (October 2) and v0.2 (October 14) of the exchange-and-runtime working specification.
 - **November 6, 2026** — Editors' draft v0.5 of the exchange-and-runtime working specification is merged ([PR #13](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/13)).
 - **November 9, 2026** — Editors' draft [v0.6](../SPEC.md): v0.5 reordered with the memory object first, no normative change.
+- **December 7, 2026** — The [runtime and shared-memory v0.1 proposal](../working-group/exchange-and-runtime/2026-12-06-runtime-shared-memory-v0.1-proposal.md) is merged ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)): the runtime surface, the building blocks every surface shares, and shared memory as an optional profile, with the store-to-store sync draft ([PR #42](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/42)) as a binding. It unifies the runtime (#44) and shared-memory (#43) drafts.
 
 Entries without a link are dates from the project team; this repository holds no notes for them.
