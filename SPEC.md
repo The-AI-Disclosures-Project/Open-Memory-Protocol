@@ -330,7 +330,7 @@ When a system instead refactors, splits, or merges an imported memory to fit its
 
 ## Part 5. Runtime
 
-The current runtime and shared-memory proposal can be found in `working-group/exchange-and-runtime/2026-12-06-runtime-shared-memory-v0.1-proposal.md`.
+The current runtime and shared-memory specification proposal is in [RUNTIME.md](RUNTIME.md).
 
 ## Part 6. Conformance (needs work)
 

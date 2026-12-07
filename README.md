@@ -35,7 +35,7 @@ The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is 
 
 Pre-1.0, no reference implementation yet. First target: coding-agent harnesses.
 
-- **Runtime:** the [runtime and shared-memory v0.1 proposal](working-group/exchange-and-runtime/2026-12-06-runtime-shared-memory-v0.1-proposal.md), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)).
+- **Runtime:** the [runtime and shared-memory v0.1 proposal](RUNTIME.md), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)).
 - **Background:** [September 28 notes](working-group/exchange-and-runtime/2026-09-28-common-ground.md), where the proposals agree and differ.
 - **Next:** online hackathon, early December. [Vote on the date](https://forms.gle/ditdHjo1trjm9X7YA). <!-- remove after the hackathon -->
 - [Open pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls)
@@ -135,7 +135,7 @@ SPEC.md · GOVERNANCE.md · SECURITY.md · LICENSE · README.md
 
 ## How to contribute
 
-- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](working-group/exchange-and-runtime/2026-12-06-runtime-shared-memory-v0.1-proposal.md); proposals go in `working-group/past-proposals/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
+- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/past-proposals/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
 - Discussion: [Discord](https://discord.gg/B8Fhcech4) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance
