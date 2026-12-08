@@ -14,6 +14,7 @@ exposes before ``relate pull`` and commits after ``relate push`` validation:
 from __future__ import annotations
 
 import copy
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
@@ -609,19 +610,23 @@ class HubState:
             self.spaces[from_space] = self.spaces[from_space].with_bumped_acl()
         return wd
 
-    def resolve_transitive_input_spaces(
+    def resolve_transitive_input_ceilings(
         self,
         memory: Mapping[str, Any],
         *,
         default_origin: str | None = None,
-    ) -> list[tuple[str, str]]:
-        """Collect ``(input_identifier, space_name)`` across direct & transitive inputs.
+    ) -> list[tuple[str, list[str]]]:
+        """Collect ``(input_identifier, authorized_spaces)`` across direct & transitive inputs.
 
         Walks ``links`` (``derived_from``, ``supported_by``, or ``type == 'memory'``) and
         ``evidence`` entries pointing to memory UUIDs, including retained ceiling metadata
         for forgotten inputs.
+
+        Once a human promotes an input memory into a wider space, its ``authorized_spaces``
+        includes that wider space so downstream agents can build on it within the promoted
+        space while still preventing widening beyond it.
         """
-        collected: list[tuple[str, str]] = []
+        collected: list[tuple[str, list[str]]] = []
         visited: set[tuple[str, str]] = set()
 
         def _extract_refs(mem_obj: Mapping[str, Any], cur_origin: str) -> list[tuple[str, str]]:
@@ -654,13 +659,11 @@ class HubState:
 
         while queue:
             ref_origin, target_id = queue.pop(0)
-            # Only resolve references that look like memory UUIDs
             try:
                 validate_uuid_identifier(target_id)
             except IdentityError:
                 continue
 
-            # Try exact origin first, then fall back to any origin holding this UUID in hub
             candidate_keys: list[tuple[str, str]] = []
             if (ref_origin, target_id) in self.revision_graph or (
                 ref_origin,
@@ -668,10 +671,10 @@ class HubState:
             ) in self.forgotten_ceilings:
                 candidate_keys.append((ref_origin, target_id))
             else:
-                for (orig, ident) in self.revision_graph:
+                for orig, ident in self.revision_graph:
                     if ident == target_id and (orig, ident) not in candidate_keys:
                         candidate_keys.append((orig, ident))
-                for (orig, ident) in self.forgotten_ceilings:
+                for orig, ident in self.forgotten_ceilings:
                     if ident == target_id and (orig, ident) not in candidate_keys:
                         candidate_keys.append((orig, ident))
 
@@ -683,23 +686,31 @@ class HubState:
 
                 serving = self.spaces_serving(orig, ident)
                 if serving:
-                    # A memory's ceiling is its narrowest space (or original promotion source)
-                    for sp in serving:
-                        collected.append((ident, sp))
+                    collected.append((ident, serving))
                 elif mem_key in self.forgotten_ceilings:
-                    collected.append((ident, self.forgotten_ceilings[mem_key]))
+                    collected.append((ident, [self.forgotten_ceilings[mem_key]]))
 
-                # Also check the stored revision's access.promotion.from and transitive links
+                # Walk transitive upstream inputs of this memory
                 for (m_orig, m_id, _m_rev), m_obj in self.memories.items():
                     if m_orig == orig and m_id == ident:
-                        promo_from = (
-                            (m_obj.get("access") or {}).get("promotion") or {}
-                        ).get("from")
-                        if isinstance(promo_from, str):
-                            collected.append((ident, promo_from))
                         queue.extend(_extract_refs(m_obj, m_orig))
 
         return collected
+
+    def resolve_transitive_input_spaces(
+        self,
+        memory: Mapping[str, Any],
+        *,
+        default_origin: str | None = None,
+    ) -> list[tuple[str, str]]:
+        """Flat view of ``(input_identifier, space_name)`` pairs across transitive inputs."""
+        pairs: list[tuple[str, str]] = []
+        for ident, spaces in self.resolve_transitive_input_ceilings(
+            memory, default_origin=default_origin
+        ):
+            for sp in spaces:
+                pairs.append((ident, sp))
+        return pairs
 
     def apply_gate_result(self, result: Any) -> None:
         """Commit an already-validated ``GateResult`` into this in-memory ``HubState``."""
@@ -722,6 +733,75 @@ class HubState:
         for conflict in result.conflicts:
             self.conflicts[conflict.id] = conflict
         self.audit_log.extend(result.audit_events)
+
+    def apply_promotion_result(self, result: Any) -> None:
+        """Commit a validated ``PromotionResult`` (approval or pending review) into HubState."""
+        if getattr(result, "admitted", None) is not None:
+            admitted = result.admitted
+            # Explicit human re-promotion clears any prior withdrawal for (origin, identifier, space)
+            self.withdrawals = [
+                w
+                for w in self.withdrawals
+                if not w.covers(admitted.memory["origin"], admitted.memory["identifier"], admitted.target_space)
+            ]
+            self.put_memory(
+                admitted.memory,
+                space=admitted.target_space,
+                origin=admitted.memory["origin"],
+                heads_override=admitted.heads,
+            )
+        if getattr(result, "conflict", None) is not None:
+            self.conflicts[result.conflict.id] = result.conflict
+        for cid in getattr(result, "resolved_conflict_ids", ()):
+            existing = self.conflicts.get(cid)
+            if existing is not None:
+                self.conflicts[cid] = ConflictRecord(
+                    id=existing.id,
+                    kind=existing.kind,
+                    space=existing.space,
+                    origin=existing.origin,
+                    identifier=existing.identifier,
+                    heads=existing.heads,
+                    status="resolved",
+                    details=dict(existing.details),
+                )
+        self.audit_log.extend(result.audit_events)
+
+    def snapshot_for_ui(self) -> dict[str, Any]:
+        """Return a metadata-only, JSON-serializable hub snapshot for Web UI inspection.
+
+        Exposes spaces, ACL versions, per-space heads, open/resolved conflicts, tombstones,
+        withdrawals, and the metadata-only audit log — never plaintext memory bodies.
+        """
+        spaces_view: dict[str, Any] = {}
+        for name in sorted(self.spaces.keys()):
+            sp = self.spaces[name]
+            head_map = self.space_heads.get(name, {})
+            memories_meta = [
+                {"origin": orig, "identifier": ident, "heads": list(heads)}
+                for (orig, ident), heads in sorted(head_map.items())
+            ]
+            spaces_view[name] = {
+                "space": sp.to_dict(),
+                "grants": {
+                    pid: sorted(perms)
+                    for pid, perms in sorted(self.grants.get(name, {}).items())
+                },
+                "memories": memories_meta,
+            }
+
+        return {
+            "hub_origin": self.hub_origin,
+            "spaces": spaces_view,
+            "conflicts": [c.to_dict() for c in self.conflicts.values()],
+            "tombstones": [t.to_dict() for t in self.tombstones],
+            "withdrawals": [w.to_dict() for w in self.withdrawals],
+            "audit_log": [e.to_dict() for e in self.audit_log],
+        }
+
+    def snapshot_for_ui_json(self, *, indent: int | None = 2) -> str:
+        """Serialize ``snapshot_for_ui()`` as deterministic JSON."""
+        return json.dumps(self.snapshot_for_ui(), indent=indent, sort_keys=True)
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> HubState:

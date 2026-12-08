@@ -11,6 +11,7 @@ Implements the Neo4j-agnostic identity layer aligned with:
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import uuid
 from collections.abc import Mapping, Sequence
@@ -576,6 +577,10 @@ class SelectionManifest:
         if self.edge_origin is not None:
             data["edge_origin"] = self.edge_origin
         return data
+
+    def to_json(self, *, indent: int | None = None) -> str:
+        """Serialize this manifest as deterministic JSON for edge files and Web UI display."""
+        return json.dumps(self.to_dict(), indent=indent, sort_keys=True)
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> SelectionManifest:

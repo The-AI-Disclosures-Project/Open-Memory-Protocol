@@ -2,6 +2,7 @@
   "scenario": "08-round-trip",
   "title": "Round trip — checksums and unknown dot-prefixed extension fields preserved",
   "spec_refs": ["SPEC 1.2", "RUNTIME 5.2 Rule 1", "RUNTIME 5.2 Rule 5", "I-21"],
+  "related_issues": ["#72", "#67", "#73"],
   "description": "An externally minted memory with an RFC 8785 access-envelope SHA-256 checksum and unknown dot-prefixed extension fields (relate.card_id, relate.layout, acme.confidence_tier) is imported into the hub, pulled back out, and re-pushed unchanged. At every hop, access.imported preserves the minting origin's scope/access so verify_checksum() stays true, and all unknown dot-prefixed extension fields round-trip verbatim.",
   "hub_setup": {
     "hub_origin": "store:88888888-8888-4888-8888-888888888811",

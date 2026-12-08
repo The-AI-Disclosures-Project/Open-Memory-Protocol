@@ -2,6 +2,7 @@
   "scenario": "02-narrow-write-back",
   "title": "Narrow write-back — lands in agent's own private space",
   "spec_refs": ["RUNTIME 5.2 Rule 1", "RUNTIME 5.3"],
+  "related_issues": ["#72", "#67", "#73"],
   "description": "New and imported edge memories land strictly in the caller's private agent space with promotion.status='private', preserving source scope/access in access.imported. Explicitly targeting a shared space without write permission returns pending_review and never silently downgrades to a narrower space.",
   "hub_setup": {
     "hub_origin": "store:22222222-2222-4222-8222-222222222211",

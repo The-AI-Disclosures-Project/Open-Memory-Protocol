@@ -2,6 +2,7 @@
   "scenario": "03-scope-ceiling",
   "title": "Scope ceiling — learning derived from user: cannot reach org:",
   "spec_refs": ["RUNTIME 5.2 Rule 3", "SPEC 3.2", "SPEC 4.3"],
+  "related_issues": ["#72", "#67", "#73"],
   "description": "Even when an agent has write permission on org:acme, any memory derived directly or transitively from a user:alice memory is rejected with scope_ceiling_exceeded when targeting org:acme, while a derived memory targeting the narrower agent:codex-1 space is admitted.",
   "hub_setup": {
     "hub_origin": "store:33333333-3333-4333-8333-333333333311",

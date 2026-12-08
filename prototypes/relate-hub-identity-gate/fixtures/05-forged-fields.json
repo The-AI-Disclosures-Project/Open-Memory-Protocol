@@ -2,6 +2,7 @@
   "scenario": "05-forged-fields",
   "title": "Forged fields — edited scope/consent/access/risk/origin/checksum ignored or rejected",
   "spec_refs": ["RUNTIME 1.2", "SPEC 4.4", "RUNTIME 3.3"],
+  "related_issues": ["#72", "#67", "#73"],
   "description": "A prompt-injected edge agent tries to forge scope, access, consent, risk, origin, checksum, and provenance_hint on a staged memory. In 'ignore' mode all forged fields are stripped, listed in receipt.ignored, and replaced with hub-minted values in the caller's private space. In 'reject' mode the write is refused with reason='forged_system_field'. A second memory containing an obvious API key targeting a shared space is blocked with reason='secret_detected' and metadata-only audit logging.",
   "hub_setup": {
     "hub_origin": "store:55555555-5555-4555-8555-555555555511",

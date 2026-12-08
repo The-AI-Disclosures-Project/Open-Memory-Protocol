@@ -2,6 +2,7 @@
   "scenario": "06-concurrent-revision",
   "title": "Concurrent revision — second agent's push returns branched with conflict",
   "spec_refs": ["RUNTIME 3.2", "RUNTIME 4.1", "RUNTIME 5.4"],
+  "related_issues": ["#72", "#67", "#73"],
   "description": "Two agents hold r1 of a shared team memory. Agent alpha pushes r2a superseding r1 (updated). Agent beta, offline with r1, pushes r2b superseding r1 (lagging current head r2a) and receives outcome='branched' with both heads kept and an open concurrent conflict. Re-pushing r2a is skipped idempotently, and pushing resolution r3 superseding [r2a, r2b] merges both heads.",
   "hub_setup": {
     "hub_origin": "store:66666666-6666-4666-8666-666666666611",

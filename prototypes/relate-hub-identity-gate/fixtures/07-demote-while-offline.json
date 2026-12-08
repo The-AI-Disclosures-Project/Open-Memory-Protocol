@@ -2,6 +2,7 @@
   "scenario": "07-demote-while-offline",
   "title": "Demote while offline — reproduces and documents the R-2 withdrawal gap",
   "spec_refs": ["RUNTIME 5.2 Rule 4", "RUNTIME 5.3", "RUNTIME Part 8 R-2", "SPEC 4.1"],
+  "related_issues": ["#72", "#67", "#73"],
   "description": "A memory exists in user:alice and is promoted to team:platform. An offline edge agent pulls it from team:platform. While offline, user:alice demotes it out of team:platform (leaving user:alice intact and creating NO tombstone). Reproduces the R-2 gap: under tombstone-only sync, the edge gets 0 tombstones and cannot tell demotion from selection omission. Shows our hub gate's defense: push-back into team:platform is blocked with reason='withdrawn', while a withdrawal-aware pull delivers the Withdrawal record plus bumped acl_version.",
   "hub_setup": {
     "hub_origin": "store:77777777-7777-4777-8777-777777777711",

@@ -2,6 +2,7 @@
   "scenario": "04-forget-while-offline",
   "title": "Forget while offline — stale revision rejected; next pull drops local copy",
   "spec_refs": ["SPEC 3.3.4", "RUNTIME 3.4", "RUNTIME 4.4"],
+  "related_issues": ["#72", "#67", "#73"],
   "description": "A memory is forgotten on the hub while an edge agent is offline. When the edge pushes a stale revision, the gate rejects it with reason='forgotten' (anti-resurrection). Within the same push batch, staged tombstones run before staged memories. On the next pull, the forgotten memory is omitted and its tombstone is delivered so the edge drops its local copy.",
   "hub_setup": {
     "hub_origin": "store:44444444-4444-4444-8444-444444444411",

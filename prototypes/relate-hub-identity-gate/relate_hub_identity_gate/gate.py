@@ -42,9 +42,10 @@ from relate_hub_identity_gate.identity import (
     Principal,
     SelectionManifest,
     SpaceTier,
-    exceeds_scope_ceiling,
+    is_narrower_or_equal,
     mint_memory_identifier,
     mint_rev,
+    narrowest_space,
     parse_iso8601,
     space_tier,
     utc_now_iso,
@@ -163,6 +164,10 @@ class PullContext:
             "selection_manifest": self.selection_manifest.to_dict(),
         }
 
+    def to_json(self, *, indent: int | None = None) -> str:
+        """Serialize PullContext as deterministic JSON for CLI binding or Web UI display."""
+        return json.dumps(self.to_dict(), indent=indent, sort_keys=True)
+
 
 @dataclass(frozen=True)
 class PullResult:
@@ -173,6 +178,19 @@ class PullResult:
     tombstones: list[dict[str, Any]]
     withdrawals: list[dict[str, Any]]
     audit_events: list[AuditEvent]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "selection_manifest": self.selection_manifest.to_dict(),
+            "memories": copy.deepcopy(self.memories),
+            "tombstones": copy.deepcopy(self.tombstones),
+            "withdrawals": copy.deepcopy(self.withdrawals),
+            "audit_events": [e.to_dict() for e in self.audit_events],
+        }
+
+    def to_json(self, *, indent: int | None = None) -> str:
+        """Serialize PullResult as deterministic JSON for Web UI inspection."""
+        return json.dumps(self.to_dict(), indent=indent, sort_keys=True)
 
 
 def sanitize_links_and_evidence(
@@ -489,6 +507,85 @@ class GateResult:
             "receipts": [r.to_dict() for r in self.receipts],
             "audit_events": [e.to_dict() for e in self.audit_events],
         }
+
+    def to_json(self, *, indent: int | None = None) -> str:
+        """Serialize GateResult as deterministic JSON for Web UI inspection."""
+        return json.dumps(self.to_dict(), indent=indent, sort_keys=True)
+
+
+@dataclass(frozen=True)
+class PromotionResult:
+    """JSON-serializable result of ``promote_memory`` (RUNTIME.md 5.3)."""
+
+    outcome: Literal["promoted", "branched", "pending_review", "rejected"]
+    origin: str
+    identifier: str
+    to_space: str
+    from_space: str | None = None
+    rev: str | None = None
+    heads: tuple[str, ...] = ()
+    conflict: ConflictRecord | None = None
+    resolved_conflict_ids: tuple[str, ...] = ()
+    admitted: AdmittedMemory | None = None
+    reason: str | None = None
+    details: dict[str, Any] = field(default_factory=dict)
+    audit_events: list[AuditEvent] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        data: dict[str, Any] = {
+            "outcome": self.outcome,
+            "origin": self.origin,
+            "identifier": self.identifier,
+            "to_space": self.to_space,
+            "audit_events": [e.to_dict() for e in self.audit_events],
+        }
+        if self.from_space is not None:
+            data["from_space"] = self.from_space
+        if self.rev is not None:
+            data["rev"] = self.rev
+        if self.heads:
+            data["heads"] = list(self.heads)
+        if self.conflict is not None:
+            data["conflict"] = self.conflict.to_dict()
+        if self.resolved_conflict_ids:
+            data["resolved_conflict_ids"] = list(self.resolved_conflict_ids)
+        if self.admitted is not None:
+            data["admitted"] = self.admitted.to_dict()
+        if self.reason is not None:
+            data["reason"] = self.reason
+        if self.details:
+            data["details"] = copy.deepcopy(self.details)
+        return data
+
+    def to_json(self, *, indent: int | None = None) -> str:
+        """Serialize PromotionResult as deterministic JSON for Web UI inspection."""
+        return json.dumps(self.to_dict(), indent=indent, sort_keys=True)
+
+
+def _check_input_scope_ceilings(
+    target_space: str,
+    input_ceilings: Sequence[tuple[str, Sequence[str]]],
+) -> tuple[bool, str | None, list[str]]:
+    """Verify ``target_space`` stays within every transitive input's authorized space ceiling.
+
+    For each input ``(input_id, authorized_spaces)``, ``target_space`` is permitted iff
+    it is narrower than or equal to at least one space currently authorized to serve that
+    input (so human-promoted inputs allow downstream work in the promoted space while
+    still blocking widening beyond it or lateral leakage to unrelated spaces).
+    """
+    validate_space_name(target_space)
+    violations: list[tuple[str, str]] = []
+    for input_id, auth_spaces in input_ceilings:
+        if not auth_spaces:
+            continue
+        if not any(is_narrower_or_equal(target_space, sp) for sp in auth_spaces):
+            widest = max(auth_spaces, key=lambda s: (space_tier(s), s))
+            violations.append((input_id, widest))
+    if not violations:
+        return False, None, []
+    limiting_space = narrowest_space([sp for _, sp in violations])
+    limiting_inputs = sorted({inp_id for inp_id, sp in violations if sp == limiting_space})
+    return True, limiting_space, limiting_inputs
 
 
 def _detect_forged_fields(
@@ -1326,16 +1423,14 @@ def validate_staged_push(
             continue
 
         # (e) Transitive scope ceiling check (RUNTIME.md 5.2 Rule 3)
-        input_space_pairs = working.resolve_transitive_input_spaces(
+        input_ceilings = working.resolve_transitive_input_ceilings(
             raw_mem, default_origin=mem_origin
         )
-        if input_space_pairs:
-            input_spaces = [sp for _, sp in input_space_pairs]
-            exceeded, limiting_space = exceeds_scope_ceiling(target_space, input_spaces)
+        if input_ceilings:
+            exceeded, limiting_space, limiting_inputs = _check_input_scope_ceilings(
+                target_space, input_ceilings
+            )
             if exceeded:
-                limiting_inputs = sorted(
-                    {inp_id for inp_id, sp in input_space_pairs if sp == limiting_space}
-                )
                 receipts.append(
                     PushReceipt(
                         kind="memory",
@@ -1801,4 +1896,385 @@ def validate_staged_push(
         receipts=receipts,
         audit_events=audit_events,
         withdrawals_applied=withdrawals_applied,
+    )
+
+
+def promote_memory(
+    auth_principal: Principal,
+    identifier: str,
+    to_space: str,
+    hub_state: HubState,
+    *,
+    from_space: str | None = None,
+    origin: str | None = None,
+    dry_run: bool = False,
+    now: str | None = None,
+) -> PromotionResult:
+    """Promote a memory up the space ladder with human/policy gating (RUNTIME.md 5.3).
+
+    - Requires ``read`` on ``from_space`` (or any readable space holding the memory).
+    - Enforces anti-resurrection (tombstones), transitive scope ceiling (Rule 3),
+      and shared-space secrets guard (SPEC.md 4.4).
+    - If caller lacks ``write`` on ``to_space``: returns ``pending_review`` + an open
+      ``promotion`` conflict (never silently downgrades).
+    - If caller holds ``write`` on ``to_space`` (e.g., human reviewer approving): promotes
+      the head revision into ``to_space``, resolves matching open ``promotion`` conflicts,
+      and detects concurrent heads (``branched``) if another head exists in ``to_space``.
+
+    Does NOT mutate ``hub_state`` in place; commit via ``hub_state.apply_promotion_result(res)``
+    (unless ``dry_run=True``).
+    """
+    ts = now or utc_now_iso()
+    ident = validate_uuid_identifier(identifier)
+    target = validate_space_name(to_space)
+
+    # Resolve origin (explicit or lookup by UUID in hub_state)
+    mem_origin = origin
+    if mem_origin is None:
+        if (hub_state.hub_origin, ident) in hub_state.revision_graph:
+            mem_origin = hub_state.hub_origin
+        else:
+            for orig, m_id in hub_state.revision_graph:
+                if m_id == ident:
+                    mem_origin = orig
+                    break
+            if mem_origin is None:
+                mem_origin = hub_state.hub_origin
+    else:
+        validate_store_origin(mem_origin)
+
+    if target not in hub_state.spaces:
+        audit = AuditEvent(
+            event_id=_new_event_id(),
+            at=ts,
+            event_type="promote",
+            caller=auth_principal.id,
+            origin=mem_origin,
+            identifier=ident,
+            space=target,
+            outcome="rejected",
+            reason="invalid",
+        )
+        return PromotionResult(
+            outcome="rejected",
+            origin=mem_origin,
+            identifier=ident,
+            to_space=target,
+            reason="invalid",
+            details={"error": f"Unknown target space {target!r}"},
+            audit_events=[audit],
+        )
+
+    # Tombstone check
+    if hub_state.active_tombstone(mem_origin, ident) is not None:
+        audit = AuditEvent(
+            event_id=_new_event_id(),
+            at=ts,
+            event_type="promote",
+            caller=auth_principal.id,
+            origin=mem_origin,
+            identifier=ident,
+            space=target,
+            outcome="rejected",
+            reason="forgotten",
+        )
+        return PromotionResult(
+            outcome="rejected",
+            origin=mem_origin,
+            identifier=ident,
+            to_space=target,
+            reason="forgotten",
+            audit_events=[audit],
+        )
+
+    # Locate readable source space
+    serving = hub_state.spaces_serving(mem_origin, ident)
+    if from_space is not None:
+        validate_space_name(from_space)
+        if from_space not in serving or not hub_state.has_permission(auth_principal, from_space, "read"):
+            audit = AuditEvent(
+                event_id=_new_event_id(),
+                at=ts,
+                event_type="promote",
+                caller=auth_principal.id,
+                origin=mem_origin,
+                identifier=ident,
+                space=target,
+                outcome="rejected",
+                reason="not_found",
+            )
+            return PromotionResult(
+                outcome="rejected",
+                origin=mem_origin,
+                identifier=ident,
+                from_space=from_space,
+                to_space=target,
+                reason="not_found",
+                audit_events=[audit],
+            )
+        src_space = from_space
+    else:
+        readable_serving = [
+            sp for sp in serving if hub_state.has_permission(auth_principal, sp, "read")
+        ]
+        if not readable_serving:
+            audit = AuditEvent(
+                event_id=_new_event_id(),
+                at=ts,
+                event_type="promote",
+                caller=auth_principal.id,
+                origin=mem_origin,
+                identifier=ident,
+                space=target,
+                outcome="rejected",
+                reason="not_found",
+            )
+            return PromotionResult(
+                outcome="rejected",
+                origin=mem_origin,
+                identifier=ident,
+                to_space=target,
+                reason="not_found",
+                audit_events=[audit],
+            )
+        src_space = narrowest_space(readable_serving)
+
+    src_heads = hub_state.current_heads(src_space, mem_origin, ident)
+    if not src_heads:
+        return PromotionResult(
+            outcome="rejected",
+            origin=mem_origin,
+            identifier=ident,
+            from_space=src_space,
+            to_space=target,
+            reason="not_found",
+        )
+    src_rev = src_heads[-1]
+    src_mem = hub_state.memories.get((mem_origin, ident, src_rev))
+    if src_mem is None:
+        return PromotionResult(
+            outcome="rejected",
+            origin=mem_origin,
+            identifier=ident,
+            from_space=src_space,
+            to_space=target,
+            reason="not_found",
+        )
+
+    # Transitive scope ceiling check on upstream inputs (RUNTIME.md 5.2 Rule 3)
+    input_ceilings = hub_state.resolve_transitive_input_ceilings(src_mem, default_origin=mem_origin)
+    if input_ceilings:
+        exceeded, limiting_space, limiting_inputs = _check_input_scope_ceilings(
+            target, input_ceilings
+        )
+        if exceeded:
+            audit = AuditEvent(
+                event_id=_new_event_id(),
+                at=ts,
+                event_type="promote",
+                caller=auth_principal.id,
+                origin=mem_origin,
+                identifier=ident,
+                rev=src_rev,
+                space=target,
+                outcome="rejected",
+                reason="scope_ceiling_exceeded",
+                metadata={
+                    "from_space": src_space,
+                    "limiting_space": limiting_space,
+                    "limiting_inputs": limiting_inputs,
+                },
+            )
+            return PromotionResult(
+                outcome="rejected",
+                origin=mem_origin,
+                identifier=ident,
+                from_space=src_space,
+                to_space=target,
+                rev=src_rev,
+                reason="scope_ceiling_exceeded",
+                details={
+                    "target_space": target,
+                    "limiting_space": limiting_space,
+                    "limiting_inputs": limiting_inputs,
+                },
+                audit_events=[audit],
+            )
+
+    # Secrets guard before entering a shared space (SPEC.md 4.4)
+    if space_tier(target) >= SpaceTier.TEAM or target != auth_principal.private_space:
+        matched_secret_rules = detect_secrets(src_mem)
+        if matched_secret_rules:
+            audit = AuditEvent(
+                event_id=_new_event_id(),
+                at=ts,
+                event_type="promote",
+                caller=auth_principal.id,
+                origin=mem_origin,
+                identifier=ident,
+                rev=src_rev,
+                space=target,
+                outcome="rejected",
+                reason="secret_detected",
+                metadata={"from_space": src_space, "matched_rules": matched_secret_rules},
+            )
+            return PromotionResult(
+                outcome="rejected",
+                origin=mem_origin,
+                identifier=ident,
+                from_space=src_space,
+                to_space=target,
+                rev=src_rev,
+                reason="secret_detected",
+                details={"matched_rules": matched_secret_rules},
+                audit_events=[audit],
+            )
+
+    # Permission gate: caller without write on target gets pending_review (RUNTIME.md 5.3)
+    if not hub_state.has_permission(auth_principal, target, "write"):
+        cnf = ConflictRecord(
+            id=_new_conflict_id(),
+            kind="promotion",
+            space=target,
+            origin=mem_origin,
+            identifier=ident,
+            heads=(src_rev,),
+            status="open",
+            details={
+                "requested_by": auth_principal.id,
+                "from_space": src_space,
+                "caller_has_write": False,
+            },
+        )
+        audit = AuditEvent(
+            event_id=_new_event_id(),
+            at=ts,
+            event_type="promote",
+            caller=auth_principal.id,
+            origin=mem_origin,
+            identifier=ident,
+            rev=src_rev,
+            space=target,
+            outcome="pending_review",
+            metadata={"from_space": src_space, "conflict": cnf.id, "dry_run": dry_run},
+        )
+        return PromotionResult(
+            outcome="pending_review",
+            origin=mem_origin,
+            identifier=ident,
+            from_space=src_space,
+            to_space=target,
+            rev=src_rev,
+            conflict=cnf,
+            details={"reason": "missing_write_permission", "dry_run": dry_run},
+            audit_events=[audit],
+        )
+
+    # Approved promotion: build promoted copy and check target heads for branching
+    target_heads = hub_state.current_heads(target, mem_origin, ident)
+    remaining_heads = [
+        h
+        for h in target_heads
+        if h != src_rev and not hub_state.is_ancestor(mem_origin, ident, h, src_rev)
+    ]
+    new_heads = remaining_heads + [src_rev]
+
+    promoted_mem = copy.deepcopy(src_mem)
+    promoted_mem["scope"] = [target]
+    promoted_access = copy.deepcopy(promoted_mem.get("access") or {})
+    promoted_access["promotion"] = {
+        "status": "promoted",
+        "from": src_space,
+        "by": auth_principal.id,
+        "at": ts,
+    }
+    promoted_access["acl"] = hub_state.spaces[target].acl.to_dict()
+    promoted_mem["access"] = promoted_access
+
+    prov = list(promoted_mem.get("provenance") or [])
+    prov.append(
+        {
+            "id": auth_principal.id,
+            "kind": auth_principal.kind,
+            "contribution": "approved",
+            "at": ts,
+        }
+    )
+    promoted_mem["provenance"] = prov
+
+    # Preserve external origin checksum via access.imported, else recompute hub checksum
+    if not isinstance(promoted_access.get("imported"), Mapping):
+        promoted_mem["checksum"] = compute_checksum(promoted_mem)
+
+    # Close any matching open promotion conflicts for (origin, ident, target)
+    resolved_ids = tuple(
+        cid
+        for cid, c in hub_state.conflicts.items()
+        if c.kind == "promotion"
+        and c.status == "open"
+        and c.origin == mem_origin
+        and c.identifier == ident
+        and c.space == target
+    )
+
+    branch_cnf: ConflictRecord | None = None
+    if remaining_heads:
+        outcome: Literal["promoted", "branched"] = "branched"
+        admitted_outcome: Literal["updated", "branched"] = "branched"
+        branch_cnf = ConflictRecord(
+            id=_new_conflict_id(),
+            kind="concurrent",
+            space=target,
+            origin=mem_origin,
+            identifier=ident,
+            heads=tuple(new_heads),
+            status="open",
+            details={"promoted_from": src_space, "approved_by": auth_principal.id},
+        )
+    else:
+        outcome = "promoted"
+        admitted_outcome = "updated"
+
+    admitted_obj = (
+        None
+        if dry_run
+        else AdmittedMemory(
+            memory=promoted_mem,
+            target_space=target,
+            outcome=admitted_outcome,
+            heads=tuple(new_heads),
+            conflict_id=branch_cnf.id if branch_cnf else None,
+        )
+    )
+    audit = AuditEvent(
+        event_id=_new_event_id(),
+        at=ts,
+        event_type="promote",
+        caller=auth_principal.id,
+        origin=mem_origin,
+        identifier=ident,
+        rev=src_rev,
+        space=target,
+        outcome=outcome,
+        metadata={
+            "from_space": src_space,
+            "heads": new_heads,
+            "dry_run": dry_run,
+            **({"resolved_conflicts": list(resolved_ids)} if resolved_ids else {}),
+            **({"conflict": branch_cnf.id} if branch_cnf else {}),
+        },
+    )
+    return PromotionResult(
+        outcome=outcome,
+        origin=mem_origin,
+        identifier=ident,
+        from_space=src_space,
+        to_space=target,
+        rev=src_rev,
+        heads=tuple(new_heads),
+        conflict=branch_cnf,
+        resolved_conflict_ids=resolved_ids,
+        admitted=admitted_obj,
+        details={"dry_run": dry_run} if dry_run else {},
+        audit_events=[audit],
     )
