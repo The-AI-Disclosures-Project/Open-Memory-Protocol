@@ -1,0 +1,23 @@
+[project]
+name = "goose-omp"
+version = "0.1.0"
+description = "Open Memory Protocol memory for goose: an MCP server and hooks over a local OMP store"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = ["mcp>=1.10,<2"]
+
+[project.scripts]
+goose-omp = "goose_omp.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/goose_omp"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
