@@ -232,6 +232,8 @@ After a delete, the content of every covered revision MUST NOT be retrievable fr
 
 Deleting a memory SHOULD NOT automatically delete memories derived from it. References to deleted memories or revisions become dangling references (4.3) and MUST be preserved and marked as such. Derived memories remain until the implementation's policy deletes them, invalidates them using `valid_until` (3.3.3), or re-derives them.
 
+For example, store B has imported `r1`, the only revision of a daily recap from store A. The user retracts one of the three messages paraphrased in the recap. Even after the source message is deleted, the recap itself may still disclose what it said. If A sets `valid_until` on the recap, §3.3.3 recommends that B exclude it from current reads once that time passes. If B retains `r1`, its text can still appear in an explicit historical read or a `history` export (4.1). To propagate the deletion of `r1`, A sends `{ "identifier": "24feeca9-2073-42dc-8029-2cf24c2c01a8", "rev": "r1" }` in its `tombstones` list. Once B applies it, the content of `r1` is no longer retrievable from B or its exports. B can apply the tombstone before a replacement is ready. A can later write a clean `r2` under the same identifier.
+
 Receivers identify forgotten memories by their `origin` and `identifier`, and by `rev` where provided. A tombstone applies to every copy of the covered revision, regardless of when that copy was exported. The `forgotten_at` timestamp is not required for anti-resurrection.
 
 ## Part 4. Exchange
