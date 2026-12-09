@@ -132,6 +132,7 @@ Latest revision of each. Summaries, superseded revisions and how to add one: [`w
 | omp-live, three memory systems and a coding agent kept in sync | OMP interchange records | [ompi.fly.dev](https://ompi.fly.dev) · [source](https://github.com/SrulyRosenblat/ompi-foo-camp/tree/main/omp-live) |
 | Python loader / validator | Letta v0.2 draft | [prototypes/python-loader-validator/](prototypes/python-loader-validator/) |
 | ACP memory server, session index over twelve harnesses | pre-OMP | [prototypes/acp_memory_server/](prototypes/acp_memory_server/) |
+| Gemini CLI adapter, `GEMINI.md` saved memories to and from an export bundle | v0.6 minimal profile | [tools/adapters/gemini-cli/](tools/adapters/gemini-cli/) |
 
 ## Repository layout
 
