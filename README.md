@@ -15,14 +15,14 @@
 
 <p align="center">
   <sub><b>Hosted at</b></sub><br>
-  <a href="https://ai-disclosures.org/"><img src="media/aidp-logo.png" alt="AI Disclosures Project" height="72"></a>
+  <a href="https://ai-disclosures.org/"><img src="media/aidp-logo-centred.png" alt="AI Disclosures Project" height="72"></a>
 </p>
 
 <p align="center">
   <sup><b>Co-convened with</b></sup><br>
-  <a href="https://www.mozilla.org/"><img src="media/mozilla-logo.png" alt="Mozilla" height="40"></a>
+  <a href="https://www.mozilla.org/"><img src="media/mozilla-logo.png" alt="Mozilla" height="51"></a>
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://www.ibm.com/"><img src="media/ibm-logo.png" alt="IBM" height="42"></a>
+  <a href="https://www.ibm.com/"><img src="media/ibm-logo.png" alt="IBM" height="55"></a>
 </p>
 
 ---
@@ -53,12 +53,12 @@ Pre-1.0, no reference implementation yet. First target: coding-agent harnesses.
 ## Supported by
 
 <p align="center">
-  <sub><b>Founding Partners</b></sub><br>
-  <a href="https://elevenlabs.io/"><img src="media/supported-by/elevenlabs.svg" alt="ElevenLabs" height="59"></a>
+  <sub>Founding Partners</sub><br>
+  <a href="https://elevenlabs.io/"><img src="media/supported-by/elevenlabs.svg" alt="ElevenLabs" height="53"></a>
 </p>
 
 <p align="center">
-  <sub><b>Contributors and implementers</b></sub><br>
+  <sub>Contributors and implementers</sub><br>
   <a href="https://www.cognee.ai/"><img src="media/supported-by/cognee.svg" alt="Cognee" height="52"></a>
   <a href="https://www.cloudflare.com/"><img src="media/supported-by/cloudflare.svg" alt="Cloudflare" height="52"></a>
   <a href="https://www.mastercard.com/"><img src="media/supported-by/mastercard.svg" alt="Mastercard" height="52"></a>
