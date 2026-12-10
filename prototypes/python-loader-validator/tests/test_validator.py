@@ -1,6 +1,6 @@
 """Tests for the OMP validator.
 
-Covers each valid and invalid configuration from spec/draft-v0.1.md.
+Covers each valid and invalid configuration from SPEC.md Part 6 (Markdown loading profile).
 """
 
 from pathlib import Path
@@ -57,8 +57,8 @@ def test_load_separates_core_and_external(tmp_path: Path) -> None:
     _write(tmp_path, "notes/2026-08-12.md", "log entry")
 
     mem = load_memory(tmp_path)
-    core_names = {str(f.relative_path) for f in mem.core_files}
-    external_names = {str(f.relative_path) for f in mem.external_files}
+    core_names = {f.relative_path.as_posix() for f in mem.core_files}
+    external_names = {f.relative_path.as_posix() for f in mem.external_files}
 
     assert core_names == {"MEMORY.md", "persona.md"}
     assert external_names == {"notes/MEMORY.md", "notes/2026-08-12.md"}

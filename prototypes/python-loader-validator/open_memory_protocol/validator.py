@@ -1,6 +1,7 @@
 """Structural validation for OMP memory directories.
 
-Enforces the "valid memory configurations" rules from spec/draft-v0.1.md:
+Enforces the "valid memory configurations" rules from the archived draft
+working-group/past-proposals/draft-v0.2-packer.pdf:
 - Every directory that is part of the agent's memory must contain a MEMORY.md.
 - The root MEMORY.md is required.
 """
