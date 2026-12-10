@@ -32,9 +32,9 @@ def load_memory(root: Path | str) -> MemoryDirectory:
     external_files: list[MemoryFile] = []
 
     for md_path in sorted(root.rglob("*.md")):
-        if any(part.startswith(".") for part in md_path.parts):
-            continue
         rel = md_path.relative_to(root)
+        if any(part.startswith(".") for part in rel.parts):
+            continue
         depth = len(rel.parts) - 1
         mf = MemoryFile(
             path=md_path.resolve(),
