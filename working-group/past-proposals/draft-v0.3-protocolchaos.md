@@ -76,6 +76,8 @@ Under the receiving rule, a write whose `supersedes` names an older revision whi
 
 Proposed: a capability in 4.7, for example `"concurrent_writes": "branch" | "refuse"`. With `refuse`, such a `remember` answers `rejected` with a reason such as `conflict` and `heads` naming the current head, and the caller reads again. As Part 7 stands, every runtime profile requires Part 3, so a store that refuses cannot conform. The trade-off is that a refusing store needs its writers online when they write; Protocol Chaos does not support offline creation (PC §13).
 
+`refuse` alone reads as if every write to the store is checked. A store whose check covers only the writers that go through the runtime declares that as well, for example `"concurrent_writes_scope": "runtime"`; without it, `refuse` means `"store"`. ContextNest's bridge is such a store: its own lock covers the check and the write for writers that go through the bridge, while other `ctx` writers can still land in between until `ctx` has compare-and-swap ([#89](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/89#issuecomment-7568119717)). With `runtime`, a write that was not refused may still land on top of a change the caller never read.
+
 ### PC-3. A brief listing call (RUNTIME Part 4)
 
 `recall` needs a query and `lookup` needs an identifier. At least three builds have a listing call they added on their own: the two noted in [#86](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/86), and Protocol Chaos's directory. Proposed, optional and declared in 4.7:
