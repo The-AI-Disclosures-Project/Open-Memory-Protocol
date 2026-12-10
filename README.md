@@ -79,6 +79,7 @@ Pre-1.0, no reference implementation yet. First target: coding-agent harnesses.
   <a href="https://spnc.ai/"><img src="media/supported-by/sapience.png" alt="Sapience Labs" height="52"></a>
   <a href="https://speqq.com/"><img src="media/supported-by/speqq.svg" alt="Speqq" height="52"></a>
   <a href="https://egoistmachines.com/"><img src="media/supported-by/egoist-machines.svg" alt="Egoist Machines" height="52"></a>
+  <a href="https://www.memoryplugin.com/"><img src="media/supported-by/memoryplugin.svg" alt="MemoryPlugin" height="52"></a>
 </p>
 
 <p align="center"><b>Block</b> · <b>goose</b> · <b>LlamaIndex</b> · <b>Letta</b> · <b>Basic Memory</b></p>
