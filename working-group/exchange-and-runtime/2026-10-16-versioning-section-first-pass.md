@@ -1,5 +1,7 @@
 # Versioning and lifecycle: proposed §6 for working spec v0.2
 
+> **Note, December 2026.** This is a dated first-pass working-group note from October 2026, kept for the record. It is not the current implementation: SPEC.md is the source of truth, and the spec has since moved to `rev` with `supersedes` links.
+
 *First pass for Gabe Goodhart and the group, 2026-10-15, by Oliver Zahn (Sapience Labs). Written against editors' draft v0.2 (PR #13 head 1da7418). Prose only, contributed under CC BY 4.0.*
 
 *The document has three parts. **Part 1** is proposed replacement text for v0.2 §6. It keeps the numbering of §6.1 to §6.5 so every existing cross-reference in v0.2 still resolves. It adds §6.6 to §6.9. **Part 2** gives worked examples with expected outcomes so the rules can be checked and later turned into round-trip tests. **Part 3** discusses adversarial cases, edits other sections would need, open questions and sources. It is not spec text. Only Part 1 is meant for merging.*
