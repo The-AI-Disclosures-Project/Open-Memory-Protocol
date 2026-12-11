@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+[project]
+name = "omp-gemini-cli-adapter"
+version = "0.1.0"
+description = "OMP v0.6 export/import for Gemini CLI's saved-memory GEMINI.md"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Open Memory Protocol Initiative" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+omp-gemini-cli = "gemini_cli_adapter.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gemini_cli_adapter"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
