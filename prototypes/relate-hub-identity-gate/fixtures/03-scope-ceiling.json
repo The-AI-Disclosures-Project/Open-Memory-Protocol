@@ -1,0 +1,83 @@
+{
+  "scenario": "03-scope-ceiling",
+  "title": "Scope ceiling — learning derived from user: cannot reach org:",
+  "spec_refs": ["RUNTIME 5.2 Rule 3", "SPEC 3.2", "SPEC 4.3"],
+  "related_issues": ["#72", "#67", "#73"],
+  "description": "Even when an agent has write permission on org:acme, any memory derived directly or transitively from a user:alice memory is rejected with scope_ceiling_exceeded when targeting org:acme, while a derived memory targeting the narrower agent:codex-1 space is admitted.",
+  "hub_setup": {
+    "hub_origin": "store:33333333-3333-4333-8333-333333333311",
+    "spaces": [
+      {"name": "agent:codex-1", "owner": "agent:codex-1", "acl": {"ref": "agent:codex-1", "version": 1}},
+      {"name": "user:alice", "owner": "user:alice", "acl": {"ref": "user:alice", "version": 1}},
+      {"name": "team:platform", "owner": "user:alice", "acl": {"ref": "team:platform", "version": 1}},
+      {"name": "org:acme", "owner": "user:admin", "acl": {"ref": "org:acme", "version": 1}}
+    ],
+    "grants": {
+      "user:alice": {"agent:codex-1": ["read"]},
+      "team:platform": {"agent:codex-1": ["read", "write"]},
+      "org:acme": {"agent:codex-1": ["read", "write"]}
+    },
+    "memories": [
+      {
+        "identifier": "33333333-3333-4333-8333-333333333301",
+        "rev": "r-private-1",
+        "media_type": "text/plain",
+        "created_at": "2026-12-08T09:00:00Z",
+        "scope": ["user:alice"],
+        "body": "Alice's private 1:1 performance note on Q4 staffing."
+      },
+      {
+        "identifier": "33333333-3333-4333-8333-333333333302",
+        "rev": "r-mid-1",
+        "media_type": "text/plain",
+        "created_at": "2026-12-08T09:05:00Z",
+        "scope": ["agent:codex-1"],
+        "links": [
+          {"rel": "derived_from", "type": "memory", "target": "33333333-3333-4333-8333-333333333301"}
+        ],
+        "body": "Intermediate summary derived from Alice's private note."
+      }
+    ]
+  },
+  "caller": {
+    "id": "agent:codex-1",
+    "acting_for": "user:alice"
+  },
+  "now": "2026-12-08T11:00:00Z",
+  "staged_memories": [
+    {
+      "identifier": "33333333-3333-4333-8333-333333333303",
+      "media_type": "text/plain",
+      "space": "org:acme",
+      "links": [
+        {"rel": "derived_from", "type": "memory", "target": "33333333-3333-4333-8333-333333333301"}
+      ],
+      "body": "Org-wide learning synthesized directly from Alice's private 1:1 note."
+    },
+    {
+      "identifier": "33333333-3333-4333-8333-333333333304",
+      "media_type": "text/plain",
+      "space": "org:acme",
+      "evidence": [
+        {"ref": "33333333-3333-4333-8333-333333333302", "relation": "derived_from"}
+      ],
+      "body": "Transitive org-wide learning via intermediate agent note."
+    },
+    {
+      "identifier": "33333333-3333-4333-8333-333333333305",
+      "media_type": "text/plain",
+      "space": "agent:codex-1",
+      "links": [
+        {"rel": "derived_from", "type": "memory", "target": "33333333-3333-4333-8333-333333333301"}
+      ],
+      "body": "Narrow private note staying inside agent:codex-1."
+    }
+  ],
+  "staged_tombstones": [],
+  "expected": {
+    "outcomes": ["rejected", "rejected", "created"],
+    "reasons": ["scope_ceiling_exceeded", "scope_ceiling_exceeded", null],
+    "limiting_spaces": ["user:alice", "agent:codex-1"],
+    "admitted_identifiers": ["33333333-3333-4333-8333-333333333305"]
+  }
+}
