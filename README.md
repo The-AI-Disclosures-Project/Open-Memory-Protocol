@@ -6,7 +6,7 @@
   <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> ·
   <a href="https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/"><strong>Working spec (v0.6)</strong></a> ·
   <a href="working-group/past-proposals/"><strong>Proposals</strong></a> ·
-  <a href="prototypes/"><strong>Prototypes</strong></a> ·
+  <a href="IMPLEMENTATIONS.md"><strong>Implementations</strong></a> ·
   <a href="https://ompi.fly.dev"><strong>Live demo</strong></a> ·
   <a href="GOVERNANCE.md"><strong>Governance</strong></a> ·
   <a href="docs/contributing.md"><strong>Contribute</strong></a> ·
@@ -34,7 +34,7 @@
 > - **Project board:** [OMPI Coding Sprint Board](https://github.com/orgs/The-AI-Disclosures-Project/projects/1)
 > - **Core specification (memory object & exchange):** [SPEC.md](SPEC.md)
 > - **Runtime & shared-memory draft:** [RUNTIME.md](RUNTIME.md)
-> - **Prototypes:** [prototypes/](prototypes/)
+> - **Implementations:** [IMPLEMENTATIONS.md](IMPLEMENTATIONS.md)
 > - **Coordination:** [Discord](https://discord.gg/B8Fhcech4) · [Open pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls)
 
 # Open Memory Protocol Initiative
@@ -127,12 +127,7 @@ Latest revision of each. Summaries, superseded revisions and how to add one: [`w
 
 ### Code
 
-| Prototype | Targets | |
-|---|---|---|
-| Cloudflare example, OMP gateway and memory stores on Workers with Cloudflare Artifacts storage | v0.5 minimal profile | [irvinebroque/omp-cloudflare](https://github.com/irvinebroque/omp-cloudflare) |
-| omp-live, three memory systems and a coding agent kept in sync | OMP interchange records | [ompi.fly.dev](https://ompi.fly.dev) · [source](https://github.com/SrulyRosenblat/ompi-foo-camp/tree/main/omp-live) |
-| Python loader / validator | Letta v0.2 draft | [prototypes/python-loader-validator/](prototypes/python-loader-validator/) |
-| ACP memory server, session index over twelve harnesses | pre-OMP | [prototypes/acp_memory_server/](prototypes/acp_memory_server/) |
+Prototypes, adapters and tools, hosted and elsewhere: [IMPLEMENTATIONS.md](IMPLEMENTATIONS.md).
 
 ## Repository layout
 
@@ -147,7 +142,7 @@ SPEC.md · GOVERNANCE.md · SECURITY.md · LICENSE · README.md
 
 ## How to contribute
 
-- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/past-proposals/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
+- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/past-proposals/`. Process and meetings: [docs/contributing.md](docs/contributing.md). Code goes to [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations). Using AI tools? Read the [AI policy](AI_POLICY.md).
 - Discussion: [Discord](https://discord.gg/B8Fhcech4) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance
