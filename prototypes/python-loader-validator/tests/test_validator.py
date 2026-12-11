@@ -1,6 +1,6 @@
 """Tests for the OMP validator.
 
-Covers each valid and invalid configuration from spec/draft-v0.1.md.
+Covers each valid and invalid configuration from SPEC.md Part 6 (Markdown loading profile).
 """
 
 from pathlib import Path
@@ -57,8 +57,8 @@ def test_load_separates_core_and_external(tmp_path: Path) -> None:
     _write(tmp_path, "notes/2026-08-12.md", "log entry")
 
     mem = load_memory(tmp_path)
-    core_names = {str(f.relative_path) for f in mem.core_files}
-    external_names = {str(f.relative_path) for f in mem.external_files}
+    core_names = {f.relative_path.as_posix() for f in mem.core_files}
+    external_names = {f.relative_path.as_posix() for f in mem.external_files}
 
     assert core_names == {"MEMORY.md", "persona.md"}
     assert external_names == {"notes/MEMORY.md", "notes/2026-08-12.md"}
@@ -83,3 +83,27 @@ def test_selective_read(tmp_path: Path) -> None:
     _write(tmp_path, "notes/2026-08-12.md", "hello")
     ctx = build_harness_context(load_memory(tmp_path))
     assert ctx.read_deferred("notes/2026-08-12.md") == "hello"
+
+
+def test_dotted_ancestor_still_enforces_nested_index(tmp_path: Path) -> None:
+    root = tmp_path / ".dotted" / "memory"
+    _write(root, "MEMORY.md")
+    _write(root, "notes/2026-08-12.md")  # no notes/MEMORY.md
+    with pytest.raises(ValidationError, match="no MEMORY.md"):
+        validate_memory(root)
+
+
+def test_dotted_ancestor_still_loads_files(tmp_path: Path) -> None:
+    root = tmp_path / ".dotted" / "memory"
+    _write(root, "MEMORY.md")
+    _write(root, "notes/MEMORY.md")
+    mem = load_memory(root)
+    assert [f.relative_path.as_posix() for f in mem.core_files] == ["MEMORY.md"]
+    assert [f.relative_path.as_posix() for f in mem.external_files] == ["notes/MEMORY.md"]
+
+
+def test_hidden_dirs_inside_root_still_skipped(tmp_path: Path) -> None:
+    _write(tmp_path, "MEMORY.md")
+    _write(tmp_path, ".obsidian/cache.md")  # hidden, so needs no MEMORY.md
+    mem = load_memory(tmp_path)
+    assert [f.relative_path.as_posix() for f in mem.all_files()] == ["MEMORY.md"]

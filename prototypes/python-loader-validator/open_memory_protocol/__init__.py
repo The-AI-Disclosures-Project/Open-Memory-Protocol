@@ -8,16 +8,16 @@ Public API:
 - HarnessContext: the object a conforming harness passes to an agent
 """
 
-from open_memory_protocol.types import MemoryDirectory, MemoryFile, HarnessContext
 from open_memory_protocol.loader import load_memory
-from open_memory_protocol.validator import validate_memory, ValidationError
+from open_memory_protocol.types import HarnessContext, MemoryDirectory, MemoryFile
+from open_memory_protocol.validator import ValidationError, validate_memory
 
 __version__ = "0.1.0"
 __all__ = [
+    "HarnessContext",
     "MemoryDirectory",
     "MemoryFile",
-    "HarnessContext",
+    "ValidationError",
     "load_memory",
     "validate_memory",
-    "ValidationError",
 ]
