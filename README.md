@@ -115,6 +115,7 @@ Latest revision of each. Summaries, superseded revisions and how to add one: [`w
 | Context Nest v0.1 | PromptOwl | [md](working-group/past-proposals/draft-v0.1-contextnest.md) |
 | Knowledge object v0.2 | Sapience Labs | [md](working-group/past-proposals/draft-v0.2-sapience.md) |
 | me.md | David Hamilton, Block / goose | [block/me.md](https://github.com/block/me.md) |
+| Protocol Chaos draft v0.3 | Chaos Xue (independent) | [md](working-group/past-proposals/draft-v0.3-protocolchaos.md) |
 
 ### Background
 
