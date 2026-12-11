@@ -1,6 +1,6 @@
 # Contributing to the Open Memory Protocol
 
-How to shape the specification, report on an implementation, or join the working group. Code lives in a separate repository, [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations), with its own [contributing guide](https://github.com/The-AI-Disclosures-Project/omp-implementations/blob/main/CONTRIBUTING.md).
+How to shape the specification, report on an implementation, or join the working group. Code is moving to a separate repository, [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations), with its own [contributing guide](https://github.com/The-AI-Disclosures-Project/omp-implementations/blob/main/CONTRIBUTING.md).
 
 If you use AI tools, read the [AI policy](../AI_POLICY.md) first.
 

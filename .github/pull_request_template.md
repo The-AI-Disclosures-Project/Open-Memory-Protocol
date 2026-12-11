@@ -11,5 +11,5 @@
 <!-- See AI_POLICY.md. Name the tool and what it did, or write "None". -->
 
 - [ ] I have read every line of prose in this PR (docs, comments, this description).
-- [ ] I ran the code and it does what this PR says.
+- [ ] I ran the code (if any) and it does what this PR says.
 - [ ] I checked that every spec section, field, issue and link it mentions exists.

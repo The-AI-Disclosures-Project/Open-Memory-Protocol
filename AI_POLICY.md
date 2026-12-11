@@ -1,6 +1,6 @@
 # AI policy
 
-You can use AI tools to contribute to the Open Memory Protocol. Most of us do. This policy exists because review time is the scarcest thing this project has. A contribution that takes a minute to generate and an hour to review costs the project more than it gives back.
+You can use AI tools to contribute to the Open Memory Protocol. Most of us do. With so many people now contributing, review time is the scarcest thing this project has. These rules help your contribution get reviewed quickly.
 
 It applies to issues, pull requests, review comments and discussion threads. It applies to maintainers too.
 
@@ -36,8 +36,8 @@ It applies to issues, pull requests, review comments and discussion threads. It 
 
 ## What maintainers will do
 
-- A maintainer may close or lock anything that looks unreviewed, undisclosed, or too large to review, and link to this policy. They don't need to give a detailed review first.
-- A close under this policy is not a judgment on the idea. Cut it down, check it, and open it again.
+- A maintainer may close or lock anything that looks unreviewed, undisclosed, or unfocused, and link to this policy. They don't need to give a detailed review first.
+- A close under this policy is not a judgment on the idea. Fix it, check it, and open it again.
 
 ## Changes to this policy
 
