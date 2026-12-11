@@ -4,9 +4,9 @@ Code that implements the Open Memory Protocol. None is a reference implementatio
 
 To add yours, open a PR that adds one row: a name, one sentence on what it does, the spec version it targets, and a link. Also open an [implementation report](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues?q=is%3Aissue+%22Implementation+report%22) issue saying what mapped cleanly and what did not.
 
-## Hosted by the initiative
+## In this repository
 
-These are in [`prototypes/`](prototypes/) for now and will move to [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations), each with a named owner.
+These are in [`prototypes/`](prototypes/).
 
 | Name | What it does | Targets | Link |
 |---|---|---|---|

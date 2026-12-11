@@ -127,7 +127,7 @@ Latest revision of each. Summaries, superseded revisions and how to add one: [`w
 
 ### Code
 
-Prototypes, adapters and tools, hosted and elsewhere: [IMPLEMENTATIONS.md](IMPLEMENTATIONS.md).
+Prototypes, adapters and tools, here and elsewhere: [IMPLEMENTATIONS.md](IMPLEMENTATIONS.md).
 
 ## Repository layout
 
@@ -142,7 +142,7 @@ SPEC.md · GOVERNANCE.md · SECURITY.md · LICENSE · README.md
 
 ## How to contribute
 
-- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/past-proposals/`. Process and meetings: [docs/contributing.md](docs/contributing.md). Code goes to [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations). Using AI tools? Read the [AI policy](AI_POLICY.md).
+- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/past-proposals/`. Process and meetings: [docs/contributing.md](docs/contributing.md). Using AI tools? Read the [AI policy](AI_POLICY.md).
 - Discussion: [Discord](https://discord.gg/B8Fhcech4) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance

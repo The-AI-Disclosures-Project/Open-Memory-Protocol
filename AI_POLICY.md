@@ -27,7 +27,7 @@ It applies to issues, pull requests, review comments and discussion threads. It 
 
 6. **Keep PRs focused.**
    - Do one thing per PR. A large PR is fine if it does one thing.
-   - A full implementation of OMP belongs in your own repository. Tell us about it with an implementation report issue that links to it. [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations) is for code the maintainers have agreed to host and keep working.
+   - A full implementation of OMP belongs in your own repository. Tell us about it with an implementation report issue that links to it.
    - Don't bundle in unrelated changes, mass reformatting or drive-by rewrites of other people's text.
 
 7. **Check what it claims.** Before you submit, check every spec section, field name, issue number, link and test result the text mentions. Every one has to exist and say what you say it says.
