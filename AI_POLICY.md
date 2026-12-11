@@ -25,10 +25,10 @@ It applies to issues, pull requests, review comments and discussion threads. It 
    - One proposal per issue.
    - Aim for under 500 words. Put long background, tables and logs in a linked file or gist.
 
-6. **Keep PRs reviewable.**
-   - Over about 500 changed lines (not counting fixtures or lock files), open an issue first and get a maintainer to agree before you send it.
+6. **Keep PRs focused.**
+   - Do one thing per PR. A large PR is fine if it does one thing.
    - A full implementation of OMP belongs in your own repository. Tell us about it with an implementation report issue that links to it. [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations) is for code the maintainers have agreed to host and keep working.
-   - Don't bundle unrelated changes, mass reformatting or drive-by rewrites of other people's text.
+   - Don't bundle in unrelated changes, mass reformatting or drive-by rewrites of other people's text.
 
 7. **Check what it claims.** Before you submit, check every spec section, field name, issue number, link and test result the text mentions. Every one has to exist and say what you say it says.
 
