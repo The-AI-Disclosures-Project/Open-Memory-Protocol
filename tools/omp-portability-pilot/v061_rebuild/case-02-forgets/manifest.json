@@ -1,0 +1,12 @@
+{
+  "protocol_version": "0.6",
+  "origin": "store:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "origin_name": "Synthetic portability fixture A",
+  "exported_at": "2026-12-08T18:05:00Z",
+  "profiles": ["minimal"],
+  "selection": "selection",
+  "intent": "copy",
+  "files": [
+    { "path": "tombstones.jsonl", "kind": "tombstones", "count": 2 }
+  ]
+}
