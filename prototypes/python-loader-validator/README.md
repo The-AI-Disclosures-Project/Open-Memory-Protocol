@@ -14,8 +14,8 @@ pip install -e .
 from open_memory_protocol import load_memory
 from open_memory_protocol.loader import build_harness_context
 
-memory = load_memory("./memory")           # validates + loads
-ctx = build_harness_context(memory)        # implements the four-rule contract
+memory = load_memory("./memory")  # validates + loads
+ctx = build_harness_context(memory)  # implements the four-rule contract
 
 # Rule 1: root markdown is in ctx.core_context
 print(ctx.core_context)
