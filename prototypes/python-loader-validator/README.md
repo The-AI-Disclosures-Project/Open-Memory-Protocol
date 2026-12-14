@@ -49,7 +49,7 @@ The test suite covers every valid and invalid memory configuration from the spec
 
 ## Scope
 
-This sketch targets the Letta v0.2 draft and has not been updated to the editors' draft v0.5. It is intentionally minimal: no storage backend, no synchronization, no context-window budgeting. Those belong to harnesses and memory-layer providers, not to the protocol layer.
+This sketch targets the editors' draft v0.6.1 but implements only part of the markdown loading profile. It is intentionally minimal: no storage backend, no synchronization, no context-window budgeting. Those belong to harnesses and memory-layer providers, not to the protocol layer.
 
 ## License
 
