@@ -10,7 +10,7 @@
   <a href="https://ompi.fly.dev"><strong>Live demo</strong></a> ·
   <a href="GOVERNANCE.md"><strong>Governance</strong></a> ·
   <a href="docs/contributing.md"><strong>Contribute</strong></a> ·
-  <a href="https://discord.gg/B8Fhcech4"><strong>Discord</strong></a>
+  <a href="https://discord.gg/7emZPWAjHf"><strong>Discord</strong></a>
 </p>
 
 <p align="center">
