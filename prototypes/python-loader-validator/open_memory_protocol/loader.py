@@ -1,6 +1,6 @@
 """Loader for OMP memory directories.
 
-Implements the four-rule harness contract from spec/draft-v0.1.md §Harness contract:
+Implements the four-rule harness contract from SPEC.md Part 6 (Markdown loading profile):
 1. Load root Markdown  — every .md in the root goes into the agent's context
 2. Defer nested Markdown — nested .md is not auto-loaded
 3. Surface deferred memory — the agent is told the deferred paths exist
@@ -15,7 +15,6 @@ from open_memory_protocol.types import (
     HarnessContext,
     MemoryDirectory,
     MemoryFile,
-    ROOT_INDEX_FILENAME,
 )
 from open_memory_protocol.validator import validate_memory
 
@@ -33,9 +32,9 @@ def load_memory(root: Path | str) -> MemoryDirectory:
     external_files: list[MemoryFile] = []
 
     for md_path in sorted(root.rglob("*.md")):
-        if any(part.startswith(".") for part in md_path.parts):
-            continue
         rel = md_path.relative_to(root)
+        if any(part.startswith(".") for part in rel.parts):
+            continue
         depth = len(rel.parts) - 1
         mf = MemoryFile(
             path=md_path.resolve(),

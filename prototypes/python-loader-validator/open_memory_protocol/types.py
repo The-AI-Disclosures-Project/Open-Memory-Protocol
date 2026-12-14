@@ -1,6 +1,6 @@
 """Data types for the Open Memory Protocol.
 
-Mirrors the memory-directory model in spec/draft-v0.1.md:
+Mirrors the memory-directory model in SPEC.md Part 6 (Markdown loading profile):
 - An OMP memory root is a directory containing markdown files and optional subdirectories.
 - Every directory (including the root) must contain a MEMORY.md.
 - Top-level markdown files are "core memory" (always in context).
@@ -11,7 +11,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-
 
 ROOT_INDEX_FILENAME = "MEMORY.md"
 
