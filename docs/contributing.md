@@ -1,41 +1,96 @@
 # Contributing to the Open Memory Protocol
 
-How to shape the specification, report on an implementation, or join the working group.
+How to shape the specification, report on an implementation, or join the working group. The rules below say what the repository holds, how issues are triaged, what gets worked on first, how a proposal becomes spec text, and how to use AI tools. Decision rights are in [GOVERNANCE.md](../GOVERNANCE.md); this page is the day-to-day process under them.
 
-If you use AI tools, read the [AI policy](../AI_POLICY.md) first.
+## 1. What this repository holds
 
-## Ways to contribute
+| Where | What | Changed by |
+|---|---|---|
+| `SPEC.md`, `RUNTIME.md` | the normative drafts: the memory object and exchange, the runtime surface and shared memory | a `protocol-change` issue that reached a decision (section 4) |
+| `working-group/exchange-and-runtime/` | dated decisions, open questions, call notes and proposals in review | maintainers, after each call; proposal authors, on their own file |
+| `working-group/past-proposals/` | contributed proposals, one latest revision per author, superseded ones in `archive/` | the author, by a PR that adds a revision and moves the old one |
+| `prototypes/`, `tools/` | maintainer-owned reference tooling only: the loader and validator, conformance tests, at most one reference adapter per harness class | maintainers, under the code rules in section 7 |
+| `IMPLEMENTATIONS.md` | every implementation, adapter and tool, here or elsewhere, one row each; self-reported, no conformance claim | anyone, by a PR that adds or updates one row |
+| `docs/` | this guide, history, prior art, essays | maintainers |
 
-- **Specification feedback.** Read the [editors' draft v0.6](../SPEC.md) and open an issue or pull request. Contributed proposals live in [`working-group/past-proposals/`](../working-group/past-proposals/); when you revise one, move the previous revision to [`working-group/past-proposals/archive/`](../working-group/past-proposals/archive/) so only the latest is listed.
-- **Code.** Keep your implementation in your own repository and add it to [IMPLEMENTATIONS.md](../IMPLEMENTATIONS.md). The prototypes in [`prototypes/`](../prototypes/) take bug reports and patches.
-- **Working group participation.** Attend the technical working meetings. Email [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org) or apply on [Discord](https://discord.gg/B8Fhcech4) to be added.
-- **Implementation reports.** If you build against the editors' draft, open an issue describing what mapped cleanly and what did not, link your code, and add a row to [IMPLEMENTATIONS.md](../IMPLEMENTATIONS.md).
+An implementation, adapter or demo that is not reference tooling lives in its author's repository and is listed in `IMPLEMENTATIONS.md`. The repository does not host it, so that the normative drafts and the tooling that tests them stay small enough to review.
 
-## Proposing a protocol change
+## 2. Issues: three kinds, one label each
 
-Substantive changes to the protocol go through public discussion and implementation evidence. See [`GOVERNANCE.md`](../GOVERNANCE.md) for the full process. In brief:
+| Label | Use it for | Must include |
+|---|---|---|
+| `protocol-change` | a correction, an extension, a new field or a conformance change to `SPEC.md` or `RUNTIME.md` | the section, the problem, the proposed text, and the implementation evidence if any |
+| `implementation` | a report from building against the drafts, or a new row for `IMPLEMENTATIONS.md` | the spec version, a link to the code, what mapped cleanly, what did not |
+| `Discussion` | a question or a direction that is not yet a concrete change | the question in the first paragraph |
 
-1. Open an issue in this repository describing the problem and a proposed direction.
-2. Include: problem statement, proposed change, implementation sketch or link, and (where possible) evidence from usage or adoption.
-3. Maintainers decide by lazy consensus, with the rationale recorded on the issue.
-4. Unresolved decisions go to a simple majority of the Technical Steering Group; breaking changes need a migration plan and a two-thirds TSG vote.
+Every issue opens with a summary of about a hundred words: the problem, the proposed change, the evidence. The body is not capped; a reviewer who is short of time reads the summary and decides whether to read on. One proposal per issue. The issue templates under `.github/ISSUE_TEMPLATE/` set the label and ask for the fields.
 
-## Experimental code development
+## 3. Triage
+
+- One maintainer triages each week, by rotation. Triage means: set the one kind label, link duplicates, ask for a missing field, and set a priority (section 4) or `parked`.
+- Every new issue gets a first reply within 7 days; every PR within 14. The reply is one of **merge**, **change** (what has to change), **park** (why, and what would unpark it) or **close** (why). The reason stays on the thread.
+- `parked` is not a judgment on the idea. It means the evidence or the milestone is not there yet; the issue stays open and is re-read when either arrives.
+- A PR whose author has not replied in 30 days is closed with a note that it can be reopened.
+
+## 4. What gets worked on first
+
+Review time is the scarce resource. The order:
+
+| Priority | What | Example |
+|---|---|---|
+| **P0** | anything that stops an implementer building against the current drafts: a contradiction between `SPEC.md` and `RUNTIME.md`, an ambiguity an implementation report hit, a broken link or build | "current reads and a future `valid_from`" (#108) |
+| **P1** | a `protocol-change` backed by at least one implementation report and touching an open question (U-n, I-n, R-n) or the current milestone | a tombstone rule two adapters implemented differently |
+| **P2** | a `protocol-change` with no implementation behind it | parked until someone builds it; the author is told so in the triage reply |
+| **P3** | new fields, profiles or bindings outside the current milestone | listed under the next milestone, not reviewed now |
+
+Tie-breakers, in order: the number of independent implementations the change affects; then age. An open question on which two implementations disagree is put on the next working-group call; one on which no implementation exists is not.
+
+**One milestone at a time.** The working group names the current milestone (for example "v0.7: shared memory and the manifest") and lists its open questions in the decisions file. Work inside the milestone is reviewed; work outside it is labelled `parked` or `later` with the milestone it belongs to. The milestone changes at a call, and the change is recorded.
+
+## 5. From proposal to spec text
+
+1. Open a `protocol-change` issue (section 2). Discussion runs in the open for at least 14 days.
+2. A maintainer summarises the discussion on the issue as a `Proposed (id)` block: the exact text, the section, the evidence, the alternatives considered.
+3. The author or the maintainer opens a PR against `SPEC.md` or `RUNTIME.md` carrying that text and nothing else. The PR links the issue.
+4. Lazy consensus among maintainers for 7 days, two maintainer approvals for normative text (one for docs). A breaking change needs a migration plan and a two-thirds TSG vote ([GOVERNANCE.md](../GOVERNANCE.md)).
+5. On merge, the same PR adds a line to the decisions file (date, issue, decision, who) and to the change log. A decision without that line is not a decision.
+
+Agreed text in the drafts is marked `[agreed]`; everything else is a proposal, and the `Proposed (id)` blocks are where proposals live until step 5.
+
+## 6. Pull requests
+
+- One thing per PR. A large PR is fine if it does one thing; a PR that reformats, renames and changes meaning at once is three PRs.
+- Normative text changes come only through section 5. A PR against `SPEC.md` or `RUNTIME.md` with no linked issue is parked.
+- Do not edit another author's dated proposal. Open an issue on it, or add a revision of your own and list it.
+- Every commit carries a DCO sign-off (`git commit -s`).
+- Describe the change, how you tested it, and your AI use (section 8). The PR template asks for the three.
+- Run the link checker before opening a docs PR; a PR with broken relative links is sent back without review.
+
+## 7. Code in this repository
 
 - Install: `pip install -e prototypes/python-loader-validator/`
 - Run tests: `pytest prototypes/python-loader-validator/tests/`
 - Style: `ruff format` and `ruff check`
 
-Run the tests before opening a pull request; a maintainer reviews and merges.
+Run the tests before opening a pull request. A code PR says which spec version it targets and which conformance tests it passes. New code enters `prototypes/` or `tools/` only when a maintainer agrees to own it; otherwise it belongs in your repository and in `IMPLEMENTATIONS.md`.
 
-## Code of conduct
+## 8. AI tools
 
-The Initiative operates under the [Contributor Covenant v2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). Behavior violating the covenant should be reported to [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
+You can use them; most of us do. The rules exist so that what you post costs the reader less than it cost you to produce.
 
-## Working-group meetings
+1. **Read it before anyone else does.** Every line of prose you post, in an issue, a PR, a review or a comment, you have read yourself.
+2. **Code has to run.** You need not read every generated line, but you ran it and it does what the PR says.
+3. **Say how you used AI** in the issue or PR description: the tool and what it did. An `Assisted-by:` commit trailer is welcome and optional. Autocomplete, spell-check and translation need no disclosure.
+4. **No unattended agents.** Nothing is opened or posted here that a person has not read and decided to post.
+5. **Check what it claims.** Every section number, field name, issue number, link and test result in the text exists and says what you say it says.
+6. **Trim AI reviews.** Before posting an AI-generated review of someone else's work, check what it found and cut it to what a reader needs.
 
-Technical working meetings are announced on Discord. Decisions are folded into the editors' draft in [`working-group/`](../working-group/) (see its change log). Past convenings are listed in [`history.md`](history.md).
+A maintainer may park an issue or PR under these rules with a one-line reason, and will say what would unpark it. Closing follows section 3 and records the reason.
 
-## Contact
+## 9. Working-group meetings
 
-Working-group coordination, security disclosures, and code-of-conduct reports: [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
+Technical working meetings are announced on Discord. Decisions are folded into the drafts and the decisions file within a week of each meeting ([GOVERNANCE.md](../GOVERNANCE.md), transparency). Past convenings are listed in [`history.md`](history.md). To join, email [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org) or apply on [Discord](https://discord.gg/B8Fhcech4).
+
+## 10. Code of conduct and contact
+
+The Initiative operates under the [Contributor Covenant v2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). Working-group coordination, security disclosures and code-of-conduct reports: [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
