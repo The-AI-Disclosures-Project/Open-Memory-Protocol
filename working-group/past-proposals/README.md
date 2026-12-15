@@ -11,6 +11,7 @@ The proposals the working group distilled into the [editors' draft](../../SPEC.m
 - **Context Nest proposal v0.1** — PromptOwl, September 22, 2026. A governed Markdown profile: front-matter keys and in-prose links as the atomic unit, `contextnest://` addressing, scoped selectors, append-only hash-chained history, and a forget protocol. [`draft-v0.1-contextnest.md`](draft-v0.1-contextnest.md)
 - **Knowledge object v0.2** — Sapience Labs, October 15, 2026. The knowledge object as a portable memory unit: confidence carried in provenance, two timestamps, supersession as a first-class relation; mapped onto editors' draft v0.2. [`draft-v0.2-sapience.md`](draft-v0.2-sapience.md)
 - **me.md** — David Hamilton (Block / goose). A user-owned, plain-file protocol for what agents know about you; agents may only propose additions. Maintained outside this repository at [`block/me.md`](https://github.com/block/me.md).
+- **Protocol Chaos draft v0.3** — Chaos Xue (independent), December 9, 2026. One record per matter that several agents keep together, with a state, goal, constraints, plan, progress and parents with a strength, and the user's words kept verbatim for every change to cite; mapped onto editors' draft v0.6.1 and the RUNTIME v0.1 proposal. [`draft-v0.3-protocolchaos.md`](draft-v0.3-protocolchaos.md)
 
 ## Background documents
 
