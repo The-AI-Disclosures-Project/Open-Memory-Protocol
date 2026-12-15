@@ -1,0 +1,43 @@
+[project]
+name = "relate-hub-identity-gate"
+version = "0.1.0"
+description = "Neo4j-agnostic Identity/ID Layer, Import Gate, and scenario fixtures for the OMP Relate-at-the-edge memory hub sprint"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Open Memory Protocol Initiative", email = "ompi@aidisclosures.org" },
+]
+keywords = ["ai", "agent-memory", "open-memory-protocol", "identity", "access-control", "relate"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://ai-disclosures.org/ompi"
+Repository = "https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["relate_hub_identity_gate"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
