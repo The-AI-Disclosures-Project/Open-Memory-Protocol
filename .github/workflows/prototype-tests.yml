@@ -1,0 +1,33 @@
+name: Prototype tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - prototypes/python-loader-validator/**
+      - .github/workflows/prototype-tests.yml
+  pull_request:
+    paths:
+      - prototypes/python-loader-validator/**
+      - .github/workflows/prototype-tests.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the prototype and its dev dependencies
+        run: pip install -e 'prototypes/python-loader-validator[dev]'
+      - name: Run the prototype test suite
+        run: pytest prototypes/python-loader-validator/tests
