@@ -1,4 +1,4 @@
-# Open Memory Protocol: Binding Administration (v0.1 draft)
+# Open Memory Protocol: Binding (v0.1 draft)
 
 **Draft v0.1, 2026-12-10.** Prepared for the exchange-and-runtime working group. Not an adopted OMP standard. Companions: [SPEC.md](SPEC.md), [RUNTIME.md](RUNTIME.md), [agreed decisions](working-group/exchange-and-runtime/2026-11-09-working-spec-v0.6-decisions.md), [open questions](working-group/exchange-and-runtime/2026-11-09-working-spec-v0.6-notes.md), [threat model](working-group/exchange-and-runtime/2026-10-14-threat-model.md).
 
@@ -127,7 +127,7 @@ In secure mode, the harness presents a token with each request (or obtains a ses
 
 **Token acquisition:**
 - **Insecure mode / local:** Self-signed token with `iss: local`, `scope: session`, long expiry. No IdP.
-- **Declared:** Admin issues token for a subject without per-session proof. `scope` per admin policy.
+- **Declared:** An administrator issues a token for a subject without per-session proof. `scope` per binding policy.
 - **Attested:** IdP performs token exchange (RFC 8693) — human's token as subject token, harness credential as actor token. Resulting `act` claim becomes the actor. `scope` includes `provenance_hint` and `consent`.
 
 The memory system trusts tokens from configured issuers. It does not derive or store `assurance`; the token `scope` expresses what the issuer verified.
@@ -182,16 +182,16 @@ Per-subject record held by the memory system:
 | `model_selectable_spaces` | Subset of granted spaces the model may choose. |
 | `mappings` | External principal → local principal for imports (Part 2.4). |
 
-#### Administration Functions (Secure Mode)
+#### Binding Functions (Secure Mode)
 
-These mutate the subject index. They are **not** agent tools (RUNTIME.md 1.4, ADMIN.md 1.1). Identity is the authenticated administrator.
+These mutate the subject index. They are **not** agent tools (RUNTIME.md 1.4, BINDING.md 1.1). Identity is the authenticated administrator.
 
 | Function | Permission | Description |
 |---|---|---|
 | `grant({ subject, space, permissions })` | `share` on space | Add/widen grant. Raises grant list version. |
 | `revoke({ subject, space, permissions })` | `share` on space | Remove permissions. Raises version. |
 | `map_principal({ external: { origin, id }, local })` | `admin` | Record import mapping. |
-| `set_consent({ subject \| space, consent })` | Subject themselves, or `share` on space | Record user action consent (Part 6 of ADMIN.md v0.1). |
+| `set_consent({ subject \| space, consent })` | Subject themselves, or `share` on space | Record user action consent (Part 6 of BINDING.md v0.1). |
 | `list_admin_events({ subject?, since?, kind? })` | `admin` | Audit log: grant changes, revocations, assertion rejections, field drops, consent conflicts. |
 
 **Separation of duties:**
@@ -215,7 +215,7 @@ Each profile declares binding requirements. A memory system declares supported p
 - Client config with `accountable` (must be in `subjects`).
 - Token with `sub` = accountable human.
 - Server rejects unattributable writes (writes with no human in `provenance`).
-- Administration events recorded per Part 1.4 (subject index not required; events keyed by `sub`).
+- Binding events recorded per Part 1.4 (subject index not required; events keyed by `sub`).
 - `provenance_hint` accepted when token `scope` includes it.
 
 **Mode:** Works in insecure or secure mode. In insecure mode, the local user is the accountable human; the harness enforces `accountable` locally.
@@ -236,11 +236,11 @@ Each profile declares binding requirements. A memory system declares supported p
 **Requires:**
 - Access-Controlled requirements (for functions form).
 - Subject index with versioned `grants` and `mappings` (Part 1.4).
-- Admin functions: `grant`, `revoke`, `map_principal` (Part 1.4).
+- Binding functions: `grant`, `revoke`, `map_principal` (Part 1.4).
 - `provenance_hint` and `consent` optional per token `scope`.
 
 **Two forms:**
-- **Functions form** (RUNTIME.md 5.3): Requires secure mode, subject index, admin functions.
+- **Functions form** (RUNTIME.md 5.3): Requires secure mode, subject index, binding functions.
 - **Endpoint-per-space** (RUNTIME.md 5.1): No binding required. One endpoint per space, connection-level auth. This document adds nothing.
 
 ---
@@ -249,7 +249,7 @@ Each profile declares binding requirements. A memory system declares supported p
 
 ### 3.1 In-Process Harness
 
-The harness holds the token, builds the session assertion from client config, strips model-supplied `space`/`session_id`/`provenance_hint`/`idempotency_key`, sends the request. Duties (ADMIN.md 4.1):
+The harness holds the token, builds the session assertion from client config, strips model-supplied `space`/`session_id`/`provenance_hint`/`idempotency_key`, sends the request. Duties (BINDING.md 4.1):
 1. Keep token and assertion away from the model.
 2. Strip and report harness-owned fields (`receipt.ignored` logged).
 3. Do not launder derived memories (attribution = actor + session subject).
@@ -291,7 +291,7 @@ Stateless single-request client. Reads client config + token from file/env. Send
 | Secure mode (token verify + subject index) | — | — | Required | Required |
 | Subject index `grants` enforced | — | — | Required | Required |
 | Subject index `mappings` | — | — | — | Required |
-| Admin functions `grant`/`revoke`/`map_principal` | — | — | — | Required |
+| Binding functions `grant`/`revoke`/`map_principal` | — | — | — | Required |
 | Unattributable writes rejected | — | Required | Required | Required |
 | `provenance_hint` accepted per token scope | — | Required | Optional | Optional |
-| Administration events recorded | — | Required | Required | Required |
+| Binding events recorded | — | Required | Required | Required |
