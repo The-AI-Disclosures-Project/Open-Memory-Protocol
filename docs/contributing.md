@@ -6,11 +6,12 @@ How to shape the specification, report on an implementation, or join the working
 
 | Where | What | Changed by |
 |---|---|---|
-| `SPEC.md`, `RUNTIME.md` | the normative drafts: the memory object and exchange, the runtime surface and shared memory | a `protocol-change` issue that reached a decision (section 4) |
+| `SPEC.md`, `RUNTIME.md` | the normative drafts: the memory object and exchange, the runtime surface and shared memory | a `protocol-change` issue that reached a decision (section 5); an editorial change by a PR (section 6) |
 | `working-group/exchange-and-runtime/` | dated decisions, open questions, call notes and proposals in review | maintainers, after each call; proposal authors, on their own file |
 | `working-group/past-proposals/` | contributed proposals, one latest revision per author, superseded ones in `archive/` | the author, by a PR that adds a revision and moves the old one |
 | `prototypes/`, `tools/` | maintainer-owned reference tooling only: the loader and validator, conformance tests, at most one reference adapter per harness class | maintainers, under the code rules in section 7 |
 | `IMPLEMENTATIONS.md` | every implementation, adapter and tool, here or elsewhere, one row each; self-reported, no conformance claim | anyone, by a PR that adds or updates one row |
+| `README.md` | the front page: what the protocol is, partners, events, links | maintainers, as an editorial change; a time-sensitive edit on one approval (section 6) |
 | `docs/` | this guide, history, prior art, essays | maintainers |
 
 An implementation, adapter or demo that is not reference tooling lives in its author's repository and is listed in `IMPLEMENTATIONS.md`. The repository does not host it, so that the normative drafts and the tooling that tests them stay small enough to review.
@@ -50,17 +51,23 @@ Tie-breakers, in order: the number of independent implementations the change aff
 ## 5. From proposal to spec text
 
 1. Open a `protocol-change` issue (section 2). Discussion runs in the open for at least 14 days.
-2. A maintainer summarises the discussion on the issue as a `Proposed (id)` block: the exact text, the section, the evidence, the alternatives considered.
-3. The author or the maintainer opens a PR against `SPEC.md` or `RUNTIME.md` carrying that text and nothing else. The PR links the issue.
+2. A maintainer summarises the discussion in a comment on the issue: the exact text, the section, the evidence, the alternatives considered.
+3. The author or the maintainer opens a PR against `SPEC.md` or `RUNTIME.md` carrying that text and nothing else. The PR links the issue. It may be opened while the discussion is still running, so the 7 days of step 4 can run inside the 14 days of step 1; it merges no earlier than 14 days after the issue was opened.
 4. Lazy consensus among maintainers for 7 days, two maintainer approvals for normative text (one for docs). A breaking change needs a migration plan and a two-thirds TSG vote ([GOVERNANCE.md](../GOVERNANCE.md)).
 5. On merge, the same PR adds a line to the decisions file (date, issue, decision, who) and to the change log. A decision without that line is not a decision.
 
-Agreed text in the drafts is marked `[agreed]`; everything else is a proposal, and the `Proposed (id)` blocks are where proposals live until step 5.
+**Issues that depend on each other.** Each stays its own issue, but one PR may close several when they cannot land separately (a versioning change that needs a checksum change, for example). The PR lists every issue it closes and says why they belong together.
+
+**Ending a waiting period early.** Any waiting period on this page ends early once a majority of maintainers, from at least two organizations, have approved and no maintainer has objected. This does not apply to a breaking change, which keeps its migration plan and two-thirds TSG vote.
+
+The drafts hold only agreed text. Proposals live in issues and PRs; how a decision was made is recorded in the decisions file.
 
 ## 6. Pull requests
 
-- One thing per PR. A large PR is fine if it does one thing; a PR that reformats, renames and changes meaning at once is three PRs.
-- Normative text changes come only through section 5. A PR against `SPEC.md` or `RUNTIME.md` with no linked issue is parked.
+- Address only one concern with the PR. Issues that depend on each other may share one PR (section 5).
+- Normative text changes come only through section 5. A PR that changes what a conforming implementation must do, with no linked issue, is parked.
+- **Editorial changes.** A clarification, an example or a rewording that does not change what a conforming implementation must do needs no issue. Open a PR labelled `editorial` and say in its description that the meaning is unchanged. It merges after 7 days of lazy consensus and one maintainer approval. If a maintainer says it changes the meaning, it becomes a `protocol-change` and goes through section 5. A typo or broken-link fix merges on one approval with no wait.
+- **README.** An edit to `README.md` is an editorial change. A time-sensitive edit (a new partner, an event link) merges at once on one other maintainer's approval, with the reason in the PR description.
 - Do not edit another author's dated proposal. Open an issue on it, or add a revision of your own and list it.
 - Every commit carries a DCO sign-off (`git commit -s`).
 - Describe the change, how you tested it, and your AI use (section 8). The PR template asks for the three.
