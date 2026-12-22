@@ -247,8 +247,7 @@
         },
         "checksum": {
           "$ref": "memory-object-PRE-v1.schema.json#/$defs/checksum",
-          "description": "algorithm:hex over the file's bytes.",
-          "x-omp-open": "SPEC.md 4.1's example uses the placeholder 'sha256:...', which does not match algorithm:hex."
+          "description": "algorithm:hex over the file's bytes."
         }
       },
       "x-omp-status": "needs-work"
@@ -327,7 +326,7 @@
         ]
       },
       "x-omp-status": "draft",
-      "x-omp-open": "'Other fields derived from its content' is not a closed list, so only body, title, tags and links are rejected here. SPEC.md 3.3.4's example uses truncated identifiers ('9b2e7c14-...') that fail the UUID pattern. Whether a forget cascades to derived memories is open in issues #98 and #114."
+      "x-omp-open": "'Other fields derived from its content' is not a closed list, so only body, title, tags and links are rejected here. Whether a forget cascades to derived memories is open in issues #98 and #114."
     },
     "withdrawal": {
       "type": "object",

@@ -19,7 +19,7 @@
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
       "description": "Identifies the memory within its origin system. A lowercase UUID (RFC 9562). Compared as an exact UTF-8 string.",
       "x-omp-status": "ambiguous",
-      "x-omp-open": "SPEC.md 1.2 says each identifier, 'or identifier and rev combination', MUST be unique, so it is unclear whether uniqueness is per identifier or per revision. The tombstone example in SPEC.md 3.3.4 uses a truncated value ('9b2e7c14-...') that fails this pattern. How a file without front matter gets one is Proposed U-15.",
+      "x-omp-open": "SPEC.md 1.2 says each identifier, 'or identifier and rev combination', MUST be unique, so it is unclear whether uniqueness is per identifier or per revision. How a file without front matter gets one is Proposed U-15.",
       "x-omp-source": "SPEC.md 1.2, 1.1, 3.3.1; RUNTIME.md 1.1, 3.1"
     },
     "rev": {

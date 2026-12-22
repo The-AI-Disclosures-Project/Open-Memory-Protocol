@@ -1,8 +1,7 @@
 """Check the PRE-v1 JSON Schemas against the examples in SPEC.md and RUNTIME.md and against cases that must fail.
 
 Run from the repository root:  pip install jsonschema && python3 tools/schema-check/check_schemas.py .
-Two SPEC.md examples are expected to fail and are reported as such: the 4.1 manifest's 'sha256:...' placeholders
-and the 3.3.4 tombstones' truncated identifiers.
+Every JSON example in SPEC.md and the RUNTIME.md example payload must validate.
 """
 import json, re, sys, copy, pathlib
 from jsonschema import Draft202012Validator, FormatChecker
@@ -30,13 +29,9 @@ def expect(name, v, x, valid):
     print(("PASS " if passed else "FAIL ") + name + ("" if not e else "  -> " + " | ".join(e[:3])))
 print("-- examples from the drafts")
 expect("SPEC 1.3 memory example is valid", M, memory_ex, True)
-expect("SPEC 4.1 manifest example (bundle) is valid apart from its 'sha256:...' placeholders", E, manifest_ex, False)
-fixed = copy.deepcopy(manifest_ex)
-for f in fixed['files']:
-    if 'checksum' in f: f['checksum'] = 'sha256:' + '0'*64
-expect("SPEC 4.1 manifest with real checksums is valid", E, fixed, True)
+expect("SPEC 4.1 manifest example (bundle) is valid", E, manifest_ex, True)
 expect("RUNTIME example payload (inline, audit) is valid", E, runtime_ex, True)
-expect("SPEC 3.3.4 tombstone example fails only on its truncated identifiers", E, {"protocol_version":"0.6","origin":"store:x","exported_at":"2026-12-03T18:00:00Z","intent":"copy","tombstones":tomb_ex['tombstones']}, False)
+expect("SPEC 3.3.4 tombstone example is valid", E, {"protocol_version":"0.6","origin":"store:x","exported_at":"2026-12-03T18:00:00Z","intent":"copy","tombstones":tomb_ex['tombstones']}, True)
 good_t = {"identifier":"9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31","rev":"a41c9d02"}
 expect("tombstone with full UUID is valid", T, good_t, True)
 print("-- things that must fail")

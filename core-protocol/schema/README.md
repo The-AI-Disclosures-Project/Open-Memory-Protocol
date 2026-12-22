@@ -16,4 +16,4 @@ The biggest open points: SPEC.md makes `media_type` required and RUNTIME.md make
 
 A schema checks the shape of data, not behaviour: what `forget` does, how a move export completes, or whether a `checksum` is correct. Those need the conformance tests, which are not written yet.
 
-To check the schemas against every example in the drafts: `pip install jsonschema && python3 tools/schema-check/check_schemas.py .` Two SPEC.md examples fail by design and are reported: the 4.1 manifest's `sha256:...` placeholders and the 3.3.4 tombstones' truncated identifiers.
+To check the schemas against every example in the drafts: `pip install jsonschema && python3 tools/schema-check/check_schemas.py .` Every JSON example in SPEC.md and RUNTIME.md validates.
