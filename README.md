@@ -113,6 +113,10 @@ How the drafts came out of the contributed proposals: the [September 28 notes](m
 
 *Coming soon. Watch this space.*
 
+### Conformance tests
+
+*Coming soon. Watch this space.*
+
 ## Why an open memory protocol
 
 Agent memory is persistent context that affects future model or agent behavior: user-provided facts, model- or agent-derived summaries, project instructions, prior decisions and actions, tool outputs, and references to underlying transcripts or artifacts. It is scoped to a user, project, organization, or shared group, and is distinct from a raw chat export. A memory system selects, transforms, organizes, retrieves, and expires information for future use.
