@@ -1,24 +1,23 @@
 # Open Memory Protocol: Runtime and Shared Memory (v0.1 proposal)
 
-**v0.1 proposal, 2026-12-06.** Vasilije Markovic (Cognee), for the exchange-and-runtime working group. It takes the memory object of SPEC.md v0.6 as given and proposes the runtime surface an agent uses to write and read memories, the building blocks every surface shares, and an optional shared-memory profile. Not an adopted OMP standard. Companions: [SPEC.md](SPEC.md) (the memory object, v0.6), [agreed decisions](working-group/exchange-and-runtime/2026-11-09-working-spec-v0.6-decisions.md), [open questions and record](working-group/exchange-and-runtime/2026-11-09-working-spec-v0.6-notes.md), [threat model](working-group/exchange-and-runtime/2026-10-14-threat-model.md), and the [store-to-store sync draft](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/42), which this document treats as the sync binding (6.3).
+**v0.1 proposal, 2026-12-06.** Vasilije Markovic (Cognee), for the exchange-and-runtime working group. It takes the memory object of SPEC.md v0.6 as given and proposes the runtime surface an agent uses to write and read memories, the building blocks every surface shares, and an optional shared-memory profile. Not an adopted OMP standard. Companions: [SPEC.md](SPEC.md) (the memory object, v0.6), [agreed decisions](../meetings/2026-11-09-working-spec-v0.6-decisions.md), [open questions and record](../meetings/2026-11-09-working-spec-v0.6-notes.md), [threat model](../meetings/2026-10-14-threat-model.md), and the [store-to-store sync draft](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/42), which this document treats as the sync binding (6.3).
 
-**How to read.** MUST, SHOULD and MAY are RFC 2119 keywords and every one of them is a proposal. An unqualified section number refers to this document; SPEC.md sections are written `SPEC.md 3.6.2`, ids such as U-11 and I-8 are SPEC.md's, and R-n are this document's open questions (Part 8). Appendix A names the sources.
+**How to read.** MUST, SHOULD and MAY are RFC 2119 keywords and every one of them is a proposal. An unqualified section number refers to this document; SPEC.md sections are written `SPEC.md 3.3.4`, ids such as U-11 and I-8 are SPEC.md's, and R-n are this document's open questions (Part 8). Appendix A names the sources.
 
 ## Example
 
-**An interchange payload.** This is the shape that moves between a memory provider and a harness or a third-party server: the manifest once, then the memories, then the tombstones (SPEC.md notes D.1 for the manifest working text, SPEC.md 3.3.6 for tombstones). The memory is SPEC.md v0.6's example with the fields this proposal adds (1.1): `rev` and `ancestors`, a `supersedes` link pinned by `rev` under the scalar `version` of SPEC.md I-4, I-5b and U-2, the `access` fields, `consent` and `risk`. The `checksum` is illustrative (5.2 rule 5 extends its coverage). A runtime read drops what 1.2 withholds: `scope`, `access` and `checksum` never reach the agent, and `risk` need not.
+**An interchange payload.** This is the shape that moves between a memory provider and a harness or a third-party server: the inline form of SPEC.md 4.1: the manifest fields at the top level, then the tombstones, then the memories (SPEC.md 4.1 for the manifest, SPEC.md 3.3.4 for tombstones). The memory is SPEC.md v0.6's example with the fields this proposal adds (1.1): `rev` and `ancestors`, a `supersedes` link pinned by `rev` under the scalar `version` of SPEC.md I-4, I-5b and U-2, the `access` fields, `consent` and `risk`. The `checksum` is illustrative (5.2 rule 5 extends its coverage). A runtime read drops what 1.2 withholds: `scope`, `access` and `checksum` never reach the agent, and `risk` need not.
 
 ```json
 {
-  "manifest": {
-    "protocol_version": "0.6",
-    "profiles": ["minimal", "audit"],
-    "origin": "store:6f1c2a9e-4b7d-4e2a-9c1f-3d8e5a7b0c42",
-    "exported_at": "2026-10-14T18:00:00Z",
-    "selection": "snapshot",
-    "intent": "copy",
-    "media_types": ["text/markdown"]
-  },
+  "protocol_version": "0.6",
+  "profiles": ["minimal", "audit"],
+  "origin": "store:6f1c2a9e-4b7d-4e2a-9c1f-3d8e5a7b0c42",
+  "exported_at": "2026-10-14T18:00:00Z",
+  "selection": "snapshot",
+  "intent": "copy",
+  "media_types": ["text/markdown"],
+  "tombstones": [],
   "memories": [
     {
       "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31",
@@ -58,8 +57,7 @@
       "risk": "none",
       "body": "Status updates are due Fridays from Sep 15. They were due Tuesdays before that."
     }
-  ],
-  "tombstones": []
+  ]
 }
 ```
 
@@ -67,7 +65,7 @@
 
 ## Part 1. The memory object at runtime
 
-The fields are SPEC.md 1.3's; what they mean in interchange is SPEC.md's business and is not repeated here. This part says two things about them at runtime. 1.1 lists the fields this proposal adds or changes, then says where every field goes once it crosses a runtime surface. 1.2 says which fields the system sets and which may never come from the agent.
+The fields are SPEC.md 1.2's; what they mean in interchange is SPEC.md's business and is not repeated here. This part says two things about them at runtime. 1.1 lists the fields this proposal adds or changes, then says where every field goes once it crosses a runtime surface. 1.2 says which fields the system sets and which may never come from the agent.
 
 **Three readers.** A memory served at runtime can reach three places, and a field has a placement for each:
 
@@ -97,7 +95,7 @@ The `Memory` type of 4.0 is the harness shape. The **model projection** is the s
 | tombstone (changed) | no | no | The record that a memory was forgotten, kept so the memory does not come back from an old copy. It can name the one version it covers, by `rev` (3.4) |
 | withdrawal record (new) | no | no | The record that a memory was taken out of a shared space. It travels like a tombstone but erases nothing. It is not `valid_until`: `valid_until` says the fact stopped being true and is set by an author and seen by the agent, a withdrawal says the memory left a space and is set by the system and never seen; and a withdrawal must travel, or the next sync from a stale copy puts the memory back in the space (5.2 rule 4) |
 
-**The v0.6 fields at runtime.** Every other field of SPEC.md 1.3 keeps its meaning; this table only says where it goes.
+**The v0.6 fields at runtime.** Every other field of SPEC.md 1.2 keeps its meaning; this table only says where it goes.
 
 | Field | Harness | Model | Note |
 |---|---|---|---|
@@ -115,11 +113,11 @@ The `Memory` type of 4.0 is the harness shape. The **model projection** is the s
 
 `use_constraints` (SPEC.md I-23b) gets no runtime placement here and is not proposed for one: a constraint written on a memory that has already been handed over binds only a receiver that chooses to honour it, and the one value that would matter at a boundary, `no_export`, is a decision the sending store takes before anything is exported. Whether the field stays in SPEC.md is SPEC.md's question; this proposal's view is that it is probably not useful.
 
-Three notes on the new fields. They are written without a vendor prefix, as an exception to SPEC.md I-21 this document asks the group to grant: a runtime surface needs one name across implementations, and the names are proposed for SPEC.md 1.3 with this document. A person withdrawing consent is a forget with `reason: user_request` (U-10), never a change of `consent`. `consent` and `risk` sit outside the checksum and outside the revision: a system MAY re-assess `risk` without minting a new `rev`, and on import both are the exporter's claims (SPEC.md 3.5.7) that the receiver MAY re-assess. `session_id` is a request field, never a memory field (1.2).
+Three notes on the new fields. They are written without a vendor prefix, as an exception to SPEC.md I-21 this document asks the group to grant: a runtime surface needs one name across implementations, and the names are proposed for SPEC.md 1.2 with this document. A person withdrawing consent is a forget with `reason: user_request` (U-10), never a change of `consent`. `consent` and `risk` sit outside the checksum and outside the revision: a system MAY re-assess `risk` without minting a new `rev`, and on import both are the exporter's claims (SPEC.md 4.5) that the receiver MAY re-assess. `session_id` is a request field, never a memory field (1.2).
 
 ### 1.2 The trust boundary
 
-Some fields are the memory system's, never the agent's: the ones that would let a prompt-injected agent widen access, spoof who said what, defeat integrity checks, lift a retrieval filter (`risk`) or claim a permission that was not given (`consent`) (the [threat model](working-group/exchange-and-runtime/2026-10-14-threat-model.md)).
+Some fields are the memory system's, never the agent's: the ones that would let a prompt-injected agent widen access, spoof who said what, defeat integrity checks, lift a retrieval filter (`risk`) or claim a permission that was not given (`consent`) (the [threat model](../meetings/2026-10-14-threat-model.md)).
 
 | Field | Set by | On a runtime write | On a runtime read |
 |---|---|---|---|
@@ -153,7 +151,7 @@ Some fields are the memory system's, never the agent's: the ones that would let 
 ### 3.1 Identity
 
 - `identifier` MUST be a UUID (RFC 9562) for every memory minted through a runtime surface. It MUST NOT be derived from `path`, `title` or content, so an identifier is stable across renames and moves; a U-15 markdown store mints a UUID in the sidecar for each file it serves at runtime, keeping the path in `path`.
-- `origin` plus `identifier` is the global key (SPEC.md 1.3, I-8). An identifier is unique within its origin; the origin qualifier makes it unique across a federation.
+- `origin` plus `identifier` is the global key (SPEC.md 1.2, I-8). An identifier is unique within its origin; the origin qualifier makes it unique across a federation.
 - A receiver keeps a memory's `identifier` and, where it addresses it locally by another, keeps the mapping (I-8).
 
 ### 3.2 Revisions
@@ -169,7 +167,7 @@ Some fields are the memory system's, never the agent's: the ones that would let 
 
 - The agent never authors `provenance`. The harness is the source of truth for who is in the session; the memory system is responsible for the record.
 - A write through a runtime surface MAY carry a **provenance hint**: `[{ id, contribution }]`, `contribution` one of `instructed`, `approved`, `edited`, `id` a human principal the system knows for the session: `SessionContext.user_id` where the harness supplies one (4.6), else the human the authenticated principal belongs to. The system writes each as `kind: human`, writes the authenticated principal as `authored` with `kind: agent` or `kind: human` as it is, and drops an entry naming anyone else, listing it in `receipt.ignored`. A runtime caller MUST NOT set `accountable`, `verified`, `corrected`, `forgot` or any `kind: system` entry.
-- On entry from another origin the system records `{ id: <its own origin>, kind: system, contribution: imported, at }` locally and keeps the exporter's entries as the exporter's claims (SPEC.md 3.5.7). The imported entry is the receiver's own record of the revision: it mints no new `rev` and never goes onto a sync wire (no phantom edits), so a receiver can tell what the exporter claimed from what it added itself.
+- On entry from another origin the system records `{ id: <its own origin>, kind: system, contribution: imported, at }` locally and keeps the exporter's entries as the exporter's claims (SPEC.md 4.5). The imported entry is the receiver's own record of the revision: it mints no new `rev` and never goes onto a sync wire (no phantom edits), so a receiver can tell what the exporter claimed from what it added itself.
 
 ### 3.4 Deletion
 
@@ -179,7 +177,7 @@ Two operations:
 |---|---|---|
 | Reach | this store only | every store the tombstone reaches |
 | Travels | never | in every later export, sync and merge, ignoring any selection |
-| Reversible | yes | no; content erased, tombstone kept, anti-resurrection (SPEC.md 3.3.6) |
+| Reversible | yes | no; content erased, tombstone kept, anti-resurrection (SPEC.md 3.3.4) |
 | Needs | a local action; `write` on the space where spaces exist | `forget` |
 
 A forget tombstone is U-10's object with `origin` and an optional `rev`. Forget has a call in Part 4 (`forget`, 4.4); a local delete has none, because it has no effect outside the store and so nothing about it needs agreeing. An agent's `remember` cannot erase. `read`, `write`, `forget` and `share` are the four permissions of this document, granted per space (5.1, by the functions of 5.3) or, without spaces, per store; `write` includes `read`, and the creator of a space holds all four.
@@ -231,7 +229,7 @@ type Memory = {                       // the runtime representation (SPEC.md 3.4
 };
 type Link = { target: string; rel: string; rev?: string; origin?: string };                       // SPEC.md I-5b, rev for version
 type Evidence = { ref?: string; relation: string; dangling?: boolean; at?: string; rev?: string; origin?: string };   // U-2
-type Contributor = { id: string; kind: "human" | "agent" | "system"; contribution?: string; name?: string; at?: string; accountable?: boolean };   // SPEC.md 3.1.1
+type Contributor = { id: string; kind: "human" | "agent" | "system"; contribution?: string; name?: string; at?: string; accountable?: boolean };   // SPEC.md 3.1
 ```
 
 
@@ -289,7 +287,7 @@ type Receipt = {
 
 **Rules.**
 
-- A request MAY carry only the fields of `RememberRequest` and dot-prefixed extension fields (I-21, stored as sent); a system that extends the signature declares the extra fields (4.7). Every other standard field of SPEC.md 1.3 is the system's (1.2): it assigns `identifier` (3.1), `rev`, `ancestors`, `scope`, `provenance`, `checksum`, `created_at`, `consent` and `risk`, and sets or leaves absent `version` and `weight`. On a create the revision's `origin` is the system's own; on a revise it is the memory's, so a request `origin` names an existing memory and is never written.
+- A request MAY carry only the fields of `RememberRequest` and dot-prefixed extension fields (I-21, stored as sent); a system that extends the signature declares the extra fields (4.7). Every other standard field of SPEC.md 1.2 is the system's (1.2): it assigns `identifier` (3.1), `rev`, `ancestors`, `scope`, `provenance`, `checksum`, `created_at`, `consent` and `risk`, and sets or leaves absent `version` and `weight`. On a create the revision's `origin` is the system's own; on a revise it is the memory's, so a request `origin` names an existing memory and is never written.
 - `supersedes` is the only way a `remember` names parents; the system writes each entry as a self-targeting `supersedes` link on the new revision (3.2). A `links` entry targeting the request's own `identifier` with `rel: supersedes` is a system field (1.2).
 - `identifier` with `supersedes` is a revision and lands by the receiving rule of 3.2: forgotten → `rejected`, `reason: forgotten`; stale → `rejected`, `reason: stale`; apply → `updated`; a second head remains → `branched`, with `heads` and `conflict`. `identifier` unknown to the system is `rejected` with `reason: unknown_identifier`, since a caller does not mint identifiers. `identifier` without `supersedes`, `supersedes` without `identifier`, or a `supersedes` entry that names no revision of that memory, is `rejected` with `reason: invalid`. A `space` the caller cannot write, or an `identifier` the caller cannot read, is `rejected` with `reason: forbidden`. `identifier` absent creates a memory.
 - The receiving rule runs before any outcome is returned. A system MAY then finish the write later (indexing, embedding or the like) and return `queued` at once with final `identifier` and `rev`; the deferred work MUST NOT reject the revision, and until it finishes `lookup` by the caller returns the revision and `recall` need not. A write that awaits a person's review is a `proposed` promotion (5.3), not a `queued` remember.
@@ -347,8 +345,8 @@ type RecallResponse = {
 
 **Rules.**
 
-- The protocol fixes the request and response shape, not the retrieval. Ranking, the retrieval algorithm and the backend (vector, graph, text) stay with the implementation and MUST NOT leak into the request. Any further parameter is implementation-defined, declared in the capability declaration (4.7), and MUST NOT carry a query language or traversal; implementations SHOULD NOT add a parameter whose meaning overlaps one above under another name. This replaces the first sentence of SPEC.md 3.6.2 for runtime surfaces: the protocol fixes the shape of `recall` and still not its ranking or retrieval. `tags`: every listed tag must be present (U-9). `limit` bounds result entries, heads counted separately.
-- Results are memory objects in the runtime representation, without the fields 1.2 withholds on read, plus `rev`. Results exclude superseded revisions and memories not valid at `valid_at`, or now when it is absent (SPEC.md 3.3.4). A result MAY carry `consent` (1.2). A system MAY further suppress or filter results by `risk` (1.1) and need not return it; the filter is the system's, since the agent can neither set nor lift `risk` (1.2). A memory with unresolved heads is returned once per head, each carrying the same `conflict` id (3.2). A memory linked `contradicts` (I-23a) is a different memory and gets no conflict id here. A `decorate` result (4.6) is a `recall` result: it MUST NOT contain a memory `recall` would not return for the same principal and `session_id`.
+- The protocol fixes the request and response shape, not the retrieval. Ranking, the retrieval algorithm and the backend (vector, graph, text) stay with the implementation and MUST NOT leak into the request. Any further parameter is implementation-defined, declared in the capability declaration (4.7), and MUST NOT carry a query language or traversal; implementations SHOULD NOT add a parameter whose meaning overlaps one above under another name. This replaces the first sentence of SPEC.md v0.6 3.6.2 for runtime surfaces: the protocol fixes the shape of `recall` and still not its ranking or retrieval. `tags`: every listed tag must be present (U-9). `limit` bounds result entries, heads counted separately.
+- Results are memory objects in the runtime representation, without the fields 1.2 withholds on read, plus `rev`. Results exclude superseded revisions and memories not valid at `valid_at`, or now when it is absent (SPEC.md 3.3.3). A result MAY carry `consent` (1.2). A system MAY further suppress or filter results by `risk` (1.1) and need not return it; the filter is the system's, since the agent can neither set nor lift `risk` (1.2). A memory with unresolved heads is returned once per head, each carrying the same `conflict` id (3.2). A memory linked `contradicts` (I-23a) is a different memory and gets no conflict id here. A `decorate` result (4.6) is a `recall` result: it MUST NOT contain a memory `recall` would not return for the same principal and `session_id`.
 - A system that supports `shape` declares so (4.7) and returns `data` conforming to the schema beside the memory; `data` is absent for a result the system cannot project, and a system that does not support `shape` MUST ignore the field. The memory object itself is never reshaped. The schema is plain JSON Schema, tied to no vendor. The `memory` returned is the harness shape; what of it reaches the model is the binding's choice, with the model projection of Part 1 as the default. `shape` is how a caller asks for a projection of its own.
 
 **Example.**
@@ -536,7 +534,7 @@ Functions bind only the server they run on; after an export the object is all th
 
 | Field | Meaning |
 |---|---|
-| `scope` | existing field (a list, SPEC.md 1.3); under this profile one entry per exported object, the space the export is taken from; a memory served in several spaces is exported once per space, each with that space's head and `scope` |
+| `scope` | existing field (a list, SPEC.md 1.2); under this profile one entry per exported object, the space the export is taken from; a memory served in several spaces is exported once per space, each with that space's head and `scope` |
 | `access.owner` | the principal who decides how it is shared: the sharing principal, not the person `consent` (1.1) records |
 | `access.promotion` | `{ status, from, by, at }`, `status` one of `private`, `proposed`, `promoted` |
 | `access.acl` | `{ ref, version }`: the space's grant list at the origin and the version that applied at export |
@@ -611,7 +609,7 @@ A bridge server is an implementation pattern on this binding, not a protocol ele
 
 ### 6.4 Federation
 
-A federation layer fans `recall` out to several servers that implement Part 4 and merges the lists; identity passes through to each server unchanged (SPEC.md 3.6.4), each server enforces its own access before an object crosses, and the layer MUST NOT widen access (U-11). With the shape of `recall` fixed, a federation layer needs no further recall interface from the protocol. The federation binding of SPEC.md 3.6.4 (upload, search, read, delete, capability) stands: its `search` (U-9) takes 4.2's request and returns 4.2's response, its `read` is 4.3, and this replaces U-9's response shape for servers that claim both; upload and delete remain that binding's.
+A federation layer fans `recall` out to several servers that implement Part 4 and merges the lists; identity passes through to each server unchanged (SPEC.md Part 6, federation binding), each server enforces its own access before an object crosses, and the layer MUST NOT widen access (U-11). With the shape of `recall` fixed, a federation layer needs no further recall interface from the protocol. The federation binding of SPEC.md Part 6 (upload, search, read, delete, capability) stands: its `search` (U-9) takes 4.2's request and returns 4.2's response, its `read` is 4.3, and this replaces U-9's response shape for servers that claim both; upload and delete remain that binding's.
 
 ## Part 7. Conformance
 
