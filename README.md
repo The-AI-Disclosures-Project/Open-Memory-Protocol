@@ -102,23 +102,19 @@ Agent memory is persistent context that affects future model or agent behavior: 
 
 The coding-agent harnesses surveyed (Claude Code, Codex, goose, OpenClaw, Letta Code, and others) all implement memory, but each uses a different convention: `AGENTS.md`, `MEMORY.md`, `USER.md`, `HUMAN.md`. Developers cannot move a stateful agent from one harness to another. Enterprises cannot switch memory providers without re-ingesting derived memory objects. Open-source memory projects duplicate one another because there is no shared object model, provenance format, or exchange format to converge on. Provenance is lost when memory is copied, and permissions that meant something in one system do not survive export. OMP aims to be the thinnest layer that addresses this while leaving storage backends, ownership models and internal architectures to implementers.
 
-## Code
-
-| Prototype | Targets | |
-|---|---|---|
-| Cloudflare example, OMP gateway and memory stores on Workers with Cloudflare Artifacts storage | v0.5 minimal profile | [irvinebroque/omp-cloudflare](https://github.com/irvinebroque/omp-cloudflare) |
-| omp-live, three memory systems and a coding agent kept in sync | OMP interchange records | [ompi.fly.dev](https://ompi.fly.dev) · [source](https://github.com/SrulyRosenblat/ompi-foo-camp/tree/main/omp-live) |
-| Python loader / validator | Letta v0.2 draft | [prototypes/python-loader-validator/](prototypes/python-loader-validator/) |
-
 ## Repository layout
 
+Current first, history last. AI agents: start with [AGENTS.md](AGENTS.md).
+
 ```
-working-group/exchange-and-runtime/   decisions, open questions and call notes for the current draft
-working-group/background/             scoping note, prior-art survey, AMS card, the Memory Walled Garden essay; old/ holds the contributed proposals
-prototypes/                           experimental code
-docs/                                 contributing guide, history
-media/                                logos
-SPEC.md · GOVERNANCE.md · SECURITY.md · LICENSE · README.md
+SPEC.md                               current: the memory object, export and import (editors' draft v0.6.1)
+RUNTIME.md                            current: the runtime and shared memory (v0.1 proposal)
+working-group/exchange-and-runtime/   current: decisions, call notes and minutes for the drafts
+GOVERNANCE.md · docs/contributing.md  process
+working-group/background/             history: scoping note, prior-art survey, AMS card, the Memory Walled Garden essay
+working-group/background/old/         history: the contributed proposals that SPEC.md and RUNTIME.md replaced
+prototypes/                           experimental code against older drafts
+docs/history.md · media/ · tools/     dated events, logos, the spec renderer
 ```
 
 ## How to contribute
@@ -128,7 +124,7 @@ SPEC.md · GOVERNANCE.md · SECURITY.md · LICENSE · README.md
 
 ## Governance
 
-Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.md](GOVERNANCE.md): lazy consensus among maintainers, simple-majority TSG votes for unresolved questions, two-thirds for breaking changes. Contributions use a DCO sign-off. An external governance review in months 12–24 assesses the long-term home, with continued AI Disclosures Project / CS&S stewardship as the default. How the initiative got here: [docs/history.md](docs/history.md).
+Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.md](GOVERNANCE.md): lazy consensus among maintainers, simple-majority TSG votes for unresolved questions, two-thirds for breaking changes. Contributions use a DCO sign-off. OMP moves to the Agentic AI Foundation by the end of 2027; the AI Disclosures Project / CS&S stewards it until then. How the initiative got here: [docs/history.md](docs/history.md).
 
 ## License
 

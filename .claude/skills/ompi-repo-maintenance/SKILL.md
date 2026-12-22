@@ -43,7 +43,7 @@ Do not add a top-level folder. New material goes into one of these. `SPEC.md` an
 
 **Meeting or event.** Decisions go into the editors' draft change log; call notes (if any) go next to the spec with the date in the name. The event itself is one line in `docs/history.md`. Remove any README notice for it.
 
-**New prototype.** Folder under `prototypes/` with its own README that states which draft it targets; one row in the README "Code" table and one bullet in `prototypes/README.md`. Links inside the prototype README to root files are `../../`.
+**New prototype.** Folder under `prototypes/` with its own README that states which draft it targets; one bullet in `prototypes/README.md`. Links inside the prototype README to root files are `../../`.
 
 **Reviewing a README or docs PR.** Ask of every changed sentence: is it backed by a file, is it duplicated one hop away, is it a date now in the past, does it name a path that exists. Then run the link check.
 

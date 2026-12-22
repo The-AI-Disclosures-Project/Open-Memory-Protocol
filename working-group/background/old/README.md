@@ -20,6 +20,16 @@ The proposals the working group distilled into the [editors' draft](../../../SPE
 
 The editors' drafts themselves (v0.1 of October 2, v0.2 of October 14) were revised in place; their change logs are in the [v0.6 notes document](../../exchange-and-runtime/2026-11-09-working-spec-v0.6-notes.md), section H.
 
+## Early code
+
+Prototypes written against earlier drafts, formerly listed on the front page. New code goes to [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations).
+
+| Prototype | Targets | |
+|---|---|---|
+| Cloudflare example, OMP gateway and memory stores on Workers with Cloudflare Artifacts storage | v0.5 minimal profile | [irvinebroque/omp-cloudflare](https://github.com/irvinebroque/omp-cloudflare) |
+| omp-live, three memory systems and a coding agent kept in sync | OMP interchange records | [ompi.fly.dev](https://ompi.fly.dev) · [source](https://github.com/SrulyRosenblat/ompi-foo-camp/tree/main/omp-live) |
+| Python loader / validator | Letta v0.2 draft | [prototypes/python-loader-validator/](../../../prototypes/python-loader-validator/) |
+
 ## Adding or revising a proposal
 
 1. Name the file `draft-vX.Y-<org>.md` (Markdown preferred; a PDF only when there is no source). Start it with a status line that says it is proposed for discussion and which editors' draft it was written against.
