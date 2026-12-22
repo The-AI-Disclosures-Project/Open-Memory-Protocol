@@ -18,7 +18,7 @@ labels: protocol-change
 
 ## Evidence
 
-<!-- An implementation report issue, a link to code, or "none yet" (the issue is parked until there is some). -->
+<!-- An Implementation Report discussion, a link to code, or "none yet" (the issue is parked until there is some). -->
 
 ## AI use
 

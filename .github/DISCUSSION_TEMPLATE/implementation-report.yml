@@ -1,0 +1,39 @@
+title: "Implementation report: "
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Short overview of what you built and your main takeaway (about 100 words).
+    validations:
+      required: true
+  - type: input
+    id: targets
+    attributes:
+      label: Spec version and profiles targeted
+      placeholder: "e.g., SPEC v0.6, RUNTIME v0.1 (minimal, audit)"
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Code or project link
+      description: Link to your repo or product. To list it in the registry, open a PR in omp-implementations.
+  - type: textarea
+    id: mapped
+    attributes:
+      label: What mapped cleanly
+    validations:
+      required: true
+  - type: textarea
+    id: gaps
+    attributes:
+      label: What did not map cleanly
+      description: Name the spec section for each gap. If a gap needs a spec change, open a separate protocol-change issue in this repo and link it here.
+    validations:
+      required: true
+  - type: input
+    id: ai_use
+    attributes:
+      label: AI use
+      description: Name the tool and what it did, or write "None". See docs/contributing.md section 8.

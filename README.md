@@ -6,7 +6,8 @@
   <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> ·
   <a href="https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/"><strong>Working spec (v0.6)</strong></a> ·
   <a href="working-group/past-proposals/"><strong>Proposals</strong></a> ·
-  <a href="prototypes/"><strong>Prototypes</strong></a> ·
+  <a href="https://github.com/The-AI-Disclosures-Project/omp-implementations"><strong>Implementations</strong></a> ·
+  <a href="https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/discussions"><strong>Discussions</strong></a> ·
   <a href="https://ompi.fly.dev"><strong>Live demo</strong></a> ·
   <a href="GOVERNANCE.md"><strong>Governance</strong></a> ·
   <a href="docs/contributing.md"><strong>Contribute</strong></a> ·
@@ -29,7 +30,7 @@
 
 # Open Memory Protocol Initiative
 
-The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is building the Open Memory Protocol (OMP), an open protocol to *transport* and *convert* memory between different AI systems for **shared, interoperable memory**. It is hosted at the [AI Disclosures Project](https://ai-disclosures.org/) ([Code for Science & Society](https://www.codeforsociety.org/)) and co-convened with IBM and Mozilla. This repository holds the working specification, the contributed proposals, prototypes and the governance documents.
+The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is building the Open Memory Protocol (OMP), an open protocol to *transport* and *convert* memory between different AI systems for **shared, interoperable memory**. It is hosted at the [AI Disclosures Project](https://ai-disclosures.org/) ([Code for Science & Society](https://www.codeforsociety.org/)) and co-convened with IBM and Mozilla. This repository holds the working specification, contributed proposals, and governance documents. Shared code assets and the implementations registry live in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations).
 
 ## Current work
 
@@ -115,29 +116,26 @@ Latest revision of each. Summaries, superseded revisions and how to add one: [`w
 | Agent Memory System Card, Mila and Mozilla | [md](working-group/past-proposals/ams-card.md) |
 | The Memory Walled Garden, October 2025 | [docs/the-memory-walled-garden/](docs/the-memory-walled-garden/the-memory-walled-garden.md) |
 
-### Code
+### Implementations
 
-| Prototype | Targets | |
-|---|---|---|
-| Cloudflare example, OMP gateway and memory stores on Workers with Cloudflare Artifacts storage | v0.5 minimal profile | [irvinebroque/omp-cloudflare](https://github.com/irvinebroque/omp-cloudflare) |
-| omp-live, three memory systems and a coding agent kept in sync | OMP interchange records | [ompi.fly.dev](https://ompi.fly.dev) · [source](https://github.com/SrulyRosenblat/ompi-foo-camp/tree/main/omp-live) |
-| Python loader / validator | Letta v0.2 draft | [prototypes/python-loader-validator/](prototypes/python-loader-validator/) |
+Shared code assets (prototypes, adapters, SDKs, conformance tooling) and the registry of community and company implementations live in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations). Share build learnings in [Implementation Report discussions](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/discussions/categories/implementation-report).
 
 ## Repository layout
 
 ```
 working-group/exchange-and-runtime/   decisions, open questions and call notes for the current draft
 working-group/past-proposals/         contributed proposals (latest revision of each; archive/ holds superseded ones), the scoping note, the AMS card
-prototypes/                           experimental code
 docs/                                 contributing guide, history, prior-art survey, the Memory Walled Garden essay
 media/                                logos
-SPEC.md · GOVERNANCE.md · SECURITY.md · LICENSE · README.md
+tools/spec-render/                    HTML and EPUB build of SPEC.md
+SPEC.md · RUNTIME.md · GOVERNANCE.md · SECURITY.md · LICENSE · README.md
 ```
 
 ## How to contribute
 
-- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/past-proposals/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md). Using AI tools? Read the [AI policy](AI_POLICY.md).
-- Discussion: [Discord](https://discord.gg/B8Fhcech4) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
+- **Spec changes and proposals:** Open an issue or pull request against the current drafts ([SPEC.md](SPEC.md), [RUNTIME.md](RUNTIME.md)); contributed proposals go in `working-group/past-proposals/`. Process and meetings: [docs/contributing.md](docs/contributing.md). Using AI tools? Read the [AI policy](AI_POLICY.md).
+- **Implementations and code:** Submit shared code or register your implementation in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations).
+- **Implementation reports and general discussion:** Share build learnings in [GitHub Discussions](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/discussions/categories/implementation-report), join [Discord](https://discord.gg/7emZPWAjHf) (by application), or email [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance
 

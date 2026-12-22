@@ -9,22 +9,24 @@ How to shape the specification, report on an implementation, or join the working
 | `SPEC.md`, `RUNTIME.md` | the normative drafts: the memory object and exchange, the runtime surface and shared memory | a `protocol-change` issue that reached a decision (section 5); an editorial change by a PR (section 6) |
 | `working-group/exchange-and-runtime/` | dated decisions, open questions, call notes and proposals in review | maintainers, after each call; proposal authors, on their own file |
 | `working-group/past-proposals/` | contributed proposals, one latest revision per author, superseded ones in `archive/` | the author, by a PR that adds a revision and moves the old one |
-| `prototypes/`, `tools/` | maintainer-owned reference tooling only: the loader and validator, conformance tests, at most one reference adapter per harness class | maintainers, under the code rules in section 7 |
-| `IMPLEMENTATIONS.md` | every implementation, adapter and tool, here or elsewhere, one row each; self-reported, no conformance claim | anyone, by a PR that adds or updates one row |
+| `tools/` | maintainer-owned spec tooling (`tools/spec-render/`) | maintainers |
 | `README.md` | the front page: what the protocol is, partners, events, links | maintainers, as an editorial change; a time-sensitive edit on one approval (section 6) |
 | `docs/` | this guide, history, prior art, essays | maintainers |
 
-An implementation, adapter or demo that is not reference tooling lives in its author's repository and is listed in `IMPLEMENTATIONS.md`. The repository does not host it, so that the normative drafts and the tooling that tests them stay small enough to review.
+Shared code assets (prototypes, adapters, SDKs, conformance tooling) and the implementations registry live in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations), which has its own contributing guide and triage cadence. Independent implementations live in their authors' repositories and are registered in `omp-implementations/registry/`. This repository stays focused on the normative drafts, proposals and governance so spec review stays small enough to manage.
 
-## 2. Issues: three kinds, one label each
+## 2. Issues and Discussions
+
+Issues in this repository are for concrete spec work and open questions:
 
 | Label | Use it for | Must include |
 |---|---|---|
 | `protocol-change` | a correction, an extension, a new field or a conformance change to `SPEC.md` or `RUNTIME.md` | the section, the problem, the proposed text, and the implementation evidence if any |
-| `implementation` | a report from building against the drafts, or a new row for `IMPLEMENTATIONS.md` | the spec version, a link to the code, what mapped cleanly, what did not |
 | `Discussion` | a question or a direction that is not yet a concrete change | the question in the first paragraph |
 
-Every issue opens with a summary of about a hundred words: the problem, the proposed change, the evidence. The body is not capped; a reviewer who is short of time reads the summary and decides whether to read on. One proposal per issue. The issue templates under `.github/ISSUE_TEMPLATE/` set the label and ask for the fields.
+Every issue opens with a summary of about a hundred words: the problem, the proposed change, the evidence. The body is not capped; a reviewer who is short of time reads the summary and decides whether to read on. One proposal per issue. The issue template under `.github/ISSUE_TEMPLATE/` sets the label and asks for the fields.
+
+**Implementation reports live in Discussions.** If you build against the drafts, post in the [Implementation Report](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/discussions/categories/implementation-report) Discussions category using the form (spec version, link to code, what mapped cleanly, what did not). If a gap needs a spec change, open a separate `protocol-change` issue here and link back to your discussion.
 
 ## 3. Triage
 
@@ -73,13 +75,11 @@ The drafts hold only agreed text. Proposals live in issues and PRs; how a decisi
 - Describe the change, how you tested it, and your AI use (section 8). The PR template asks for the three.
 - Run the link checker before opening a docs PR; a PR with broken relative links is sent back without review.
 
-## 7. Code in this repository
+## 7. Implementations and shared code
 
-- Install: `pip install -e prototypes/python-loader-validator/`
-- Run tests: `pytest prototypes/python-loader-validator/tests/`
-- Style: `ruff format` and `ruff check`
+Shared code assets (prototypes, adapters, SDKs, conformance tooling) live in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations), not in this repository. Keep independent implementations in your own repository and open a PR to register them in `omp-implementations/registry/`.
 
-Run the tests before opening a pull request. A code PR says which spec version it targets and which conformance tests it passes. New code enters `prototypes/` or `tools/` only when a maintainer agrees to own it; otherwise it belongs in your repository and in `IMPLEMENTATIONS.md`.
+Code in this repository is limited to maintainer-owned spec tooling under `tools/` (such as `tools/spec-render/`).
 
 ## 8. AI tools
 
@@ -96,7 +96,7 @@ A maintainer may park an issue or PR under these rules with a one-line reason, a
 
 ## 9. Working-group meetings
 
-Technical working meetings are announced on Discord. Decisions are folded into the drafts and the decisions file within a week of each meeting ([GOVERNANCE.md](../GOVERNANCE.md), transparency). Past convenings are listed in [`history.md`](history.md). To join, email [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org) or apply on [Discord](https://discord.gg/B8Fhcech4).
+Technical working meetings are announced on Discord. Decisions are folded into the drafts and the decisions file within a week of each meeting ([GOVERNANCE.md](../GOVERNANCE.md), transparency). Past convenings are listed in [`history.md`](history.md). To join, email [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org) or apply on [Discord](https://discord.gg/7emZPWAjHf).
 
 ## 10. Code of conduct and contact
 

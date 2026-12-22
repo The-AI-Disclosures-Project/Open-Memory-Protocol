@@ -11,21 +11,23 @@ The repository is a document set, not a codebase. Its job is to let a reader fin
 
 ```
 SPEC.md                               the current editors' draft; the only copy anyone edits
+RUNTIME.md                            the runtime and shared-memory draft
 working-group/exchange-and-runtime/   the draft's companion decisions and notes, call notes, spec PRs in progress
 working-group/past-proposals/         contributed proposals, latest revision of each; archive/ holds superseded ones;
                                       README.md there is the index with one-paragraph summaries
-prototypes/                           experimental code, one folder per prototype, README.md lists them all
 docs/                                 contributing.md, history.md, prior-art/, the-memory-walled-garden/
 media/                                logos only
 tools/spec-render/                    pandoc build of SPEC.md into HTML and EPUB
 GOVERNANCE.md · SECURITY.md · LICENSE · README.md
 ```
 
+Shared code assets and the implementations registry live in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations), not in this repository.
+
 Do not add a top-level folder. New material goes into one of these. `SPEC.md` and `working-group/exchange-and-runtime/` are the paths open spec PRs target, and the render workflow builds from `SPEC.md`; never move either without checking `gh pr list` for PRs that touch them.
 
 ## Rules the README follows
 
-1. **Index, not essay.** One line per artifact, in a table: name, who it is from, link. Summaries live in the folder index (`working-group/past-proposals/README.md`, `prototypes/README.md`), not in the README.
+1. **Index, not essay.** One line per artifact, in a table: name, who it is from, link. Summaries live in the folder index (`working-group/past-proposals/README.md`), not in the README.
 2. **Latest only.** The README and the folder index list the latest revision of each proposal. A superseded revision is `git mv`'d to `archive/` and gets a row in the index's "Superseded revisions" table. Nothing is deleted.
 3. **Past goes to history.** Dated events, convenings and milestones live in `docs/history.md`. The README's "Current work" holds only what is current: status line, current editors' draft, open PRs under review, the next event. A time-bound notice carries an HTML comment saying when to remove it, and is removed after the event.
 4. **Every claim has a file behind it.** Before writing that a draft "covers X", that an organization is a partner or implementer, or that governance works a certain way, find the sentence in the repo that says so. The governance paragraph is a summary of `GOVERNANCE.md` and nothing more. No headcounts, no "we hope to grow" lists, no "reference implementer" while the status line says none exists.
@@ -42,7 +44,7 @@ Do not add a top-level folder. New material goes into one of these. `SPEC.md` an
 
 **Meeting or event.** Decisions go into the editors' draft change log; call notes (if any) go next to the spec with the date in the name. The event itself is one line in `docs/history.md`. Remove any README notice for it.
 
-**New prototype.** Folder under `prototypes/` with its own README that states which draft it targets; one row in the README "Code" table and one bullet in `prototypes/README.md`. Links inside the prototype README to root files are `../../`.
+**New implementation or report.** Code and registry manifests go to [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations). Implementation reports go to the [Implementation Report](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/discussions/categories/implementation-report) Discussions category; concrete spec gaps get their own `protocol-change` issue here linking back to the discussion.
 
 **Reviewing a README or docs PR.** Ask of every changed sentence: is it backed by a file, is it duplicated one hop away, is it a date now in the past, does it name a path that exists. Then run the link check.
 
