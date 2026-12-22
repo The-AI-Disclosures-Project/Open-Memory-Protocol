@@ -75,7 +75,14 @@ A third file, BINDING.md (how a memory system is bound to an agent harness), is 
 
 **Version 1.0 is in progress**, due at the end of December 2026 or the first week of January 2027. OMP is pre-1.0 and has no reference implementation yet. The first target is coding-agent harnesses such as Claude Code, Codex, goose and Letta Code.
 
-**Latest call:** core contributor working session, December 21, 2026 ([minutes, pdf](working-group/exchange-and-runtime/2026-12-21-core-contributor-working-session.pdf)). The call agreed on weekly rotating maintainers from January 1, with one approval from another maintainer enough to merge; on two repositories, this one for the specification and a second for reference code and an index of outside implementations; on human-written pull request descriptions; and on renaming "admin" to "binding" and merging it before v1.0.
+**Latest Minutes & Action Items:** core contributor working session, December 21, 2026 ([minutes, pdf](working-group/exchange-and-runtime/2026-12-21-core-contributor-working-session.pdf)). The call agreed on weekly rotating maintainers from January 1, with one approval from another maintainer enough to merge; on two repositories, this one for the specification and a second for reference code and an index of outside implementations; on human-written pull request descriptions; and on renaming "admin" to "binding" and merging it before v1.0.
+
+Action items from the call:
+
+- Vasilije updates [PR #113](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/113) (contributing rules) with the call notes; comments this week.
+- Gabe renames "admin" to "binding" in [PR #109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109); Vasilije reviews it and tests it with a mock.
+- Set up the second repository for reference code and the implementations index, and choose the listing format (owner needed).
+- Add the agreed contribution rules to [PR #106](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/106), then prepare the PR template and the readability skill (owner needed).
 
 Under discussion:
 
