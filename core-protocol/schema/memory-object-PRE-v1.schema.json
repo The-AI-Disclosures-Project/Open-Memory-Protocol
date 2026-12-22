@@ -1,0 +1,496 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmemoryprotocol.org/schema/memory-object-PRE-v1.schema.json",
+  "title": "OMP Memory Object (PRE-v1)",
+  "description": "One memory in the Open Memory Protocol, as defined in core-protocol/SPEC.md editors' draft v0.6.1 (2026-11-25) Part 1, with the fields core-protocol/RUNTIME.md v0.1 proposes. PRE-v1: not an adopted standard. Every top-level property carries x-omp-status: 'draft' (in SPEC.md, no open question found), 'needs-work' (SPEC.md marks the section needs work), 'proposed' (a Proposed block in SPEC.md or a RUNTIME.md proposal, not yet in the field table), or 'ambiguous' (the text is unclear or SPEC.md and RUNTIME.md disagree). x-omp-open says what is unsettled. x-omp-source points at the section.",
+  "$comment": "Tier rules that depend on context are not enforced here: audit-required fields are enforced by export-PRE-v1.schema.json when the manifest declares the audit profile; ACL-required (scope) cannot be expressed in a schema. Unknown fields are allowed because SPEC.md 1.2 says implementations MAY add fields and receivers MUST preserve them. How extension fields are named (RUNTIME.md cites a dot or vendor prefix, I-21) is not in SPEC.md v0.6.1.",
+  "type": "object",
+  "required": [
+    "identifier",
+    "rev",
+    "media_type",
+    "created_at",
+    "body"
+  ],
+  "x-omp-open": "RUNTIME.md 1.1 makes media_type optional (a memory without one is text/plain); SPEC.md 1.2 makes it required. SPEC.md 3.3.1 lets a receiver mint rev when an exporter sends none, which contradicts rev being required.",
+  "properties": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Identifies the memory within its origin system. A lowercase UUID (RFC 9562). Compared as an exact UTF-8 string.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "SPEC.md 1.2 says each identifier, 'or identifier and rev combination', MUST be unique, so it is unclear whether uniqueness is per identifier or per revision. The tombstone example in SPEC.md 3.3.4 uses a truncated value ('9b2e7c14-...') that fails this pattern. How a file without front matter gets one is Proposed U-15.",
+      "x-omp-source": "SPEC.md 1.2, 1.1, 3.3.1; RUNTIME.md 1.1, 3.1"
+    },
+    "rev": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque identifier for this exact revision, unique within (origin, identifier) and never reused.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "Required in SPEC.md 1.2, yet SPEC.md 3.3.1 lets a receiver mint one at import when the exporter sent none. No length limit or character set is given.",
+      "x-omp-source": "SPEC.md 1.2, 3.3.1; RUNTIME.md 3.2"
+    },
+    "ancestors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Bounded, nearest-first list of earlier rev strings reachable through self-targeting supersedes links. At least 32 entries RECOMMENDED.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "SPEC.md 1.2 says 'Omitted at runtime'; RUNTIME.md 1.1 says the harness 'may be shown' it. 'Bounded' has no upper limit.",
+      "x-omp-source": "SPEC.md 1.2, 3.3.1; RUNTIME.md 1.1"
+    },
+    "path": {
+      "type": "string",
+      "description": "Where the memory sits in the origin store, as a relative path with / separators.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.2"
+    },
+    "title": {
+      "type": "string",
+      "description": "A human-readable label.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.2"
+    },
+    "protocol_version": {
+      "type": "string",
+      "description": "The protocol version the memory was written in. A receiver MUST import a memory whose protocol_version it does not recognise, and preserve the field.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "No format is defined. The examples in SPEC.md and RUNTIME.md say \"0.6\" while the draft is v0.6.1, so it is unclear whether patch versions count.",
+      "x-omp-source": "SPEC.md 1.2, 1.3"
+    },
+    "media_type": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*(\\s*;.*)?$",
+      "description": "The MIME type of the body. All systems SHOULD support text/plain and text/markdown.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "Required in SPEC.md 1.2; optional in RUNTIME.md 1.1, where a memory without one is text/plain.",
+      "x-omp-source": "SPEC.md 1.2; RUNTIME.md 1.1"
+    },
+    "stub": {
+      "type": "boolean",
+      "description": "true when the body is a summary or pointer and the full body may be fetched.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.1, 1.2"
+    },
+    "body_uri": {
+      "type": "string",
+      "format": "uri-reference",
+      "description": "Where the full body can be fetched when stub is true. In a bundle export it is relative to the manifest.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "SPEC.md 1.1 requires it for non-text stubs but calls it optional for large text stubs; whether body_uri without stub: true is an error is not stated.",
+      "x-omp-source": "SPEC.md 1.1, 1.2, 4.1"
+    },
+    "body_encoding": {
+      "type": "string",
+      "enum": [
+        "base64"
+      ],
+      "description": "How the body string is encoded. base64 for non-text content; absent for text.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "Only base64 is named. Whether other values (for example base64url) are allowed is not stated.",
+      "x-omp-source": "SPEC.md 1.1, 1.2"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Semantic tags, free-form or from a vocabulary declared elsewhere.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.2"
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "ACL-required: required where access control applies. Interchange only; set by the system, never by the agent.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "SPEC.md 1.2 defines it as 'scopes the user or agent needs to access memory'; RUNTIME.md 1.1 as 'which space the memory belongs to', with one entry per exported copy under the shared-memory profile. No format for a scope string is given ('team:platform' appears only in examples). When access control 'applies' is not defined.",
+      "x-omp-source": "SPEC.md 1.2; RUNTIME.md 1.1, 1.2, 5.2"
+    },
+    "created_at": {
+      "$ref": "#/$defs/timestamp",
+      "description": "When the system recorded the memory.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.2"
+    },
+    "valid_from": {
+      "$ref": "#/$defs/timestamp",
+      "description": "When the claim became true in the world.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "How current reads treat a valid_from in the future is open in issue #108.",
+      "x-omp-source": "SPEC.md 1.2, 3.3.3"
+    },
+    "valid_until": {
+      "$ref": "#/$defs/timestamp",
+      "description": "When the claim stops being true. MAY be in the future.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.2, 3.3.3"
+    },
+    "version": {
+      "type": [
+        "number",
+        "string"
+      ],
+      "description": "Informational revision label for display or audit. Does not decide revision order.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.2, 3.3.1"
+    },
+    "updated_at": {
+      "$ref": "#/$defs/timestamp",
+      "description": "When this revision was written.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.2"
+    },
+    "checksum": {
+      "$ref": "#/$defs/checksum",
+      "description": "Audit-required. Integrity hash over identifier, version, created_at, updated_at and media_type, each followed by a newline, then the body bytes. Implementations MUST support sha256.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "RUNTIME.md 5.2 rule 5 extends the covered bytes to the RFC 8785 canonical JSON of {scope, access}; SPEC.md 1.2 does not. A schema cannot check the hash itself.",
+      "x-omp-source": "SPEC.md 1.2; RUNTIME.md 1.1, 5.2"
+    },
+    "previous_checksum": {
+      "$ref": "#/$defs/checksum",
+      "description": "The checksum of the revision this one supersedes, so a receiver can check a hash chain on import.",
+      "x-omp-status": "proposed",
+      "x-omp-open": "Proposed U-5 in SPEC.md Part 6; not in the field table.",
+      "x-omp-source": "SPEC.md Part 6 (U-5)"
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contributor"
+      },
+      "description": "Audit-required. Everyone and everything that contributed to this revision, earliest first. A store that does not know who wrote a memory MUST leave it out; a missing provenance means 'author unknown'.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.2, 3.1"
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      },
+      "description": "References to other memories or external sources, including evidence, lineage and supersession.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.2, 3.2"
+    },
+    "weight": {
+      "type": "number",
+      "description": "Relative importance among memories from one origin. Not comparable across origins.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "No range or sign is defined (the example uses 1.7).",
+      "x-omp-source": "SPEC.md 1.2"
+    },
+    "body": {
+      "type": "string",
+      "description": "The content of the memory, a UTF-8 string, never a nested object. Empty or a summary when stub is true.",
+      "x-omp-status": "draft",
+      "x-omp-source": "SPEC.md 1.1, 1.2"
+    },
+    "consent": {
+      "type": "string",
+      "enum": [
+        "explicit",
+        "implicit",
+        "terms",
+        "none"
+      ],
+      "description": "How the person the memory is about, or who supplied it, allowed it to be kept and used. Set by the system.",
+      "x-omp-status": "proposed",
+      "x-omp-open": "Proposed in RUNTIME.md 1.1 for SPEC.md 1.2; not in the SPEC.md field table. Outside the checksum and the revision.",
+      "x-omp-source": "RUNTIME.md 1.1, 1.2"
+    },
+    "risk": {
+      "type": "string",
+      "enum": [
+        "none",
+        "sensitive",
+        "flagged"
+      ],
+      "description": "The system's own safety label, set after the memory is stored.",
+      "x-omp-status": "proposed",
+      "x-omp-open": "Proposed in RUNTIME.md 1.1. Open questions R-7 (whether a receiver keeps the exporter's value) and R-8 (how to tell an unassessed 'none' from an assessed one).",
+      "x-omp-source": "RUNTIME.md 1.1, 1.2, Part 8"
+    },
+    "access": {
+      "$ref": "#/$defs/access",
+      "x-omp-status": "proposed",
+      "x-omp-open": "Shared-memory profile only. Proposed in RUNTIME.md 5.2; open questions R-1, R-2 and R-6 in RUNTIME.md Part 8.",
+      "x-omp-source": "RUNTIME.md 1.1, 5.2"
+    },
+    "evidence": {
+      "type": "array",
+      "description": "What the memory rests on: a transcript turn, a document, a web page or another memory.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "RUNTIME.md 1.1 lists evidence among 'the v0.6 fields', but SPEC.md 1.2 has no evidence field; SPEC.md carries evidence as supported_by links, and SPEC.md 1.3 and RUNTIME.md's example express the same evidence in the two different ways. Item keys here (ref, relation, rev, dangling) come from RUNTIME.md's example and 1.2, not a definition.",
+      "x-omp-source": "RUNTIME.md 1.1, 5.2 rule 3",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "What the evidence points at: a transcript turn, a document, a URL or a memory identifier. Omitted when dangling is true and the reader cannot follow it (RUNTIME.md 5.2 rule 3)."
+          },
+          "relation": {
+            "type": "string",
+            "examples": [
+              "stated",
+              "observed"
+            ],
+            "x-omp-open": "Only 'stated' and 'observed' appear, in RUNTIME.md's example; no list is defined."
+          },
+          "rev": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dangling": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "auditable": {
+      "type": "boolean",
+      "description": "Computed by the system at read time: true when the memory can be traced to an accountable human.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "RUNTIME.md 1.1 cites it as SPEC.md I-13, but SPEC.md v0.6.1 has no auditable field. A computed value may not belong in interchange at all.",
+      "x-omp-source": "RUNTIME.md 1.1, Part 7"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "body_encoding": {
+            "const": "base64"
+          }
+        },
+        "required": [
+          "body_encoding"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "contentEncoding": "base64"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "SPEC.md says 'ISO 8601 timestamp' without a profile. This schema uses RFC 3339 date-time, the strict subset of ISO 8601 that JSON Schema validates, and the pattern requires a time zone (Z or an offset); SPEC.md does not say whether one is required, though every example uses Z. The pattern is there because many validators do not enforce format.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "checksum": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+:[0-9a-f]+$",
+      "description": "algorithm:hex, for example sha256:9f2c... Implementations MUST support sha256.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "Algorithm names other than sha256 are not listed, and lowercase hex is assumed, not stated."
+    },
+    "contributor": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "An identifier for the contributor: a person, an agent or a system.",
+          "x-omp-status": "ambiguous",
+          "x-omp-open": "No format is defined ('user:jordan' and 'agent:notes-assistant' appear only in examples). How agents should be identified was raised on the December 21, 2026 call and not settled."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "human",
+            "agent",
+            "system"
+          ],
+          "x-omp-status": "draft"
+        },
+        "contribution": {
+          "type": "string",
+          "description": "What the contributor did, for example authored, instructed, approved, edited, imported, verified, corrected, contradicted, forgot.",
+          "examples": [
+            "authored",
+            "instructed",
+            "approved",
+            "edited",
+            "imported",
+            "verified",
+            "corrected",
+            "contradicted",
+            "forgot"
+          ],
+          "x-omp-status": "ambiguous",
+          "x-omp-open": "An open list ('for example'), so receivers cannot rely on a closed set of values."
+        },
+        "ai_usage": {
+          "type": "string",
+          "x-omp-status": "needs-work",
+          "x-omp-open": "SPEC.md 3.1: 'Values to be aligned directly with EU AI Act terminology.' No values are defined yet."
+        },
+        "name": {
+          "type": "string",
+          "x-omp-status": "draft"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "accountable": {
+          "type": "boolean",
+          "description": "Marks the accountable human when several human entries appear.",
+          "x-omp-status": "proposed",
+          "x-omp-open": "Proposed I-3b in SPEC.md Part 6. Only meaningful with kind: human."
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "agent",
+              "system"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "accountable"
+          ]
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "rel"
+      ],
+      "properties": {
+        "rel": {
+          "type": "string",
+          "description": "Relationship type, for example supported_by, contradicts, derived_from, supersedes, relates_to, or an implementation-defined value.",
+          "examples": [
+            "supported_by",
+            "contradicts",
+            "derived_from",
+            "supersedes",
+            "relates_to"
+          ],
+          "x-omp-status": "ambiguous",
+          "x-omp-open": "An open list. How an implementation-defined value is named (prefix or not) is not stated."
+        },
+        "target": {
+          "type": "string",
+          "description": "A memory identifier, URI, path, or plain string. MAY be omitted only when dangling is true.",
+          "x-omp-status": "ambiguous",
+          "x-omp-open": "A plain string, a path and a memory identifier are not distinguishable without type. Proposed in issue #69: a fragment on link targets."
+        },
+        "type": {
+          "type": "string",
+          "examples": [
+            "memory",
+            "file",
+            "transcript",
+            "url"
+          ],
+          "x-omp-status": "draft"
+        },
+        "origin": {
+          "type": "string",
+          "x-omp-status": "draft"
+        },
+        "rev": {
+          "type": "string",
+          "minLength": 1,
+          "x-omp-status": "draft"
+        },
+        "dangling": {
+          "type": "boolean",
+          "x-omp-status": "draft"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "if": {
+        "not": {
+          "properties": {
+            "dangling": {
+              "const": true
+            }
+          },
+          "required": [
+            "dangling"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "target"
+        ]
+      }
+    },
+    "access": {
+      "type": "object",
+      "description": "Shared-memory permission fields, set by the system, never the agent.",
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "promotion": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "private",
+                "proposed",
+                "promoted"
+              ]
+            },
+            "from": {
+              "type": "string"
+            },
+            "by": {
+              "type": "string"
+            },
+            "at": {
+              "$ref": "#/$defs/timestamp"
+            }
+          }
+        },
+        "acl": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string"
+            },
+            "version": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            }
+          },
+          "x-omp-open": "The type of version is not stated; RUNTIME.md 5.2 rule 4 compares versions as 'lower', which implies an ordered value."
+        },
+        "imported": {
+          "type": "object",
+          "description": "Set by a receiver: scope, owner, promotion and acl as the minting origin set them, kept unchanged."
+        }
+      }
+    }
+  }
+}

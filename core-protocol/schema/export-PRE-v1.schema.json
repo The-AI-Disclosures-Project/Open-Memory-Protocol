@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmemoryprotocol.org/schema/export-PRE-v1.schema.json",
+  "title": "OMP Export (PRE-v1)",
+  "description": "An Open Memory Protocol export: the manifest of core-protocol/SPEC.md editors' draft v0.6.1 (2026-11-25) Part 4.1, in either the inline form (one JSON object carrying tombstones and memories) or the bundle form (a manifest.json that lists JSON Lines record files). PRE-v1: not an adopted standard. x-omp-status and x-omp-open mark what is unfinished or ambiguous, as in memory-object-PRE-v1.schema.json. In the bundle form, validate manifest.json against this schema, each line of a tombstones file against #/$defs/tombstone, and each line of a memories file against memory-object-PRE-v1.schema.json.",
+  "x-omp-status": "needs-work",
+  "x-omp-open": "SPEC.md marks 4.1 (export manifest) and 4.2 (transfer intent) as needs work. No signature or encryption for an export is defined: signatures are proposed in issue #97 and encryption is discussed in #96; neither was covered on the December 21, 2026 call. Where a withdrawal record (RUNTIME.md 5.2 rule 4) is carried in an export is not stated; see #/$defs/withdrawal.",
+  "x-omp-source": "SPEC.md 4.1, 4.2, 3.3.4, Part 6; RUNTIME.md Example, 5.2",
+  "type": "object",
+  "required": [
+    "protocol_version",
+    "origin",
+    "exported_at",
+    "intent"
+  ],
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "description": "The protocol version the export follows.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "No format is defined. SPEC.md's and RUNTIME.md's examples say \"0.6\" while the draft is v0.6.1."
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 1,
+      "description": "An identifier generated once per store, for example 'store:' followed by a UUID. origin plus identifier is the global key of a memory. A product or system name alone MUST NOT be used.",
+      "examples": [
+        "store:6f1c2a9e-4b7d-4e2a-9c1f-3d8e5a7b0c42"
+      ],
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "'store:' plus a UUID is an example, not a required format, so this schema cannot reject a product name."
+    },
+    "origin_name": {
+      "type": "string",
+      "description": "A human-readable name for the origin store.",
+      "x-omp-status": "draft"
+    },
+    "exported_at": {
+      "$ref": "memory-object-PRE-v1.schema.json#/$defs/timestamp",
+      "description": "The instant the export is as of."
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "description": "The profiles the export follows. Absent means the minimal profile only.",
+      "examples": [
+        [
+          "minimal",
+          "audit"
+        ]
+      ],
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "Profile names are not fixed. SPEC.md Part 6 names minimal, markdown loading, federation binding and audit, and says whether 'markdown loading' and 'federation binding' remain declarable names is open. RUNTIME.md Part 7 names runtime, runtime + passive, passive only, shared memory and sync. Only 'minimal' and 'audit' appear as strings in an example. The December 21, 2026 call renamed the 'admin' surface to 'binding' (BINDING.md, PR #109), which SPEC.md Part 2 does not yet reflect."
+    },
+    "selection": {
+      "type": "string",
+      "enum": [
+        "snapshot",
+        "selection",
+        "history"
+      ],
+      "default": "snapshot",
+      "description": "snapshot: the current revisions as of exported_at. selection: a chosen subset; absence from it MUST NOT be read as deletion. history: every retained revision.",
+      "x-omp-status": "needs-work"
+    },
+    "intent": {
+      "type": "string",
+      "enum": [
+        "copy",
+        "move",
+        "federation"
+      ],
+      "description": "copy: the source keeps its memories. move: the source removes its memories only after a durable, conforming import on the receiving side, and leaves no tombstones for them. federation: no transfer; memories are read where they reside.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "Required in SPEC.md 4.1 and 4.2, but Proposed U-13 in SPEC.md Part 6 says transfer intent 'is a rule on the export, not a field requirement of any profile', so that a folder of markdown stays conformant without one. What counts as a 'durable, conforming import' for move is not defined."
+    },
+    "media_types": {
+      "type": "array",
+      "items": {
+        "$ref": "memory-object-PRE-v1.schema.json#/properties/media_type"
+      },
+      "description": "The body formats present in the export.",
+      "x-omp-status": "draft"
+    },
+    "extensions_required": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Extensions a receiver SHOULD understand to import this export.",
+      "x-omp-status": "ambiguous",
+      "x-omp-open": "How an extension is named is not defined, and SHOULD makes it unclear what a receiver does when it does not understand one."
+    },
+    "grants": {
+      "type": [
+        "object",
+        "array"
+      ],
+      "description": "Space grant lists with versions, used by the optional shared-memory profile. Receivers never create local grants from them automatically.",
+      "x-omp-status": "proposed",
+      "x-omp-open": "Shape not defined beyond 'object or list'. RUNTIME.md 5.2 rule 6 says grant lists travel here once per space with a version."
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fileEntry"
+      },
+      "description": "Bundle form only: the files that carry the records.",
+      "x-omp-status": "needs-work"
+    },
+    "tombstones": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tombstone"
+      },
+      "description": "Inline form only. Carried before memories.",
+      "x-omp-status": "draft",
+      "x-omp-open": "Key order (tombstones first) cannot be checked by JSON Schema; a streaming receiver depends on it."
+    },
+    "memories": {
+      "type": "array",
+      "items": {
+        "$ref": "memory-object-PRE-v1.schema.json"
+      },
+      "description": "Inline form only: the memory objects of SPEC.md Part 1.",
+      "x-omp-status": "draft"
+    }
+  },
+  "oneOf": [
+    {
+      "title": "Bundle form",
+      "required": [
+        "files"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "memories"
+            ]
+          },
+          {
+            "required": [
+              "tombstones"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "Inline form",
+      "not": {
+        "required": [
+          "files"
+        ]
+      },
+      "anyOf": [
+        {
+          "required": [
+            "memories"
+          ]
+        },
+        {
+          "required": [
+            "tombstones"
+          ]
+        }
+      ],
+      "x-omp-open": "SPEC.md 4.1 does not say whether an inline export must carry both lists, so this schema requires at least one of them."
+    }
+  ],
+  "allOf": [
+    {
+      "title": "Audit profile",
+      "description": "When the export declares the audit profile, every memory carries checksum and provenance, with at least one human contributor (SPEC.md Part 6).",
+      "x-omp-open": "Two audit requirements cannot be checked here: a derived memory needs a derived_from or supported_by link, but nothing marks a memory as derived; and the full chain behind a memory must be reconstructable. In the bundle form the memories are in separate files, so this rule applies only to the inline form.",
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "audit"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "memories": {
+            "items": {
+              "required": [
+                "checksum",
+                "provenance"
+              ],
+              "properties": {
+                "provenance": {
+                  "contains": {
+                    "required": [
+                      "kind"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "human"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "fileEntry": {
+      "type": "object",
+      "required": [
+        "path",
+        "kind",
+        "count"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The file's path relative to the manifest. For kind references, the directory."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "tombstones",
+            "memories",
+            "references"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of records in the file, or of files in a references directory."
+        },
+        "checksum": {
+          "$ref": "memory-object-PRE-v1.schema.json#/$defs/checksum",
+          "description": "algorithm:hex over the file's bytes.",
+          "x-omp-open": "SPEC.md 4.1's example uses the placeholder 'sha256:...', which does not match algorithm:hex."
+        }
+      },
+      "x-omp-status": "needs-work"
+    },
+    "tombstone": {
+      "type": "object",
+      "description": "The record that a memory or one revision was forgotten. Not a memory object. MUST NOT include the forgotten memory's body, title, tags, links or other fields derived from its content; MUST NOT be served to agents at runtime.",
+      "required": [
+        "identifier"
+      ],
+      "properties": {
+        "identifier": {
+          "$ref": "memory-object-PRE-v1.schema.json#/properties/identifier",
+          "description": "Identifier of the forgotten memory."
+        },
+        "rev": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The forgotten revision. If absent, the entire identifier is retired."
+        },
+        "origin": {
+          "type": "string",
+          "description": "The originating system, if different from the manifest's origin."
+        },
+        "checksum": {
+          "$ref": "memory-object-PRE-v1.schema.json#/$defs/checksum",
+          "description": "Checksum of the forgotten revision, for history verification. Only permitted with rev."
+        },
+        "forgotten_at": {
+          "$ref": "memory-object-PRE-v1.schema.json#/$defs/timestamp"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "user_request",
+            "legal",
+            "retention_expiry",
+            "error"
+          ]
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "memory-object-PRE-v1.schema.json#/$defs/contributor"
+          },
+          "description": "Who performed the delete, using contribution: forgot and at."
+        }
+      },
+      "dependentRequired": {
+        "checksum": [
+          "rev"
+        ]
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "body"
+            ]
+          },
+          {
+            "required": [
+              "title"
+            ]
+          },
+          {
+            "required": [
+              "tags"
+            ]
+          },
+          {
+            "required": [
+              "links"
+            ]
+          }
+        ]
+      },
+      "x-omp-status": "draft",
+      "x-omp-open": "'Other fields derived from its content' is not a closed list, so only body, title, tags and links are rejected here. SPEC.md 3.3.4's example uses truncated identifiers ('9b2e7c14-...') that fail the UUID pattern. Whether a forget cascades to derived memories is open in issues #98 and #114."
+    },
+    "withdrawal": {
+      "type": "object",
+      "description": "The record that a memory was taken out of a shared space. Travels like a tombstone but erases nothing.",
+      "required": [
+        "withdrawal",
+        "origin",
+        "identifier",
+        "space",
+        "at",
+        "by"
+      ],
+      "properties": {
+        "withdrawal": {
+          "const": true
+        },
+        "origin": {
+          "type": "string"
+        },
+        "identifier": {
+          "$ref": "memory-object-PRE-v1.schema.json#/properties/identifier"
+        },
+        "space": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "memory-object-PRE-v1.schema.json#/$defs/timestamp"
+        },
+        "by": {
+          "type": "string"
+        }
+      },
+      "x-omp-status": "proposed",
+      "x-omp-open": "Proposed in RUNTIME.md 5.2 rule 4, shared-memory profile only. Which manifest list carries withdrawals is not stated, so this schema defines the record but does not place it. Open question R-2 in RUNTIME.md Part 8: whether the sync binding carries withdrawals at all. RUNTIME.md lists the six keys without saying which are required; this schema requires all six.",
+      "x-omp-source": "RUNTIME.md 1.1, 5.2"
+    }
+  }
+}
