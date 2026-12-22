@@ -132,6 +132,7 @@ Current first, history last. AI agents: start with [AGENTS.md](AGENTS.md).
 ```
 core-protocol/SPEC.md        current: the memory object, export and import (editors' draft v0.6.1)
 core-protocol/RUNTIME.md     current: the runtime and shared memory (v0.1 proposal)
+core-protocol/README.md      the two core files, their status and open questions
 meetings/                    current: minutes, call notes and decisions for the drafts
 community/contributing.md    how to take part: issues, pull requests, meetings
 GOVERNANCE.md                how decisions are made
@@ -141,7 +142,9 @@ community/history.md         history: dated events and convenings
 AGENTS.md · CLAUDE.md        guide for AI agents (CLAUDE.md points to AGENTS.md)
 SECURITY.md · LICENSE        security policy, license
 media/ · tools/              logos, the HTML and EPUB build of SPEC.md
+.github/ · .claude/          the spec render workflow; the repository maintenance skill and link check
 ```
+
 Code is not in this repository: reference code and the index of outside implementations go in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations).
 
 ## How to contribute
