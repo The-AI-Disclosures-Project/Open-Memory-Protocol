@@ -2,14 +2,16 @@
   <img src="media/ompi-logo.png" alt="Open Memory Protocol Initiative" width="640">
 </p>
 
+<h3 align="center">Hosted at</h3>
+
 <p align="center">
-  <sub><b>Hosted at</b></sub><br><br>
   <a href="https://ai-disclosures.org/"><img src="media/aidp-logo-centred.png" alt="AI Disclosures Project" height="72"></a><br>
   <sub>(<a href="https://www.codeforsociety.org/">Code for Science &amp; Society</a>)</sub>
 </p>
 
+<h3 align="center">Co-convened with</h3>
+
 <p align="center">
-  <sup><b>Co-convened with</b></sup><br>
   <a href="https://www.mozilla.org/"><img src="media/mozilla-logo.png" alt="Mozilla" height="51"></a>
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://www.ibm.com/"><img src="media/ibm-logo.png" alt="IBM" height="55"></a>
