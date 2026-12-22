@@ -1,6 +1,6 @@
 # JSON Schemas (PRE-v1)
 
-Machine-readable versions of the current drafts, for checking an implementation's data. They are **PRE-v1**: written from [SPEC.md](../SPEC.md) editors' draft v0.6.1 and the [RUNTIME.md](../RUNTIME.md) v0.1 proposal, with the December 21, 2026 [minutes](../../meetings/2026-12-21-core-contributor-working-session.pdf), and not an adopted standard. They will be replaced by v1 schemas when version 1.0 is published.
+Machine-readable versions of the current drafts, for checking an implementation's data. They are **PRE-v1**: written from [SPEC.md](../SPEC.md) editors' draft v0.6.1 and the [RUNTIME.md](../RUNTIME.md) v0.1 proposal, with the December 21, 2026 [minutes](../../meetings/2026-12-21-core-contributor-working-session.pdf), and not an adopted standard. They will be replaced by v1 schemas when version 1.0 is published. Where a schema and SPEC.md or RUNTIME.md disagree, the draft text wins and the schema is the bug.
 
 | File | What it checks |
 |---|---|
