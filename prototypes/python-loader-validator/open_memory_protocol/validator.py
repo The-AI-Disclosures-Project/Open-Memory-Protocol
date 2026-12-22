@@ -1,7 +1,7 @@
 """Structural validation for OMP memory directories.
 
 Enforces the "valid memory configurations" rules from the archived draft
-working-group/past-proposals/draft-v0.2-packer.pdf:
+working-group/background/old/draft-v0.2-packer.pdf:
 - Every directory that is part of the agent's memory must contain a MEMORY.md.
 - The root MEMORY.md is required.
 """
@@ -36,7 +36,7 @@ def validate_memory(root: Path | str) -> None:
     if not root_index.exists():
         raise ValidationError(
             f"Missing required root {ROOT_INDEX_FILENAME} at {root_index}. "
-            f"See working-group/past-proposals/draft-v0.2-packer.pdf "
+            f"See working-group/background/old/draft-v0.2-packer.pdf "
             f"§Invalid memory configurations."
         )
 

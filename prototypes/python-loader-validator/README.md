@@ -1,6 +1,6 @@
 # OMP — Python experiment
 
-An experimental Python sketch exploring the [Open Memory Protocol (OMP)](../../README.md), targeting the harness contract and validation rules in [`working-group/past-proposals/draft-v0.2-packer.pdf`](../../working-group/past-proposals/draft-v0.2-packer.pdf).
+An experimental Python sketch exploring the [Open Memory Protocol (OMP)](../../README.md), targeting the harness contract and validation rules in [`working-group/background/old/draft-v0.2-packer.pdf`](../../working-group/background/old/draft-v0.2-packer.pdf).
 
 ## Install
 

@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> ·
   <a href="https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/"><strong>Working spec (v0.6)</strong></a> ·
-  <a href="working-group/past-proposals/"><strong>Proposals</strong></a> ·
+  <a href="working-group/background/"><strong>Background</strong></a> ·
   <a href="prototypes/"><strong>Prototypes</strong></a> ·
   <a href="https://ompi.fly.dev"><strong>Live demo</strong></a> ·
   <a href="GOVERNANCE.md"><strong>Governance</strong></a> ·
@@ -33,11 +33,28 @@ The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is 
 
 ## Current work
 
-Pre-1.0, no reference implementation yet. First target: coding-agent harnesses.
+**Version 1.0 is in progress**, due at the end of December 2026 or the first week of January 2027. OMP is pre-1.0 and has no reference implementation yet. The first target is coding-agent harnesses such as Claude Code, Codex, goose and Letta Code.
 
-- **Runtime:** the [runtime and shared-memory v0.1 proposal](RUNTIME.md), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)).
-- **Background:** [September 28 notes](working-group/exchange-and-runtime/2026-09-28-common-ground.md), where the proposals agree and differ.
-- [Open pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls)
+**Latest call:** core contributor working session, December 21, 2026 ([minutes, pdf](working-group/exchange-and-runtime/2026-12-21-core-contributor-working-session.pdf)). The call agreed on weekly rotating maintainers from January 1, with one approval from another maintainer enough to merge; on two repositories, this one for the specification and a second for reference code and an index of outside implementations; on human-written pull request descriptions; and on renaming "admin" to "binding" and merging it before v1.0.
+
+Two drafts are open for review:
+
+- **The memory object:** [SPEC.md](SPEC.md), editors' draft v0.6.1 of November 25, 2026 ([rendered](https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/)). It defines a memory as a body plus metadata, the standard fields, provenance, links and lineage, versioning, forgetting, and how a set of memories is exported and imported. Revision history, the export manifest, transfer intent and conformance are still marked "needs work".
+- **The runtime:** [RUNTIME.md](RUNTIME.md), the runtime and shared-memory v0.1 proposal from Vasilije Markovic (Cognee), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)). It proposes the calls an agent uses to write and read memory (`remember`, `recall`, `lookup`, `forget`, `observe` and `decorate`), a capability declaration, shared memory as an optional profile, and conformance profiles. Its open questions are in Part 8.
+
+Under discussion:
+
+- Pull requests: binding a memory system to an agent harness, a third spec surface due before v1.0 ([#109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109)); `prime`, loading memory at session start, RUNTIME 4.6 ([#117](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/117)); and review text for promoting a memory to a wider audience, RUNTIME 5.3 ([#105](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/105)). [All open pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls).
+- Proposed protocol changes: what forgetting does to memories derived from the forgotten one ([#98](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/98), [#114](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/114)), signed exports and tombstones ([#97](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/97)), a minimal lifecycle event ([#110](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/110)), and a read-only conformance profile ([#107](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/107)). [All protocol-change issues](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues?q=is%3Aissue+is%3Aopen+label%3Aprotocol-change).
+
+Timeline:
+
+- **End of December 2026 or first week of January 2027:** version 1.0 of the specification.
+- **January–February 2027:** implementation and testing against v1.0.
+- **March–April 2027:** launch.
+- **By the end of 2027:** OMP moves to the Agentic AI Foundation.
+
+How the drafts came out of the contributed proposals: the [September 28 notes](working-group/exchange-and-runtime/2026-09-28-common-ground.md) and the [background documents](working-group/background/).
 
 ## Supported by
 
@@ -80,42 +97,7 @@ Agent memory is persistent context that affects future model or agent behavior: 
 
 The coding-agent harnesses surveyed (Claude Code, Codex, goose, OpenClaw, Letta Code, and others) all implement memory, but each uses a different convention: `AGENTS.md`, `MEMORY.md`, `USER.md`, `HUMAN.md`. Developers cannot move a stateful agent from one harness to another. Enterprises cannot switch memory providers without re-ingesting derived memory objects. Open-source memory projects duplicate one another because there is no shared object model, provenance format, or exchange format to converge on. Provenance is lost when memory is copied, and permissions that meant something in one system do not survive export. OMP aims to be the thinnest layer that addresses this while leaving storage backends, ownership models and internal architectures to implementers.
 
-### What existing memory systems share
-
-The [scoping note](working-group/past-proposals/scoping-note-2026-09.pdf) finds five practices a minimal protocol can standardize; the [prior-art survey](docs/prior-art/)'s convergence analysis reaches similar conclusions:
-
-1. **Persistent memory across sessions.** Memory that survives the end of a conversation.
-2. **Scope and ownership.** Every memory tied to a user, project, agent, team or organization.
-3. **Lifecycle operations.** Create (remember), read (recall), update, delete (forget).
-4. **Selective retrieval.** Agents request the memories relevant to the task, not the whole store.
-5. **Controls and policy.** Privacy, access, retention, provenance, permission.
-
-## Artifacts
-
-Latest revision of each. Summaries, superseded revisions and how to add one: [`working-group/past-proposals/`](working-group/past-proposals/).
-
-### Proposals
-
-| Proposal | From | |
-|---|---|---|
-| Letta draft v0.2 | Charles Packer, Letta | [pdf](working-group/past-proposals/draft-v0.2-packer.pdf) |
-| IBM proposal v0.1 | IBM | [pdf](working-group/past-proposals/draft-v0.1-ibm.pdf) |
-| Federated Memory Protocol v0.2 | Sruly Rosenblat, AI Disclosures Project | [pdf](working-group/past-proposals/draft-v0.2-aidp.pdf) |
-| Cognee proposal v0.1 | Cognee | [md](working-group/past-proposals/draft-v0.1-cognee.md) |
-| Context Nest v0.1 | PromptOwl | [md](working-group/past-proposals/draft-v0.1-contextnest.md) |
-| Knowledge object v0.2 | Sapience Labs | [md](working-group/past-proposals/draft-v0.2-sapience.md) |
-| me.md | David Hamilton, Block / goose | [block/me.md](https://github.com/block/me.md) |
-
-### Background
-
-| Document | |
-|---|---|
-| Scoping note, Strauss and Rosenblat, August 2026 | [pdf](working-group/past-proposals/scoping-note-2026-09.pdf) |
-| Prior-art survey, September 2026 | [docs/prior-art/](docs/prior-art/) |
-| Agent Memory System Card, Mila and Mozilla | [md](working-group/past-proposals/ams-card.md) |
-| The Memory Walled Garden, October 2025 | [docs/the-memory-walled-garden/](docs/the-memory-walled-garden/the-memory-walled-garden.md) |
-
-### Code
+## Code
 
 | Prototype | Targets | |
 |---|---|---|
@@ -127,16 +109,16 @@ Latest revision of each. Summaries, superseded revisions and how to add one: [`w
 
 ```
 working-group/exchange-and-runtime/   decisions, open questions and call notes for the current draft
-working-group/past-proposals/         contributed proposals (latest revision of each; archive/ holds superseded ones), the scoping note, the AMS card
+working-group/background/             scoping note, prior-art survey, AMS card, the Memory Walled Garden essay; old/ holds the contributed proposals
 prototypes/                           experimental code
-docs/                                 contributing guide, history, prior-art survey, the Memory Walled Garden essay
+docs/                                 contributing guide, history
 media/                                logos
 SPEC.md · GOVERNANCE.md · SECURITY.md · LICENSE · README.md
 ```
 
 ## How to contribute
 
-- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/past-proposals/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
+- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/background/old/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
 - Discussion: [Discord](https://discord.gg/B8Fhcech4) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance
