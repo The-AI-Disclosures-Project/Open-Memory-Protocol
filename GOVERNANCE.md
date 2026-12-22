@@ -12,7 +12,7 @@ During the award period, OMPI is a named initiative housed at the AI Disclosures
 |---|---|---|
 | **Months 0–6: bootstrap** | AI Disclosures Project / OMPI project team plus an interim Technical Steering Group (TSG) of 5–7 active implementers and reviewers, with at least three seats held by external organizations. | Publish charter, DCO / contributor rules, security policy, release authority, maintainer ladder, initial roadmap, and iteration process for proposed changes. The AI Disclosures Project schedules work and administers funds; technical decisions follow published public rules. |
 | **Months 6–12: distributed maintenance** | TSG of up to seven seats, no more than two from any one organization, selected from active maintainers and implementation representatives under published eligibility rules. | Approve stable protocol features, releases, maintainer additions, and roadmap. Breaking changes require two-thirds approval and a migration plan; ordinary decisions use consensus / majority rules described in the charter. |
-| **Months 12–24: sustainability transition** | Broader maintainer council plus adopter and user representation, an external governance review, and an institutional-home assessment. | Reduce dependence on founders. Target maintainers drawn from at least five organizations. Continue within AI Disclosures Project / CS&S unless maintainers and adopters support affiliation or transition to the Agentic AI Foundation or another appropriate neutral steward under an open transition plan. |
+| **Months 12–24: sustainability transition** | Broader maintainer council plus adopter and user representation, an external governance review, and an institutional-home assessment. | Reduce dependence on founders. Target maintainers drawn from at least five organizations. Move OMP to the Agentic AI Foundation by the end of 2027 under an open transition plan. |
 
 ## Decision rules
 
@@ -36,11 +36,11 @@ Licensing is part of the product architecture.
 - Dependencies must use compatible open-source licenses and are tracked through automated license and dependency scanning, with SBOMs where practical.
 - Independent implementations keep their own copyright and compatible open-source licenses.
 - The OMP / OMPI name and any conformance mark are stewarded by AI Disclosures Project / CS&S during the award under a neutral-use policy. Conformance claims depend on published tests, not organizational membership.
-- If mature specification work moves to a formal standards body or an Agentic AI Foundation project, the transition agreement preserves open licensing and applies the receiving body's patent / IP policy prospectively.
+- When OMP moves to the Agentic AI Foundation, the transition agreement preserves open licensing and applies the Foundation's patent / IP policy prospectively.
 
 ## Long-term stewardship
 
-Continued AI Disclosures Project / CS&S stewardship is the default beyond the initial award period. Affiliation with or transition to the **Agentic AI Foundation** is a candidate path that will be considered only if it improves neutral long-term maintenance and is supported by active maintainers and adopters. Alternative homes (W3C, an independent 501(c)(6), or another neutral steward) will be evaluated in the same review.
+OMP moves to the **Agentic AI Foundation** by the end of 2027, under an open transition plan. The AI Disclosures Project / CS&S stewards the Initiative until then.
 
 The Initiative also intends to submit the mature written specification to the IETF for formal ratification once implementation evidence supports it.
 
