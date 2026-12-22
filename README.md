@@ -4,7 +4,8 @@
 
 <p align="center">
   <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> ·
-  <a href="https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/"><strong>Working spec (v0.6)</strong></a> ·
+  <a href="SPEC.md"><strong>SPEC.md</strong></a> ·
+  <a href="RUNTIME.md"><strong>RUNTIME.md</strong></a> ·
   <a href="working-group/background/"><strong>Background</strong></a> ·
   <a href="prototypes/"><strong>Prototypes</strong></a> ·
   <a href="https://ompi.fly.dev"><strong>Live demo</strong></a> ·
@@ -36,20 +37,26 @@ The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is 
 
 It is hosted at the [AI Disclosures Project](https://ai-disclosures.org/) ([Code for Science & Society](https://www.codeforsociety.org/)) and co-convened with IBM and Mozilla. This repository holds the working specification, the contributed proposals, prototypes and the governance documents.
 
+## Core specification
+
+Start here. These two files are the protocol; everything else in the repository is process, history or code.
+
+| File | What it specifies | Status |
+|---|---|---|
+| **[SPEC.md](SPEC.md)** | **Moving memory.** The memory object (a body plus metadata), the standard fields, provenance, links and lineage, versioning, forgetting, and how a set of memories is exported and imported. | Editors' draft v0.6.1, November 25, 2026 ([rendered](https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/)). Revision history, the export manifest, transfer intent and conformance still marked "needs work". |
+| **[RUNTIME.md](RUNTIME.md)** | **Sharing memory.** The calls an agent uses to write and read memory (`remember`, `recall`, `lookup`, `forget`, `observe`, `decorate`), a capability declaration, shared memory as an optional profile, and conformance profiles. | v0.1 proposal from Vasilije Markovic (Cognee), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)). Open questions in Part 8. |
+
+A third file, BINDING.md (how a memory system is bound to an agent harness), is in review in [PR #109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109) and is due to merge before v1.0.
+
 ## Current work
 
 **Version 1.0 is in progress**, due at the end of December 2026 or the first week of January 2027. OMP is pre-1.0 and has no reference implementation yet. The first target is coding-agent harnesses such as Claude Code, Codex, goose and Letta Code.
 
 **Latest call:** core contributor working session, December 21, 2026 ([minutes, pdf](working-group/exchange-and-runtime/2026-12-21-core-contributor-working-session.pdf)). The call agreed on weekly rotating maintainers from January 1, with one approval from another maintainer enough to merge; on two repositories, this one for the specification and a second for reference code and an index of outside implementations; on human-written pull request descriptions; and on renaming "admin" to "binding" and merging it before v1.0.
 
-Two drafts are open for review:
-
-- **The memory object:** [SPEC.md](SPEC.md), editors' draft v0.6.1 of November 25, 2026 ([rendered](https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/)). It defines a memory as a body plus metadata, the standard fields, provenance, links and lineage, versioning, forgetting, and how a set of memories is exported and imported. Revision history, the export manifest, transfer intent and conformance are still marked "needs work".
-- **The runtime:** [RUNTIME.md](RUNTIME.md), the runtime and shared-memory v0.1 proposal from Vasilije Markovic (Cognee), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)). It proposes the calls an agent uses to write and read memory (`remember`, `recall`, `lookup`, `forget`, `observe` and `decorate`), a capability declaration, shared memory as an optional profile, and conformance profiles. Its open questions are in Part 8.
-
 Under discussion:
 
-- Pull requests: binding a memory system to an agent harness, a third spec surface due before v1.0 ([#109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109)); `prime`, loading memory at session start, RUNTIME 4.6 ([#117](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/117)); and review text for promoting a memory to a wider audience, RUNTIME 5.3 ([#105](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/105)). [All open pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls).
+- Pull requests: BINDING.md ([#109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109)); `prime`, loading memory at session start, RUNTIME 4.6 ([#117](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/117)); and review text for promoting a memory to a wider audience, RUNTIME 5.3 ([#105](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/105)). [All open pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls).
 - Proposed protocol changes: what forgetting does to memories derived from the forgotten one ([#98](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/98), [#114](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/114)), signed exports and tombstones ([#97](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/97)), a minimal lifecycle event ([#110](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/110)), and a read-only conformance profile ([#107](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/107)). [All protocol-change issues](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues?q=is%3Aissue+is%3Aopen+label%3Aprotocol-change).
 
 Timeline:
