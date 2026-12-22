@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://ai-disclosures.org/"><img src="media/aidp-logo-centred.png" alt="AI Disclosures Project" height="72"></a><br>
-  <sub>(<a href="https://www.codeforsociety.org/">Code for Science &amp; Society</a>)</sub>
+  <sub><a href="https://www.codeforsociety.org/">Code for Science &amp; Society</a></sub>
 </p>
 
 <h3 align="center">Co-convened with</h3>
