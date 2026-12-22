@@ -1,6 +1,6 @@
 # Contributed proposals
 
-The proposals the working group distilled into the [editors' draft](../../../core-protocol/SPEC.md). They are kept for the record; the current work is in [SPEC.md](../../../core-protocol/SPEC.md) and [RUNTIME.md](../../../core-protocol/RUNTIME.md). This folder keeps the latest revision of each; earlier revisions are in [`archive/`](archive/). The [September 28 common-ground notes](../../exchange-and-runtime/2026-09-28-common-ground.md) compare them primitive by primitive.
+The proposals the working group distilled into the [editors' draft](../../core-protocol/SPEC.md). They are kept for the record; the current work is in [SPEC.md](../../core-protocol/SPEC.md) and [RUNTIME.md](../../core-protocol/RUNTIME.md). This folder keeps the latest revision of each; earlier revisions are in [`archive/`](archive/). The [September 28 common-ground notes](../../meetings/2026-09-28-common-ground.md) compare them primitive by primitive.
 
 ## Latest revisions
 
@@ -18,7 +18,7 @@ The proposals the working group distilled into the [editors' draft](../../../cor
 |---|---|---|
 | [`archive/draft-v0.1-sapience.md`](archive/draft-v0.1-sapience.md) (mapped onto editors' draft v0.1) | [`draft-v0.2-sapience.md`](draft-v0.2-sapience.md) | October 15, 2026 |
 
-The editors' drafts themselves (v0.1 of October 2, v0.2 of October 14) were revised in place; their change logs are in the [v0.6 notes document](../../exchange-and-runtime/2026-11-09-working-spec-v0.6-notes.md), section H.
+The editors' drafts themselves (v0.1 of October 2, v0.2 of October 14) were revised in place; their change logs are in the [v0.6 notes document](../../meetings/2026-11-09-working-spec-v0.6-notes.md), section H.
 
 ## Early code
 

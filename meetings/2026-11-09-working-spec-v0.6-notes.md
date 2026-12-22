@@ -1,6 +1,6 @@
 # Open Memory Protocol v0.6: Open questions, proposals and record
 
-Companion to [editors' draft v0.6](../../core-protocol/SPEC.md). Plain section numbers (1.2, 4.1) refer to that document; lettered sections (C.2, H) to this one. Agreed decisions are in [the decisions document](2026-11-09-working-spec-v0.6-decisions.md).
+Companion to [editors' draft v0.6](../core-protocol/SPEC.md). Plain section numbers (1.2, 4.1) refer to that document; lettered sections (C.2, H) to this one. Agreed decisions are in [the decisions document](2026-11-09-working-spec-v0.6-decisions.md).
 
 ## A. Proposed resolutions in v0.6
 

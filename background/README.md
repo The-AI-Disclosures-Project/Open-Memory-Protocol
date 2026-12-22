@@ -1,6 +1,6 @@
 # Background
 
-The documents behind the Open Memory Protocol (OMP): the scoping note and prior-art survey that set out what a minimal protocol should cover, the essay that started the initiative, and the proposals the working group distilled into the current drafts. The current work is in [SPEC.md](../../core-protocol/SPEC.md) and [RUNTIME.md](../../core-protocol/RUNTIME.md).
+The documents behind the Open Memory Protocol (OMP): the scoping note and prior-art survey that set out what a minimal protocol should cover, the essay that started the initiative, and the proposals the working group distilled into the current drafts. The current work is in [SPEC.md](../core-protocol/SPEC.md) and [RUNTIME.md](../core-protocol/RUNTIME.md).
 
 ## What existing memory systems share
 
@@ -23,4 +23,4 @@ The [scoping note](scoping-note-2026-09.pdf) finds five practices a minimal prot
 
 ## Old proposals
 
-The contributed proposals (Letta, IBM, AI Disclosures Project, Cognee, PromptOwl, Sapience Labs, and me.md from Block / goose) are in [`old/`](old/), with a summary of each and the superseded revisions. The [September 28 common-ground notes](../exchange-and-runtime/2026-09-28-common-ground.md) compare them.
+The contributed proposals (Letta, IBM, AI Disclosures Project, Cognee, PromptOwl, Sapience Labs, and me.md from Block / goose) are in [`old/`](old/), with a summary of each and the superseded revisions. The [September 28 common-ground notes](../meetings/2026-09-28-common-ground.md) compare them.

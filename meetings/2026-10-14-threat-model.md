@@ -2,7 +2,7 @@
 
 **Discussion document, 2026-10-14.** Not an adopted OMP standard, and not a competing draft. It reads the editors' working spec v0.1 (PR #13) and asks one question the drafts have not yet been asked: what does a memory object need to carry so that the system assembling a context window can tell a good memory from a bad one?
 
-**Sources.** Working spec v0.1 (`working-group/exchange-and-runtime/2026-10-02-working-spec-v0.1.md`, PR #13) and its review threads; the 2026-09-28 common-ground notes (PR #10); the drafts in `early-draft-specs/` on `main`. Section references of the form §9.1 point at working spec v0.1 unless noted. Background for several sections is in `standards-proposals/memory-security-considerations.md` (PR #4), whose Memory Object Format and Memory Access Protocol sketches are superseded by v0.1 §3 and §9 and should be read as history.
+**Sources.** Working spec v0.1 (`meetings/2026-10-02-working-spec-v0.1.md`, PR #13) and its review threads; the 2026-09-28 common-ground notes (PR #10); the drafts in `early-draft-specs/` on `main`. Section references of the form §9.1 point at working spec v0.1 unless noted. Background for several sections is in `standards-proposals/memory-security-considerations.md` (PR #4), whose Memory Object Format and Memory Access Protocol sketches are superseded by v0.1 §3 and §9 and should be read as history.
 
 ---
 

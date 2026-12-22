@@ -4,7 +4,7 @@ How to shape the specification or join the working group.
 
 ## Ways to contribute
 
-- **Specification feedback.** Read the [editors' draft v0.6](../core-protocol/SPEC.md) and open an issue or pull request. Contributed proposals live in [`working-group/background/old/`](../working-group/background/old/); when you revise one, move the previous revision to [`working-group/background/old/archive/`](../working-group/background/old/archive/) so only the latest is listed.
+- **Specification feedback.** Read the [editors' draft v0.6](../core-protocol/SPEC.md) and open an issue or pull request. Contributed proposals live in [`background/old/`](../background/old/); when you revise one, move the previous revision to [`background/old/archive/`](../background/old/archive/) so only the latest is listed.
 - **Code.** Reference code, adapters and implementations go in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations), not in this repository.
 - **Working group participation.** Attend the technical working meetings. Email [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org) or apply on [Discord](https://discord.gg/7emZPWAjHf) to be added.
 - **Implementation reports.** If you prototype against the editors' draft, open an issue describing what mapped cleanly and what did not.
@@ -24,7 +24,7 @@ The Initiative operates under the [Contributor Covenant v2.1](https://www.contri
 
 ## Working-group meetings
 
-Technical working meetings are announced on Discord. Decisions are folded into the editors' draft in [`working-group/`](../working-group/) (see its change log). Past convenings are listed in [`history.md`](history.md).
+Technical working meetings are announced on Discord. Decisions are folded into the editors' draft in [`meetings/`](../meetings/) (see its change log). Past convenings are listed in [`history.md`](history.md).
 
 ## Contact
 

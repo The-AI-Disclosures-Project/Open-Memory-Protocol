@@ -1,6 +1,6 @@
 # Open Memory Protocol v0.6: Agreed decisions
 
-Companion to [editors' draft v0.6](../../core-protocol/SPEC.md). Section numbers refer to that document.
+Companion to [editors' draft v0.6](../core-protocol/SPEC.md). Section numbers refer to that document.
 
 "[agreed]" means "at least two participants explicitly agreed on a call and nobody objected." Agreed is not adopted. Each row gives the decision, the meeting, where it now sits, and the open remainder by issue id.
 

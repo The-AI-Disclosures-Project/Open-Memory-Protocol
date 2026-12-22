@@ -7,7 +7,7 @@ OMP is pre-1.0. Nothing in this repository is an adopted standard, and every MUS
 1. [`SPEC.md`](core-protocol/SPEC.md): the memory object and how memories are exported and imported. Editors' draft v0.6.1.
 2. [`RUNTIME.md`](core-protocol/RUNTIME.md): the calls an agent uses to write, read and forget memories, and shared memory as an optional profile. v0.1 proposal, merged December 7, 2026.
 3. Open [pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls) and [protocol-change issues](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues?q=is%3Aissue+is%3Aopen+label%3Aprotocol-change): proposed changes to the two drafts. They are not adopted until merged.
-4. [`working-group/exchange-and-runtime/`](working-group/exchange-and-runtime/): decisions, call notes and minutes that go with the drafts, dated in the file name. The newest file is the latest decision.
+4. [`meetings/`](meetings/): decisions, call notes and minutes that go with the drafts, dated in the file name. The newest file is the latest decision.
 
 ## Process
 
@@ -17,7 +17,7 @@ OMP is pre-1.0. Nothing in this repository is an adopted standard, and every MUS
 
 ## Not current: history and context only
 
-- [`working-group/background/`](working-group/background/): the scoping note, prior-art survey, Agent Memory System Card and the Memory Walled Garden essay. Its [`old/`](working-group/background/old/) subfolder holds the contributed proposals (Letta, IBM, AI Disclosures Project, Cognee, PromptOwl, Sapience Labs) that SPEC.md and RUNTIME.md replaced. Do not describe OMP from these files, and do not cite their field names or verbs as OMP's.
+- [`background/`](background/): the scoping note, prior-art survey, Agent Memory System Card and the Memory Walled Garden essay. Its [`old/`](background/old/) subfolder holds the contributed proposals (Letta, IBM, AI Disclosures Project, Cognee, PromptOwl, Sapience Labs) that SPEC.md and RUNTIME.md replaced. Do not describe OMP from these files, and do not cite their field names or verbs as OMP's.
 - Code is not in this repository. Reference code and the index of outside implementations go in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations).
 - [`docs/history.md`](docs/history.md): dated events.
 - `media/` (logos) and `tools/spec-render/` (the HTML and EPUB build of SPEC.md).
