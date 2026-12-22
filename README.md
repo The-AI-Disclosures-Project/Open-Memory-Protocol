@@ -136,7 +136,7 @@ SPEC.md · GOVERNANCE.md · SECURITY.md · LICENSE · README.md
 
 ## How to contribute
 
-- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/past-proposals/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
+- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/past-proposals/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md). Using AI tools? Read the [AI policy](AI_POLICY.md).
 - Discussion: [Discord](https://discord.gg/B8Fhcech4) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance

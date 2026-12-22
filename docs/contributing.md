@@ -2,6 +2,8 @@
 
 How to shape the specification, contribute to the experimental code, or join the working group.
 
+If you use AI tools, read the [AI policy](../AI_POLICY.md) first.
+
 ## Ways to contribute
 
 - **Specification feedback.** Read the [editors' draft v0.6](../SPEC.md) and open an issue or pull request. Contributed proposals live in [`working-group/past-proposals/`](../working-group/past-proposals/); when you revise one, move the previous revision to [`working-group/past-proposals/archive/`](../working-group/past-proposals/archive/) so only the latest is listed.
