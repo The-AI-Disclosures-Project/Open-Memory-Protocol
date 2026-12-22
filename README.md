@@ -3,8 +3,9 @@
 </p>
 
 <p align="center">
-  <sub><b>Hosted at</b></sub><br>
-  <a href="https://ai-disclosures.org/"><img src="media/aidp-logo-centred.png" alt="AI Disclosures Project" height="72"></a>
+  <sub><b>Hosted at</b></sub><br><br>
+  <a href="https://ai-disclosures.org/"><img src="media/aidp-logo-centred.png" alt="AI Disclosures Project" height="72"></a><br>
+  <sub>(<a href="https://www.codeforsociety.org/">Code for Science &amp; Society</a>)</sub>
 </p>
 
 <p align="center">
