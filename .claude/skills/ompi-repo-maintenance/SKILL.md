@@ -16,7 +16,7 @@ meetings/                             the draft's companion decisions and notes,
 background/                           scoping note, prior-art/, AMS card, the-memory-walled-garden/; README.md is the index
 background/old/                       contributed proposals, latest revision of each; archive/ holds superseded ones;
                                       README.md there is the index with one-paragraph summaries
-docs/                                 contributing.md, history.md
+community/                            contributing.md (how to take part), history.md (dated events)
 media/                                logos only
 tools/spec-render/                    pandoc build of core-protocol/SPEC.md into HTML and EPUB
 GOVERNANCE.md · SECURITY.md · LICENSE · README.md
@@ -28,7 +28,7 @@ Do not add a top-level folder. New material goes into one of these. `core-protoc
 
 1. **Index, not essay.** One line per artifact, in a table: name, who it is from, link. Summaries live in the folder index (`background/old/README.md`), not in the README.
 2. **Latest only.** The README and the folder index list the latest revision of each proposal. A superseded revision is `git mv`'d to `archive/` and gets a row in the index's "Superseded revisions" table. Nothing is deleted.
-3. **Past goes to history.** Dated events, convenings and milestones live in `docs/history.md`. The README's "Current work" holds only what is current: status line, current editors' draft, open PRs under review, the next event. A time-bound notice carries an HTML comment saying when to remove it, and is removed after the event.
+3. **Past goes to history.** Dated events, convenings and milestones live in `community/history.md`. The README's "Current work" holds only what is current: status line, current editors' draft, open PRs under review, the next event. A time-bound notice carries an HTML comment saying when to remove it, and is removed after the event.
 4. **Every claim has a file behind it.** Before writing that a draft "covers X", that an organization is a partner or implementer, or that governance works a certain way, find the sentence in the repo that says so. The governance paragraph is a summary of `GOVERNANCE.md` and nothing more. No headcounts, no "we hope to grow" lists, no "reference implementer" while the status line says none exists.
 5. **One call to action each.** Discord appears twice at most (nav row and contribute section). No badges: nothing in this repo is released, and the license has its own section.
 6. **Plain names.** Say "specification" or "draft", not "technology"; say "OMPI" or "the working group", not "the ecosystem". OMP is the protocol, OMPI the initiative.
@@ -39,9 +39,9 @@ Do not add a top-level folder. New material goes into one of these. `core-protoc
 
 **New revision of a proposal.** `git mv` the old file to `background/old/archive/`; add the new `draft-vX.Y-<org>.md`; update the index (summary, superseded table); fix the self-reference in the new file if it points at the old revision. Run the link check.
 
-**New editors' draft.** Edit `core-protocol/SPEC.md` in place and change the version and date on its bold lead-in line (the renderer reads them from there); update the README "Current work" bullet and the status line if the focus changed; add a line to `docs/history.md`. The previous draft's change log lives in the companion notes, so no old copy is kept. Tag the release (`v0.7`) to attach the rendered HTML and EPUB.
+**New editors' draft.** Edit `core-protocol/SPEC.md` in place and change the version and date on its bold lead-in line (the renderer reads them from there); update the README "Current work" bullet and the status line if the focus changed; add a line to `community/history.md`. The previous draft's change log lives in the companion notes, so no old copy is kept. Tag the release (`v0.7`) to attach the rendered HTML and EPUB.
 
-**Meeting or event.** Decisions go into the editors' draft change log; call notes (if any) go next to the spec with the date in the name. The event itself is one line in `docs/history.md`. Remove any README notice for it.
+**Meeting or event.** Decisions go into the editors' draft change log; call notes (if any) go next to the spec with the date in the name. The event itself is one line in `community/history.md`. Remove any README notice for it.
 
 **New code.** It goes to [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations), not this repository.
 
