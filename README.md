@@ -98,10 +98,10 @@ How the drafts came out of the contributed proposals: the [September 28 notes](m
 
 ## Timeline
 
-- **End of December 2026 or first week of January 2027:** version 1.0 of the specification.
-- **January–February 2027:** implementation and testing against v1.0.
-- **March–April 2027:** launch.
-- **By the end of 2027:** OMP moves to the Agentic AI Foundation.
+- **End of December 2026 / Early 2027:** Version 1.0 released.
+- **January – February 2027:** Implementation and testing against v1.0.
+- **March – April 2027:** Official protocol launch.
+- **End of 2027:** OMP moves to the Agentic AI Foundation (AAIF), Linux Foundation.
 
 ## Implementations
 
