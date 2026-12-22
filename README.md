@@ -98,10 +98,10 @@ How the drafts came out of the contributed proposals: the [September 28 notes](m
 
 ## Timeline
 
-- **End of December 2026 or first week of January 2027:** version 1.0 of the specification.
-- **January–February 2027:** implementation and testing against v1.0.
-- **March–April 2027:** launch.
-- **By the end of 2027:** OMP moves to the Agentic AI Foundation.
+- **End of December 2026 / Early 2027:** Version 1.0 released.
+- **January – February 2027:** Implementation and testing against v1.0.
+- **March – April 2027:** Official protocol launch.
+- **End of 2027:** OMP moves to the Agentic AI Foundation (AAIF), Linux Foundation.
 
 ## Implementations
 
@@ -112,6 +112,8 @@ How the drafts came out of the contributed proposals: the [September 28 notes](m
 ### Third-party implementations
 
 *Coming soon. Watch this space.*
+
+## Testing
 
 ### Conformance tests
 
@@ -128,28 +130,31 @@ The coding-agent harnesses surveyed (Claude Code, Codex, goose, OpenClaw, Letta 
 Current first, history last. AI agents: start with [AGENTS.md](AGENTS.md).
 
 ```
-core-protocol/SPEC.md                 current: the memory object, export and import (editors' draft v0.6.1)
-core-protocol/RUNTIME.md              current: the runtime and shared memory (v0.1 proposal)
-meetings/                             current: minutes, call notes and decisions for the drafts
-GOVERNANCE.md · docs/contributing.md  process
-background/                           history: scoping note, prior-art survey, AMS card, the Memory Walled Garden essay
-background/old/                       history: the contributed proposals that SPEC.md and RUNTIME.md replaced
-docs/history.md                       dated events
-AGENTS.md · CLAUDE.md                 guide for AI agents (CLAUDE.md points to AGENTS.md)
-SECURITY.md · LICENSE                 security policy, license
-media/ · tools/spec-render/           logos, the HTML and EPUB build of SPEC.md
+core-protocol/SPEC.md        current: the memory object, export and import (editors' draft v0.6.1)
+core-protocol/RUNTIME.md     current: the runtime and shared memory (v0.1 proposal)
+core-protocol/README.md      the two core files, their status and open questions
+meetings/                    current: minutes, call notes and decisions for the drafts
+community/contributing.md    how to take part: issues, pull requests, meetings
+GOVERNANCE.md                how decisions are made
+background/                  history: scoping note, prior-art survey, AMS card, the Memory Walled Garden essay
+background/old/              history: the contributed proposals that SPEC.md and RUNTIME.md replaced
+community/history.md         history: dated events and convenings
+AGENTS.md · CLAUDE.md        guide for AI agents (CLAUDE.md points to AGENTS.md)
+SECURITY.md · LICENSE        security policy, license
+media/ · tools/              logos, the HTML and EPUB build of SPEC.md
+.github/ · .claude/          the spec render workflow; the repository maintenance skill and link check
 ```
 
 Code is not in this repository: reference code and the index of outside implementations go in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations).
 
 ## How to contribute
 
-- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](core-protocol/RUNTIME.md); proposals go in `background/old/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
+- Issues and pull requests against the two core files, [SPEC.md](core-protocol/SPEC.md) and [RUNTIME.md](core-protocol/RUNTIME.md). Process and meetings: [community/contributing.md](community/contributing.md).
 - Discussion: [Discord](https://discord.gg/7emZPWAjHf) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance
 
-Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.md](GOVERNANCE.md): lazy consensus among maintainers, simple-majority TSG votes for unresolved questions, two-thirds for breaking changes. Contributions use a DCO sign-off. OMP moves to the Agentic AI Foundation by the end of 2027; the AI Disclosures Project / CS&S stewards it until then. How the initiative got here: [docs/history.md](docs/history.md).
+Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.md](GOVERNANCE.md): lazy consensus among maintainers, simple-majority TSG votes for unresolved questions, two-thirds for breaking changes. Contributions use a DCO sign-off. OMP moves to the Agentic AI Foundation by the end of 2027; the AI Disclosures Project / CS&S stewards it until then. How the initiative got here: [community/history.md](community/history.md).
 
 ## License
 
@@ -165,7 +170,7 @@ Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.m
 
 <p align="center">
   <sub><b>Project</b></sub><br>
-  <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> · <a href="#implementations"><strong>Implementations</strong></a> · <a href="docs/contributing.md"><strong>Contribute</strong></a> · <a href="background/"><strong>Background</strong></a>
+  <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> · <a href="#implementations"><strong>Implementations</strong></a> · <a href="community/contributing.md"><strong>Contribute</strong></a> · <a href="background/"><strong>Background</strong></a>
 </p>
 
 <p align="center">

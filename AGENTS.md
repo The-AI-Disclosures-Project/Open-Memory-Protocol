@@ -12,12 +12,12 @@ OMP is pre-1.0. Nothing in this repository is an adopted standard, and every MUS
 ## Process
 
 - [`GOVERNANCE.md`](GOVERNANCE.md): how decisions are made.
-- [`docs/contributing.md`](docs/contributing.md): how to open an issue or pull request. Commits need a DCO sign-off (`git commit -s`).
+- [`community/contributing.md`](community/contributing.md): how to open an issue or pull request. Commits need a DCO sign-off (`git commit -s`).
 - [`.claude/skills/ompi-repo-maintenance/`](.claude/skills/ompi-repo-maintenance/SKILL.md): rules for editing the README and docs, and the link check to run before pushing.
 
 ## Not current: history and context only
 
 - [`background/`](background/): the scoping note, prior-art survey, Agent Memory System Card and the Memory Walled Garden essay. Its [`old/`](background/old/) subfolder holds the contributed proposals (Letta, IBM, AI Disclosures Project, Cognee, PromptOwl, Sapience Labs) that SPEC.md and RUNTIME.md replaced. Do not describe OMP from these files, and do not cite their field names or verbs as OMP's.
 - Code is not in this repository. Reference code and the index of outside implementations go in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations).
-- [`docs/history.md`](docs/history.md): dated events.
+- [`community/history.md`](community/history.md): dated events.
 - `media/` (logos) and `tools/spec-render/` (the HTML and EPUB build of SPEC.md).
