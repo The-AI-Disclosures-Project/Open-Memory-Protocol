@@ -29,7 +29,12 @@
 
 # Open Memory Protocol Initiative
 
-The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is building the Open Memory Protocol (OMP), an open protocol to *transport* and *convert* memory between different AI systems for **shared, interoperable memory**. It is hosted at the [AI Disclosures Project](https://ai-disclosures.org/) ([Code for Science & Society](https://www.codeforsociety.org/)) and co-convened with IBM and Mozilla. This repository holds the working specification, the contributed proposals, prototypes and the governance documents.
+The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is building the Open Memory Protocol (OMP), an open protocol for AI-agent memory with two jobs:
+
+- **Moving memory between systems.** One agent or memory system exports its memories, with who wrote them, where they came from and what was forgotten, and another imports them without losing that history ([SPEC.md](SPEC.md), Part 4).
+- **Sharing memory through a common runtime.** Agents write, read and forget memories through the same calls (`remember`, `recall`, `forget`), so several agents and tools can work from one memory, with shared memory as an optional profile ([RUNTIME.md](RUNTIME.md), Parts 4 and 5).
+
+It is hosted at the [AI Disclosures Project](https://ai-disclosures.org/) ([Code for Science & Society](https://www.codeforsociety.org/)) and co-convened with IBM and Mozilla. This repository holds the working specification, the contributed proposals, prototypes and the governance documents.
 
 ## Current work
 
