@@ -7,7 +7,7 @@
   <a href="SPEC.md"><strong>SPEC.md</strong></a> ·
   <a href="RUNTIME.md"><strong>RUNTIME.md</strong></a> ·
   <a href="working-group/background/"><strong>Background</strong></a> ·
-  <a href="prototypes/"><strong>Prototypes</strong></a> ·
+  <a href="#implementations"><strong>Implementations</strong></a> ·
   <a href="https://ompi.fly.dev"><strong>Live demo</strong></a> ·
   <a href="GOVERNANCE.md"><strong>Governance</strong></a> ·
   <a href="docs/contributing.md"><strong>Contribute</strong></a> ·
@@ -67,6 +67,16 @@ Timeline:
 - **By the end of 2027:** OMP moves to the Agentic AI Foundation.
 
 How the drafts came out of the contributed proposals: the [September 28 notes](working-group/exchange-and-runtime/2026-09-28-common-ground.md) and the [background documents](working-group/background/).
+
+## Implementations
+
+### Reference implementations
+
+*Coming soon. Watch this space.*
+
+### Third-party implementations
+
+*Coming soon. Watch this space.*
 
 ## Supported by
 
