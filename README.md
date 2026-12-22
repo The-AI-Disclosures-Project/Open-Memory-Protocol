@@ -3,15 +3,18 @@
 </p>
 
 <p align="center">
-  <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> ·
-  <a href="SPEC.md"><strong>SPEC.md</strong></a> ·
-  <a href="RUNTIME.md"><strong>RUNTIME.md</strong></a> ·
-  <a href="working-group/background/"><strong>Background</strong></a> ·
-  <a href="#implementations"><strong>Implementations</strong></a> ·
-  <a href="https://ompi.fly.dev"><strong>Live demo</strong></a> ·
-  <a href="GOVERNANCE.md"><strong>Governance</strong></a> ·
-  <a href="docs/contributing.md"><strong>Contribute</strong></a> ·
-  <a href="https://discord.gg/7emZPWAjHf"><strong>Discord</strong></a>
+  <sub><b>Specification</b></sub><br>
+  <a href="SPEC.md"><strong>SPEC.md</strong></a> · <a href="RUNTIME.md"><strong>RUNTIME.md</strong></a>
+</p>
+
+<p align="center">
+  <sub><b>Code</b></sub><br>
+  <a href="#implementations"><strong>Implementations</strong></a> · <a href="https://ompi.fly.dev"><strong>Live demo</strong></a>
+</p>
+
+<p align="center">
+  <sub><b>Project</b></sub><br>
+  <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> · <a href="GOVERNANCE.md"><strong>Governance</strong></a> · <a href="docs/contributing.md"><strong>Contribute</strong></a> · <a href="https://discord.gg/7emZPWAjHf"><strong>Discord</strong></a> · <a href="working-group/background/"><strong>Background</strong></a>
 </p>
 
 <p align="center">
