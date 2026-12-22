@@ -1,6 +1,6 @@
 # Contributed proposals
 
-The proposals the working group distilled into the [editors' draft](../../../SPEC.md). They are kept for the record; the current work is in [SPEC.md](../../../SPEC.md) and [RUNTIME.md](../../../RUNTIME.md). This folder keeps the latest revision of each; earlier revisions are in [`archive/`](archive/). The [September 28 common-ground notes](../../exchange-and-runtime/2026-09-28-common-ground.md) compare them primitive by primitive.
+The proposals the working group distilled into the [editors' draft](../../../core-protocol/SPEC.md). They are kept for the record; the current work is in [SPEC.md](../../../core-protocol/SPEC.md) and [RUNTIME.md](../../../core-protocol/RUNTIME.md). This folder keeps the latest revision of each; earlier revisions are in [`archive/`](archive/). The [September 28 common-ground notes](../../exchange-and-runtime/2026-09-28-common-ground.md) compare them primitive by primitive.
 
 ## Latest revisions
 
@@ -28,7 +28,7 @@ Prototypes written against earlier drafts, formerly listed on the front page. Ne
 |---|---|---|
 | Cloudflare example, OMP gateway and memory stores on Workers with Cloudflare Artifacts storage | v0.5 minimal profile | [irvinebroque/omp-cloudflare](https://github.com/irvinebroque/omp-cloudflare) |
 | omp-live, three memory systems and a coding agent kept in sync | OMP interchange records | [ompi.fly.dev](https://ompi.fly.dev) · [source](https://github.com/SrulyRosenblat/ompi-foo-camp/tree/main/omp-live) |
-| Python loader / validator | Letta v0.2 draft | [prototypes/python-loader-validator/](../../../prototypes/python-loader-validator/) |
+| Python loader / validator | Letta v0.2 draft | [removed December 22, 2026; last version](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/tree/8c562a03d3c5178801fd0daf9341b6d8727808af/prototypes/python-loader-validator) |
 
 ## Adding or revising a proposal
 

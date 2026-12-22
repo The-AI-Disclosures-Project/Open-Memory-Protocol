@@ -1,6 +1,6 @@
 # Background
 
-The documents behind the Open Memory Protocol (OMP): the scoping note and prior-art survey that set out what a minimal protocol should cover, the essay that started the initiative, and the proposals the working group distilled into the current drafts. The current work is in [SPEC.md](../../SPEC.md) and [RUNTIME.md](../../RUNTIME.md).
+The documents behind the Open Memory Protocol (OMP): the scoping note and prior-art survey that set out what a minimal protocol should cover, the essay that started the initiative, and the proposals the working group distilled into the current drafts. The current work is in [SPEC.md](../../core-protocol/SPEC.md) and [RUNTIME.md](../../core-protocol/RUNTIME.md).
 
 ## What existing memory systems share
 

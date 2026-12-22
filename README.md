@@ -23,10 +23,10 @@
 
 The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is building the Open Memory Protocol (OMP), an open protocol for AI-agent memory with two jobs:
 
-- **Moving memory between systems.** One agent or memory system exports its memories, with who wrote them, where they came from and what was forgotten, and another imports them without losing that history ([SPEC.md](SPEC.md), Part 4).
-- **Sharing memory through a common runtime.** Agents write, read and forget memories through the same calls (`remember`, `recall`, `forget`), so several agents and tools can work from one memory, with shared memory as an optional profile ([RUNTIME.md](RUNTIME.md), Parts 4 and 5).
+- **Moving memory between systems.** One agent or memory system exports its memories, with who wrote them, where they came from and what was forgotten, and another imports them without losing that history ([SPEC.md](core-protocol/SPEC.md), Part 4).
+- **Sharing memory through a common runtime.** Agents write, read and forget memories through the same calls (`remember`, `recall`, `forget`), so several agents and tools can work from one memory, with shared memory as an optional profile ([RUNTIME.md](core-protocol/RUNTIME.md), Parts 4 and 5).
 
-It is hosted at the [AI Disclosures Project](https://ai-disclosures.org/) ([Code for Science & Society](https://www.codeforsociety.org/)) and co-convened with IBM and Mozilla. This repository holds the working specification, the contributed proposals, prototypes and the governance documents.
+It is hosted at the [AI Disclosures Project](https://ai-disclosures.org/) ([Code for Science & Society](https://www.codeforsociety.org/)) and co-convened with IBM and Mozilla. This repository holds the core protocol specification in [`core-protocol/`](core-protocol/), the background documents and the governance documents.
 
 ## Supported by
 
@@ -69,8 +69,8 @@ Start here. These two files are the protocol; everything else in the repository 
 
 | File | What it specifies | Status |
 |---|---|---|
-| **[SPEC.md](SPEC.md)** | **Moving memory.** The memory object (a body plus metadata), the standard fields, provenance, links and lineage, versioning, forgetting, and how a set of memories is exported and imported. | Editors' draft v0.6.1, November 25, 2026 ([rendered](https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/)). Revision history, the export manifest, transfer intent and conformance still marked "needs work". |
-| **[RUNTIME.md](RUNTIME.md)** | **Sharing memory.** The calls an agent uses to write and read memory (`remember`, `recall`, `lookup`, `forget`, `observe`, `decorate`), a capability declaration, shared memory as an optional profile, and conformance profiles. | v0.1 proposal from Vasilije Markovic (Cognee), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)). Open questions in Part 8. |
+| **[SPEC.md](core-protocol/SPEC.md)** | **Moving memory.** The memory object (a body plus metadata), the standard fields, provenance, links and lineage, versioning, forgetting, and how a set of memories is exported and imported. | Editors' draft v0.6.1, November 25, 2026 ([rendered](https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/)). Revision history, the export manifest, transfer intent and conformance still marked "needs work". |
+| **[RUNTIME.md](core-protocol/RUNTIME.md)** | **Sharing memory.** The calls an agent uses to write and read memory (`remember`, `recall`, `lookup`, `forget`, `observe`, `decorate`), a capability declaration, shared memory as an optional profile, and conformance profiles. | v0.1 proposal from Vasilije Markovic (Cognee), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)). Open questions in Part 8. |
 
 A third file, BINDING.md (how a memory system is bound to an agent harness), is in review in [PR #109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109) and is due to merge before v1.0.
 
@@ -122,19 +122,19 @@ The coding-agent harnesses surveyed (Claude Code, Codex, goose, OpenClaw, Letta 
 Current first, history last. AI agents: start with [AGENTS.md](AGENTS.md).
 
 ```
-SPEC.md                               current: the memory object, export and import (editors' draft v0.6.1)
-RUNTIME.md                            current: the runtime and shared memory (v0.1 proposal)
+core-protocol/SPEC.md                 current: the memory object, export and import (editors' draft v0.6.1)
+core-protocol/RUNTIME.md              current: the runtime and shared memory (v0.1 proposal)
 working-group/exchange-and-runtime/   current: decisions, call notes and minutes for the drafts
 GOVERNANCE.md · docs/contributing.md  process
 working-group/background/             history: scoping note, prior-art survey, AMS card, the Memory Walled Garden essay
 working-group/background/old/         history: the contributed proposals that SPEC.md and RUNTIME.md replaced
-prototypes/                           experimental code against older drafts
 docs/history.md · media/ · tools/     dated events, logos, the spec renderer
+AGENTS.md · SECURITY.md · LICENSE     guide for AI agents, security policy, license
 ```
 
 ## How to contribute
 
-- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/background/old/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
+- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](core-protocol/RUNTIME.md); proposals go in `working-group/background/old/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
 - Discussion: [Discord](https://discord.gg/7emZPWAjHf) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance
@@ -150,7 +150,7 @@ Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.m
 
 <p align="center">
   <sub><b>Specification</b></sub><br>
-  <a href="SPEC.md"><strong>SPEC.md</strong></a> · <a href="RUNTIME.md"><strong>RUNTIME.md</strong></a>
+  <a href="core-protocol/SPEC.md"><strong>SPEC.md</strong></a> · <a href="core-protocol/RUNTIME.md"><strong>RUNTIME.md</strong></a>
 </p>
 
 <p align="center">
