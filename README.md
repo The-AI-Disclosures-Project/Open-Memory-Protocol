@@ -3,26 +3,6 @@
 </p>
 
 <p align="center">
-  <sub><b>Specification</b></sub><br>
-  <a href="SPEC.md"><strong>SPEC.md</strong></a> · <a href="RUNTIME.md"><strong>RUNTIME.md</strong></a>
-</p>
-
-<p align="center">
-  <sub><b>Project</b></sub><br>
-  <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> · <a href="#implementations"><strong>Implementations</strong></a> · <a href="docs/contributing.md"><strong>Contribute</strong></a> · <a href="working-group/background/"><strong>Background</strong></a>
-</p>
-
-<p align="center">
-  <sub><b>Discord</b></sub><br>
-  <a href="https://discord.gg/7emZPWAjHf"><strong>Join the Discord</strong></a>
-</p>
-
-<p align="center">
-  <sub><b>Social</b></sub><br>
-  <a href="https://www.linkedin.com/company/open-memory-protocol"><strong>LinkedIn</strong></a>
-</p>
-
-<p align="center">
   <sub><b>Hosted at</b></sub><br>
   <a href="https://ai-disclosures.org/"><img src="media/aidp-logo-centred.png" alt="AI Disclosures Project" height="72"></a>
 </p>
@@ -155,3 +135,25 @@ Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.m
 
 - Specification documents: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Code in this repository: [Apache 2.0](LICENSE)
+
+---
+
+<p align="center">
+  <sub><b>Specification</b></sub><br>
+  <a href="SPEC.md"><strong>SPEC.md</strong></a> · <a href="RUNTIME.md"><strong>RUNTIME.md</strong></a>
+</p>
+
+<p align="center">
+  <sub><b>Project</b></sub><br>
+  <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> · <a href="#implementations"><strong>Implementations</strong></a> · <a href="docs/contributing.md"><strong>Contribute</strong></a> · <a href="working-group/background/"><strong>Background</strong></a>
+</p>
+
+<p align="center">
+  <sub><b>Discord</b></sub><br>
+  <a href="https://discord.gg/7emZPWAjHf"><strong>Join the Discord</strong></a>
+</p>
+
+<p align="center">
+  <sub><b>Social</b></sub><br>
+  <a href="https://www.linkedin.com/company/open-memory-protocol"><strong>LinkedIn</strong></a>
+</p>
