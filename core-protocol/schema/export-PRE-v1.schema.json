@@ -108,8 +108,9 @@
       "items": {
         "$ref": "#/$defs/fileEntry"
       },
-      "description": "Bundle form only: the files that carry the records.",
-      "x-omp-status": "needs-work"
+      "description": "Bundle form only: the files that carry the records. SPEC.md 4.1 says a bundle holds one or more .jsonl record files.",
+      "x-omp-status": "needs-work",
+      "minItems": 1
     },
     "tombstones": {
       "type": "array",

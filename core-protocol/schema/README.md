@@ -12,7 +12,7 @@ Every top-level field carries two annotations that validators ignore and readers
 - `x-omp-status`: `draft` (in SPEC.md, no open question found), `needs-work` (SPEC.md marks the section needs work), `proposed` (in a Proposed block or in RUNTIME.md, not yet in SPEC.md's field table) or `ambiguous` (the text is unclear, or SPEC.md and RUNTIME.md disagree).
 - `x-omp-open`: what is unsettled, with the section or issue that holds it.
 
-The biggest open points: SPEC.md makes `media_type` required and RUNTIME.md makes it optional; RUNTIME.md uses `evidence` where SPEC.md uses `supported_by` links; `intent` is required in 4.1 but not under Proposed U-13; profile names are not fixed; no format is defined for `protocol_version`, `scope`, contributor `id` or `origin`; and exports have no signature or encryption yet (#96, #97).
+The biggest open points: SPEC.md makes `media_type` required and RUNTIME.md makes it optional; RUNTIME.md uses `evidence` where SPEC.md uses `supported_by` links, and makes `created_at` optional at runtime; RUNTIME.md names a `body_schema` field SPEC.md does not have; `intent` is required in 4.1 but not under Proposed U-13; profile names are not fixed; no format is defined for `protocol_version`, `scope`, contributor `id` or `origin`; and exports have no signature or encryption yet (#96, #97).
 
 A schema checks the shape of data, not behaviour: what `forget` does, how a move export completes, or whether a `checksum` is correct. Those need the conformance tests, which are not written yet.
 

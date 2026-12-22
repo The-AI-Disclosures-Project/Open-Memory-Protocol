@@ -12,7 +12,7 @@
     "created_at",
     "body"
   ],
-  "x-omp-open": "RUNTIME.md 1.1 makes media_type optional (a memory without one is text/plain); SPEC.md 1.2 makes it required. SPEC.md 3.3.1 lets a receiver mint rev when an exporter sends none, which contradicts rev being required.",
+  "x-omp-open": "RUNTIME.md 1.1 makes media_type optional (a memory without one is text/plain); SPEC.md 1.2 makes it required. SPEC.md 3.3.1 lets a receiver mint rev when an exporter sends none, which contradicts rev being required. RUNTIME.md 1.2 lists origin among a revision's system-set fields, but neither SPEC.md 1.2 nor RUNTIME.md 4.0 has an origin field on the memory; in an export it comes from the manifest.",
   "properties": {
     "identifier": {
       "type": "string",
@@ -36,10 +36,11 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "Bounded, nearest-first list of earlier rev strings reachable through self-targeting supersedes links. At least 32 entries RECOMMENDED.",
+      "description": "Bounded, nearest-first list of earlier rev strings reachable through self-targeting supersedes links. At least 32 entries RECOMMENDED. Deduplicated and never containing the revision's own rev (RUNTIME.md 3.2).",
       "x-omp-status": "ambiguous",
       "x-omp-open": "SPEC.md 1.2 says 'Omitted at runtime'; RUNTIME.md 1.1 says the harness 'may be shown' it. 'Bounded' has no upper limit.",
-      "x-omp-source": "SPEC.md 1.2, 3.3.1; RUNTIME.md 1.1"
+      "x-omp-source": "SPEC.md 1.2, 3.3.1; RUNTIME.md 1.1, 3.2",
+      "uniqueItems": true
     },
     "path": {
       "type": "string",
@@ -114,8 +115,9 @@
     "created_at": {
       "$ref": "#/$defs/timestamp",
       "description": "When the system recorded the memory.",
-      "x-omp-status": "draft",
-      "x-omp-source": "SPEC.md 1.2"
+      "x-omp-status": "ambiguous",
+      "x-omp-source": "SPEC.md 1.2; RUNTIME.md 4.0, 4.1",
+      "x-omp-open": "Required in SPEC.md 1.2; optional (created_at?) in RUNTIME.md 4.0's runtime Memory shape, where the system assigns it (4.1)."
     },
     "valid_from": {
       "$ref": "#/$defs/timestamp",
@@ -186,7 +188,7 @@
     },
     "body": {
       "type": "string",
-      "description": "The content of the memory, a UTF-8 string, never a nested object. Empty or a summary when stub is true.",
+      "description": "The content of the memory, a UTF-8 string, never a nested object. Empty or a summary when stub is true. At runtime, a remember request that is a bare string is read as { body, media_type: text/plain } (RUNTIME.md 4.1).",
       "x-omp-status": "draft",
       "x-omp-source": "SPEC.md 1.1, 1.2"
     },
@@ -225,31 +227,48 @@
       "type": "array",
       "description": "What the memory rests on: a transcript turn, a document, a web page or another memory.",
       "x-omp-status": "ambiguous",
-      "x-omp-open": "RUNTIME.md 1.1 lists evidence among 'the v0.6 fields', but SPEC.md 1.2 has no evidence field; SPEC.md carries evidence as supported_by links, and SPEC.md 1.3 and RUNTIME.md's example express the same evidence in the two different ways. Item keys here (ref, relation, rev, dangling) come from RUNTIME.md's example and 1.2, not a definition.",
-      "x-omp-source": "RUNTIME.md 1.1, 5.2 rule 3",
+      "x-omp-open": "RUNTIME.md 1.1 lists evidence among 'the v0.6 fields' and RUNTIME.md 4.0 types it as (string | Evidence)[] with Evidence = { ref?, relation, dangling?, at?, rev?, origin? } (U-2), but SPEC.md 1.2 has no evidence field; SPEC.md carries evidence as supported_by links. SPEC.md 1.3 and RUNTIME.md's example express the same evidence in the two different ways.",
+      "x-omp-source": "RUNTIME.md 1.1, 4.0, 5.2 rule 3",
       "items": {
-        "type": "object",
-        "properties": {
-          "ref": {
+        "oneOf": [
+          {
             "type": "string",
-            "description": "What the evidence points at: a transcript turn, a document, a URL or a memory identifier. Omitted when dangling is true and the reader cannot follow it (RUNTIME.md 5.2 rule 3)."
+            "description": "A bare reference."
           },
-          "relation": {
-            "type": "string",
-            "examples": [
-              "stated",
-              "observed"
+          {
+            "type": "object",
+            "required": [
+              "relation"
             ],
-            "x-omp-open": "Only 'stated' and 'observed' appear, in RUNTIME.md's example; no list is defined."
-          },
-          "rev": {
-            "type": "string",
-            "minLength": 1
-          },
-          "dangling": {
-            "type": "boolean"
+            "properties": {
+              "ref": {
+                "type": "string",
+                "description": "What the evidence points at. Omitted when dangling is true and the reader cannot follow it (RUNTIME.md 5.2 rule 3)."
+              },
+              "relation": {
+                "type": "string",
+                "examples": [
+                  "stated",
+                  "observed"
+                ],
+                "x-omp-open": "Only 'stated' and 'observed' appear, in RUNTIME.md's example; no list is defined."
+              },
+              "dangling": {
+                "type": "boolean"
+              },
+              "at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "rev": {
+                "type": "string",
+                "minLength": 1
+              },
+              "origin": {
+                "type": "string"
+              }
+            }
           }
-        }
+        ]
       }
     },
     "auditable": {
@@ -258,6 +277,12 @@
       "x-omp-status": "ambiguous",
       "x-omp-open": "RUNTIME.md 1.1 cites it as SPEC.md I-13, but SPEC.md v0.6.1 has no auditable field. A computed value may not belong in interchange at all.",
       "x-omp-source": "RUNTIME.md 1.1, Part 7"
+    },
+    "body_schema": {
+      "description": "An optional schema or source-type field for structured or relational sources and opaque documents such as PDFs.",
+      "x-omp-status": "proposed",
+      "x-omp-open": "RUNTIME.md 4.0 names body_schema 'as SPEC.md I-17 and I-18 define them', but I-18 was moved to a GitHub issue on 2026-11-24 and SPEC.md v0.6.1 has no such field. Type not defined, so no type is set here.",
+      "x-omp-source": "RUNTIME.md 4.0; meetings/2026-11-09-working-spec-v0.6-notes.md I-18"
     }
   },
   "allOf": [
@@ -395,7 +420,7 @@
           "type": "string",
           "description": "A memory identifier, URI, path, or plain string. MAY be omitted only when dangling is true.",
           "x-omp-status": "ambiguous",
-          "x-omp-open": "A plain string, a path and a memory identifier are not distinguishable without type. Proposed in issue #69: a fragment on link targets."
+          "x-omp-open": "A plain string, a path and a memory identifier are not distinguishable without type. Proposed in issue #69: a fragment on link targets. RUNTIME.md 4.0's runtime Link type makes target required and has no type, dangling or at keys."
         },
         "type": {
           "type": "string",
