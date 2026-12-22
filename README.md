@@ -76,7 +76,7 @@ A third file, BINDING.md (how a memory system is bound to an agent harness), is 
 
 ## Current work (as of December 22, 2026)
 
-**Version 1.0 is in progress**, due at the end of December 2026 or the first week of January 2027. OMP is pre-1.0 and has no reference implementation yet. The first target is coding-agent harnesses such as Claude Code, Codex, goose and Letta Code.
+**Version 1.0 of the Open Memory Protocol is in progress**, due at the end of December 2026 or the first week of January 2027. OMP is pre-1.0 and has no reference implementation yet. The first target is coding-agent harnesses such as Claude Code, Codex, goose and Letta Code.
 
 **Latest Minutes & Action Items:** core contributor working session, December 21, 2026 ([minutes, pdf](meetings/2026-12-21-core-contributor-working-session.pdf)). The call agreed on weekly rotating maintainers from January 1, with one approval from another maintainer enough to merge; on two repositories, this one for the specification and a second for reference code and an index of outside implementations; on human-written pull request descriptions; and on renaming "admin" to "binding" and merging it before v1.0.
 
