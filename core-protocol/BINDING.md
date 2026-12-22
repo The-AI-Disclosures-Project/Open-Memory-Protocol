@@ -1,6 +1,6 @@
 # Open Memory Protocol: Binding (v0.1 draft)
 
-**Draft v0.1, 2026-12-10.** Prepared for the exchange-and-runtime working group. Not an adopted OMP standard. Companions: [SPEC.md](SPEC.md), [RUNTIME.md](RUNTIME.md), [agreed decisions](working-group/exchange-and-runtime/2026-11-09-working-spec-v0.6-decisions.md), [open questions](working-group/exchange-and-runtime/2026-11-09-working-spec-v0.6-notes.md), [threat model](working-group/exchange-and-runtime/2026-10-14-threat-model.md).
+**Draft v0.1, 2026-12-10.** Prepared for the exchange-and-runtime working group. Not an adopted OMP standard. Companions: [SPEC.md](SPEC.md), [RUNTIME.md](RUNTIME.md), [agreed decisions](../meetings/2026-11-09-working-spec-v0.6-decisions.md), [open questions](../meetings/2026-11-09-working-spec-v0.6-notes.md), [threat model](../meetings/2026-10-14-threat-model.md).
 
 ---
 
