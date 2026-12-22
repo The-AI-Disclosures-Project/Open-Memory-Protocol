@@ -8,13 +8,18 @@
 </p>
 
 <p align="center">
-  <sub><b>Code</b></sub><br>
-  <a href="#implementations"><strong>Implementations</strong></a> · <a href="https://ompi.fly.dev"><strong>Live demo</strong></a>
+  <sub><b>Project</b></sub><br>
+  <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> · <a href="#implementations"><strong>Implementations</strong></a> · <a href="docs/contributing.md"><strong>Contribute</strong></a> · <a href="working-group/background/"><strong>Background</strong></a>
 </p>
 
 <p align="center">
-  <sub><b>Project</b></sub><br>
-  <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> · <a href="GOVERNANCE.md"><strong>Governance</strong></a> · <a href="docs/contributing.md"><strong>Contribute</strong></a> · <a href="https://discord.gg/7emZPWAjHf"><strong>Discord</strong></a> · <a href="working-group/background/"><strong>Background</strong></a>
+  <sub><b>Discord</b></sub><br>
+  <a href="https://discord.gg/7emZPWAjHf"><strong>Join the Discord</strong></a>
+</p>
+
+<p align="center">
+  <sub><b>Social</b></sub><br>
+  <a href="https://www.linkedin.com/company/open-memory-protocol"><strong>LinkedIn</strong></a>
 </p>
 
 <p align="center">
@@ -140,7 +145,7 @@ docs/history.md · media/ · tools/     dated events, logos, the spec renderer
 ## How to contribute
 
 - Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](RUNTIME.md); proposals go in `working-group/background/old/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
-- Discussion: [Discord](https://discord.gg/B8Fhcech4) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
+- Discussion: [Discord](https://discord.gg/7emZPWAjHf) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance
 
