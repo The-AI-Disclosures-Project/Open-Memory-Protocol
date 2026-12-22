@@ -25,6 +25,41 @@ The [Open Memory Protocol Initiative (OMPI)](https://openmemoryprotocol.org) is 
 
 It is hosted at the [AI Disclosures Project](https://ai-disclosures.org/) ([Code for Science & Society](https://www.codeforsociety.org/)) and co-convened with IBM and Mozilla. This repository holds the working specification, the contributed proposals, prototypes and the governance documents.
 
+## Supported by
+
+<p align="center">
+  <sub>Founding Partners</sub><br>
+  <a href="https://elevenlabs.io/"><img src="media/supported-by/elevenlabs.svg" alt="ElevenLabs" height="53"></a>
+</p>
+
+<p align="center">
+  <sub>Contributors and implementers</sub><br>
+  <a href="https://www.cognee.ai/"><img src="media/supported-by/cognee.svg" alt="Cognee" height="52"></a>
+  <a href="https://www.cloudflare.com/"><img src="media/supported-by/cloudflare.svg" alt="Cloudflare" height="52"></a>
+  <a href="https://www.mastercard.com/"><img src="media/supported-by/mastercard.svg" alt="Mastercard" height="52"></a>
+  <a href="https://huggingface.co/"><img src="media/supported-by/huggingface.svg" alt="Hugging Face" height="52"></a>
+  <a href="https://www.oreilly.com/"><img src="media/supported-by/oreilly.svg" alt="O'Reilly Media" height="52"></a>
+  <a href="https://www.baseten.co/"><img src="media/supported-by/baseten.svg" alt="Baseten" height="52"></a>
+  <a href="https://www.langchain.com/"><img src="media/supported-by/langchain.svg" alt="LangChain" height="52"></a>
+  <a href="https://neo4j.com/"><img src="media/supported-by/neo4j.svg" alt="Neo4j" height="52"></a>
+  <a href="https://www.pinecone.io/"><img src="media/supported-by/pinecone.svg" alt="Pinecone" height="52"></a>
+  <a href="https://macpaw.com/"><img src="media/supported-by/macpaw.svg" alt="MacPaw" height="52"></a>
+  <a href="https://www.getzep.com/"><img src="media/supported-by/zep.svg" alt="Zep" height="52"></a>
+  <a href="https://dare.cmu.edu/"><img src="media/supported-by/dare.png" alt="DARE: A Carnegie Mellon University Project" height="52"></a>
+  <a href="https://dosu.dev/"><img src="media/supported-by/dosu.svg" alt="Dosu" height="52"></a>
+  <a href="https://causality.ai/"><img src="media/supported-by/causality.svg" alt="Causality" height="52"></a>
+  <a href="https://miso.ai/"><img src="media/supported-by/miso.svg" alt="Miso.ai" height="52"></a>
+  <a href="https://koodos.com/"><img src="media/supported-by/koodos.svg" alt="Koodos Labs" height="52"></a>
+  <a href="https://promptowl.ai/"><img src="media/supported-by/promptowl.png" alt="PromptOwl" height="52"></a>
+  <a href="https://spnc.ai/"><img src="media/supported-by/sapience.png" alt="Sapience Labs" height="52"></a>
+  <a href="https://speqq.com/"><img src="media/supported-by/speqq.svg" alt="Speqq" height="52"></a>
+  <a href="https://egoistmachines.com/"><img src="media/supported-by/egoist-machines.svg" alt="Egoist Machines" height="52"></a>
+  <a href="https://www.memoryplugin.com/"><img src="media/supported-by/memoryplugin.svg" alt="MemoryPlugin" height="52"></a>
+  <a href="https://joinquantum.ai/"><img src="media/supported-by/quantum-ai-institute.svg" alt="Quantum AI Institute" height="52"></a>
+</p>
+
+<p align="center"><b>Block</b> · <b>goose</b> · <b>LlamaIndex</b> · <b>Letta</b> · <b>Basic Memory</b></p>
+
 ## Core specification
 
 Start here. These two files are the protocol; everything else in the repository is process, history or code.
@@ -65,41 +100,6 @@ How the drafts came out of the contributed proposals: the [September 28 notes](w
 ### Third-party implementations
 
 *Coming soon. Watch this space.*
-
-## Supported by
-
-<p align="center">
-  <sub>Founding Partners</sub><br>
-  <a href="https://elevenlabs.io/"><img src="media/supported-by/elevenlabs.svg" alt="ElevenLabs" height="53"></a>
-</p>
-
-<p align="center">
-  <sub>Contributors and implementers</sub><br>
-  <a href="https://www.cognee.ai/"><img src="media/supported-by/cognee.svg" alt="Cognee" height="52"></a>
-  <a href="https://www.cloudflare.com/"><img src="media/supported-by/cloudflare.svg" alt="Cloudflare" height="52"></a>
-  <a href="https://www.mastercard.com/"><img src="media/supported-by/mastercard.svg" alt="Mastercard" height="52"></a>
-  <a href="https://huggingface.co/"><img src="media/supported-by/huggingface.svg" alt="Hugging Face" height="52"></a>
-  <a href="https://www.oreilly.com/"><img src="media/supported-by/oreilly.svg" alt="O'Reilly Media" height="52"></a>
-  <a href="https://www.baseten.co/"><img src="media/supported-by/baseten.svg" alt="Baseten" height="52"></a>
-  <a href="https://www.langchain.com/"><img src="media/supported-by/langchain.svg" alt="LangChain" height="52"></a>
-  <a href="https://neo4j.com/"><img src="media/supported-by/neo4j.svg" alt="Neo4j" height="52"></a>
-  <a href="https://www.pinecone.io/"><img src="media/supported-by/pinecone.svg" alt="Pinecone" height="52"></a>
-  <a href="https://macpaw.com/"><img src="media/supported-by/macpaw.svg" alt="MacPaw" height="52"></a>
-  <a href="https://www.getzep.com/"><img src="media/supported-by/zep.svg" alt="Zep" height="52"></a>
-  <a href="https://dare.cmu.edu/"><img src="media/supported-by/dare.png" alt="DARE: A Carnegie Mellon University Project" height="52"></a>
-  <a href="https://dosu.dev/"><img src="media/supported-by/dosu.svg" alt="Dosu" height="52"></a>
-  <a href="https://causality.ai/"><img src="media/supported-by/causality.svg" alt="Causality" height="52"></a>
-  <a href="https://miso.ai/"><img src="media/supported-by/miso.svg" alt="Miso.ai" height="52"></a>
-  <a href="https://koodos.com/"><img src="media/supported-by/koodos.svg" alt="Koodos Labs" height="52"></a>
-  <a href="https://promptowl.ai/"><img src="media/supported-by/promptowl.png" alt="PromptOwl" height="52"></a>
-  <a href="https://spnc.ai/"><img src="media/supported-by/sapience.png" alt="Sapience Labs" height="52"></a>
-  <a href="https://speqq.com/"><img src="media/supported-by/speqq.svg" alt="Speqq" height="52"></a>
-  <a href="https://egoistmachines.com/"><img src="media/supported-by/egoist-machines.svg" alt="Egoist Machines" height="52"></a>
-  <a href="https://www.memoryplugin.com/"><img src="media/supported-by/memoryplugin.svg" alt="MemoryPlugin" height="52"></a>
-  <a href="https://joinquantum.ai/"><img src="media/supported-by/quantum-ai-institute.svg" alt="Quantum AI Institute" height="52"></a>
-</p>
-
-<p align="center"><b>Block</b> · <b>goose</b> · <b>LlamaIndex</b> · <b>Letta</b> · <b>Basic Memory</b></p>
 
 ## Why an open memory protocol
 
