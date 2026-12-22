@@ -1,6 +1,6 @@
 # Open Memory Protocol: review of a promotion, proposed text for RUNTIME.md 5.3
 
-**Proposal, 2026-12-11.** DARE (Carnegie Mellon University), for the exchange-and-runtime working group. It takes [RUNTIME.md](../../RUNTIME.md) v0.1 as given and proposes text for one step of its optional shared-memory profile: the review a promotion waits for (5.3). Not an adopted OMP standard. Discussion: [#76](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/76).
+**Proposal, 2026-12-11.** DARE (Carnegie Mellon University), for the exchange-and-runtime working group. It takes [RUNTIME.md](../core-protocol/RUNTIME.md) v0.1 as given and proposes text for one step of its optional shared-memory profile: the review a promotion waits for (5.3). Not an adopted OMP standard. Discussion: [#76](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/76).
 
 **How to read.** MUST, SHOULD and MAY are RFC 2119 keywords and every one of them is a proposal. Section numbers and R-n are RUNTIME.md's.
 
