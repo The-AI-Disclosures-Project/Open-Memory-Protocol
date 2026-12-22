@@ -74,7 +74,7 @@ Start here. These two files are the protocol; everything else in the repository 
 
 A third file, BINDING.md (how a memory system is bound to an agent harness), is in review in [PR #109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109) and is due to merge before v1.0.
 
-## Current work
+## Current work (as of December 22, 2026)
 
 **Version 1.0 is in progress**, due at the end of December 2026 or the first week of January 2027. OMP is pre-1.0 and has no reference implementation yet. The first target is coding-agent harnesses such as Claude Code, Codex, goose and Letta Code.
 
@@ -128,9 +128,13 @@ working-group/exchange-and-runtime/   current: decisions, call notes and minutes
 GOVERNANCE.md · docs/contributing.md  process
 working-group/background/             history: scoping note, prior-art survey, AMS card, the Memory Walled Garden essay
 working-group/background/old/         history: the contributed proposals that SPEC.md and RUNTIME.md replaced
-docs/history.md · media/ · tools/     dated events, logos, the spec renderer
-AGENTS.md · SECURITY.md · LICENSE     guide for AI agents, security policy, license
+docs/history.md                       dated events
+AGENTS.md · CLAUDE.md                 guide for AI agents (CLAUDE.md points to AGENTS.md)
+SECURITY.md · LICENSE                 security policy, license
+media/ · tools/spec-render/           logos, the HTML and EPUB build of SPEC.md
 ```
+
+Code is not in this repository: reference code and the index of outside implementations go in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations).
 
 ## How to contribute
 
