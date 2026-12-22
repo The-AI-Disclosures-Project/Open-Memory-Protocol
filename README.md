@@ -82,14 +82,14 @@ Under discussion:
 - Pull requests: BINDING.md ([#109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109)); `prime`, loading memory at session start, RUNTIME 4.6 ([#117](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/117)); and review text for promoting a memory to a wider audience, RUNTIME 5.3 ([#105](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/105)). [All open pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls).
 - Proposed protocol changes: what forgetting does to memories derived from the forgotten one ([#98](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/98), [#114](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/114)), signed exports and tombstones ([#97](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/97)), a minimal lifecycle event ([#110](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/110)), and a read-only conformance profile ([#107](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/107)). [All protocol-change issues](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues?q=is%3Aissue+is%3Aopen+label%3Aprotocol-change).
 
-Timeline:
+How the drafts came out of the contributed proposals: the [September 28 notes](working-group/exchange-and-runtime/2026-09-28-common-ground.md) and the [background documents](working-group/background/).
+
+## Timeline
 
 - **End of December 2026 or first week of January 2027:** version 1.0 of the specification.
 - **January–February 2027:** implementation and testing against v1.0.
 - **March–April 2027:** launch.
 - **By the end of 2027:** OMP moves to the Agentic AI Foundation.
-
-How the drafts came out of the contributed proposals: the [September 28 notes](working-group/exchange-and-runtime/2026-09-28-common-ground.md) and the [background documents](working-group/background/).
 
 ## Implementations
 
