@@ -12,10 +12,11 @@ The repository is a document set, not a codebase. Its job is to let a reader fin
 ```
 SPEC.md                               the current editors' draft; the only copy anyone edits
 working-group/exchange-and-runtime/   the draft's companion decisions and notes, call notes, spec PRs in progress
-working-group/past-proposals/         contributed proposals, latest revision of each; archive/ holds superseded ones;
+working-group/background/             scoping note, prior-art/, AMS card, the-memory-walled-garden/; README.md is the index
+working-group/background/old/         contributed proposals, latest revision of each; archive/ holds superseded ones;
                                       README.md there is the index with one-paragraph summaries
 prototypes/                           experimental code, one folder per prototype, README.md lists them all
-docs/                                 contributing.md, history.md, prior-art/, the-memory-walled-garden/
+docs/                                 contributing.md, history.md
 media/                                logos only
 tools/spec-render/                    pandoc build of SPEC.md into HTML and EPUB
 GOVERNANCE.md · SECURITY.md · LICENSE · README.md
@@ -25,7 +26,7 @@ Do not add a top-level folder. New material goes into one of these. `SPEC.md` an
 
 ## Rules the README follows
 
-1. **Index, not essay.** One line per artifact, in a table: name, who it is from, link. Summaries live in the folder index (`working-group/past-proposals/README.md`, `prototypes/README.md`), not in the README.
+1. **Index, not essay.** One line per artifact, in a table: name, who it is from, link. Summaries live in the folder index (`working-group/background/old/README.md`, `prototypes/README.md`), not in the README.
 2. **Latest only.** The README and the folder index list the latest revision of each proposal. A superseded revision is `git mv`'d to `archive/` and gets a row in the index's "Superseded revisions" table. Nothing is deleted.
 3. **Past goes to history.** Dated events, convenings and milestones live in `docs/history.md`. The README's "Current work" holds only what is current: status line, current editors' draft, open PRs under review, the next event. A time-bound notice carries an HTML comment saying when to remove it, and is removed after the event.
 4. **Every claim has a file behind it.** Before writing that a draft "covers X", that an organization is a partner or implementer, or that governance works a certain way, find the sentence in the repo that says so. The governance paragraph is a summary of `GOVERNANCE.md` and nothing more. No headcounts, no "we hope to grow" lists, no "reference implementer" while the status line says none exists.
@@ -36,13 +37,13 @@ Do not add a top-level folder. New material goes into one of these. `SPEC.md` an
 
 ## Playbooks
 
-**New revision of a proposal.** `git mv` the old file to `working-group/past-proposals/archive/`; add the new `draft-vX.Y-<org>.md`; update the index (summary, superseded table) and the README table row; fix the self-reference in the new file if it points at the old revision. Run the link check.
+**New revision of a proposal.** `git mv` the old file to `working-group/background/old/archive/`; add the new `draft-vX.Y-<org>.md`; update the index (summary, superseded table); fix the self-reference in the new file if it points at the old revision. Run the link check.
 
 **New editors' draft.** Edit `SPEC.md` in place and change the version and date on its bold lead-in line (the renderer reads them from there); update the README "Current work" bullet and the status line if the focus changed; add a line to `docs/history.md`. The previous draft's change log lives in the companion notes, so no old copy is kept. Tag the release (`v0.7`) to attach the rendered HTML and EPUB.
 
 **Meeting or event.** Decisions go into the editors' draft change log; call notes (if any) go next to the spec with the date in the name. The event itself is one line in `docs/history.md`. Remove any README notice for it.
 
-**New prototype.** Folder under `prototypes/` with its own README that states which draft it targets; one row in the README "Code" table and one bullet in `prototypes/README.md`. Links inside the prototype README to root files are `../../`.
+**New prototype.** Folder under `prototypes/` with its own README that states which draft it targets; one bullet in `prototypes/README.md`. Links inside the prototype README to root files are `../../`.
 
 **Reviewing a README or docs PR.** Ask of every changed sentence: is it backed by a file, is it duplicated one hop away, is it a date now in the past, does it name a path that exists. Then run the link check.
 
