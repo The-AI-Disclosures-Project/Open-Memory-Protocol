@@ -1,6 +1,6 @@
 # Security policy
 
-This policy covers the experimental code in [`prototypes/`](prototypes/) and the protocol text itself: a flaw in the specification that would let a conforming implementation leak, forge or resurrect memory is a security issue, not only an editorial one.
+This policy covers the protocol text: a flaw in the specification that would let a conforming implementation leak, forge or resurrect memory is a security issue, not only an editorial one.
 
 ## Reporting
 
@@ -16,5 +16,4 @@ Reporters are credited in the advisory unless they ask not to be.
 
 ## Scope notes
 
-- The prototypes are sketches with no release process; a fix lands on `main` and the advisory names the commit.
 - Memory objects exchanged under this protocol may carry adversarial content. The threat model being drafted in [PR #17](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/17) is the right place for design-level concerns; a concrete exploit of the current text goes through this policy.
