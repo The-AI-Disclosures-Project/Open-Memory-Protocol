@@ -2,7 +2,7 @@
 
 Open Memory Protocol coding sprint, 2026-12-08. Breakout: "Agent runtime spec focused group (interaction between memory system and agent)". Members: Chris Riley, Siva Ragavan, Sruly Rosenblat, Taylor Dolezal.
 
-Section numbers refer to [RUNTIME.md](../../RUNTIME.md) v0.1 unless they name SPEC.md.
+Section numbers refer to [RUNTIME.md](../core-protocol/RUNTIME.md) v0.1 unless they name SPEC.md.
 
 ## 1. A runtime is each agent's own way of reaching memory
 
