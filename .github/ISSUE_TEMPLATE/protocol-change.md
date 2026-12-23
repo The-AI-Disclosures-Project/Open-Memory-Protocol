@@ -18,8 +18,8 @@ labels: protocol-change
 
 ## Evidence
 
-<!-- An implementation report issue, a link to code, or "none yet" (the issue is parked until there is some). -->
+<!-- A link to an Implementation Report discussion or to code, or "none yet" (the issue is parked until there is some). -->
 
 ## AI use
 
-<!-- Tool and what it did, or "None". See docs/contributing.md section 8. -->
+<!-- Tool and what it did, or "None". See AI_POLICY.md. -->
