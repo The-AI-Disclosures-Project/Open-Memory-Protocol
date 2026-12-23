@@ -140,7 +140,7 @@ AI_POLICY.md                 rules for contributing with AI tools
 background/                  history: scoping note, prior-art survey, AMS card, the Memory Walled Garden essay
 background/old/              history: the contributed proposals that SPEC.md and RUNTIME.md replaced
 community/history.md         history: dated events and convenings
-AGENTS.md · CLAUDE.md        guide for AI agents (CLAUDE.md points to AGENTS.md)
+AGENTS.md · CLAUDE.md        guide for AI agents (CLAUDE.md imports AGENTS.md and AI_POLICY.md)
 SECURITY.md · LICENSE        security policy, license
 media/ · tools/              logos, the HTML and EPUB build of SPEC.md
 .github/ · .claude/          the spec render workflow; the repository maintenance skill and link check
