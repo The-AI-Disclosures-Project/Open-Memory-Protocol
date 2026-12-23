@@ -4,6 +4,8 @@ How to shape the specification, report on an implementation, or join the working
 
 If you use AI tools, read the [AI policy](../AI_POLICY.md) first.
 
+We assume good intent. Everyone here has a day job and sees the problem from a different side. When someone does something you disagree with, say so on the thread and work it out there.
+
 ## 1. What this repository holds
 
 The specification, and nothing that has to be run.
@@ -14,6 +16,7 @@ The specification, and nothing that has to be run.
 | `meetings/` | dated decisions, open questions, minutes and call notes | maintainers, after each call |
 | `background/`, `background/old/` | history: the scoping note, prior art, and the contributed proposals the drafts replaced | the author of a proposal, on their own file |
 | `README.md` | the front page: what the protocol is, partners, events, links | maintainers, as an editorial change; a time-sensitive edit on one approval (section 6) |
+| `MAINTAINERS.md` | who the maintainers are and whose week it is | maintainers (section 3) |
 | `community/` | this guide and the history of the initiative | maintainers |
 | `tools/spec-render/`, `media/` | the HTML and EPUB build of SPEC.md, logos | maintainers |
 
@@ -32,10 +35,21 @@ An implementation report is not an issue. If you build against the drafts, post 
 
 ## 3. Triage
 
-- One maintainer triages each week, by rotation. Triage means: set the one kind label, link duplicates, ask for a missing field, and set a priority (section 4) or `parked`.
-- Every new issue gets a first reply within 7 days; every PR within 14. The reply is one of **merge**, **change** (what has to change), **park** (why, and what would unpark it) or **close** (why). The reason stays on the thread.
+**The triager.** One maintainer is the triager each week, by rotation, starting January 1, 2027. The maintainers and the rotation are listed in [MAINTAINERS.md](../MAINTAINERS.md); the first triager is drawn at random.
+
+The triager's job in one sentence: every open issue and pull request ends the week with a label, a reply and a next step.
+
+- For that week the triager owns the queue. They set the kind label, link duplicates, ask for a missing field, set a priority (section 4) or `parked`, and decide **merge**, **change**, **park** or **close** without waiting for the rest of the group. Normative text still goes through section 5, and a breaking change through [GOVERNANCE.md](../GOVERNANCE.md).
+- The rotation does not stop anyone else from reviewing. It means one person is answerable for the queue.
+- Every new issue gets a first reply within 7 days; every PR within 14, counted from when it leaves Draft. The reply is one of **merge**, **change** (what has to change), **park** (why, and what would unpark it) or **close** (why). The reason stays on the thread.
 - `parked` is not a judgment on the idea. It means the evidence or the milestone is not there yet; the issue stays open and is re-read when either arrives.
 - A PR whose author has not replied in 30 days is closed with a note that it can be reopened.
+
+**One approval merges.** A pull request merges on one approval from a maintainer other than its author, once its waiting period (sections 5 and 6) has run. A maintainer who wants to weigh in and has not had the time says so on the thread and names a date; the PR waits until that date and no longer.
+
+**Disagreeing with a decision.** A maintainer who disagrees with a triage decision says so on the thread and asks for a 30-minute call. The maintainers on the call decide by simple majority, and the outcome is recorded on the thread. What that cannot settle goes to the Technical Steering Group under [GOVERNANCE.md](../GOVERNANCE.md).
+
+**Reviewing these rules.** The triager's duties are reviewed at the first call of each month, and this section is changed to match what the work turned out to be.
 
 ## 4. What gets worked on first
 
@@ -50,14 +64,14 @@ Review time is the scarce resource. The order:
 
 Tie-breakers, in order: the number of independent implementations the change affects; then age. An open question on which two implementations disagree is put on the next working-group call; one on which no implementation exists is not.
 
-**One milestone at a time.** The working group names the current milestone (for example "v0.7: shared memory and the manifest") and lists its open questions in the decisions file. Work inside the milestone is reviewed; work outside it is labelled `parked` or `later` with the milestone it belongs to. The milestone changes at a call, and the change is recorded.
+**One milestone at a time.** The working group names the current milestone and lists its open questions in the decisions file. The current one is v1.0, due the first week of January 2027. Work inside the milestone is reviewed; work outside it is labelled `parked` or `later` with the milestone it belongs to. The milestone changes at a call, and the change is recorded.
 
 ## 5. From proposal to spec text
 
 1. Open a `protocol-change` issue (section 2). Discussion runs in the open for at least 14 days.
 2. A maintainer summarises the discussion in a comment on the issue: the exact text, the section, the evidence, the alternatives considered.
 3. The author or the maintainer opens a PR against `SPEC.md` or `RUNTIME.md` carrying that text and nothing else. The PR links the issue. It may be opened while the discussion is still running, so the 7 days of step 4 can run inside the 14 days of step 1; it merges no earlier than 14 days after the issue was opened.
-4. Lazy consensus among maintainers for 7 days, two maintainer approvals for normative text (one for docs). A breaking change needs a migration plan and a two-thirds TSG vote ([GOVERNANCE.md](../GOVERNANCE.md)).
+4. Lazy consensus among maintainers for 7 days, then one approval from a maintainer other than the author (section 3). A breaking change needs a migration plan and a two-thirds TSG vote ([GOVERNANCE.md](../GOVERNANCE.md)).
 5. On merge, the same PR adds a line to the decisions file in [`meetings/`](../meetings/) (date, issue, decision, who). A decision without that line is not a decision.
 
 **Issues that depend on each other.** Each stays its own issue, but one PR may close several when they cannot land separately (a versioning change that needs a checksum change, for example). The PR lists every issue it closes and says why they belong together.
@@ -69,6 +83,7 @@ The drafts hold only agreed text. Proposals live in issues and PRs; how a decisi
 ## 6. Pull requests
 
 - Address only one concern with the PR. Issues that depend on each other may share one PR (section 5).
+- Keep a PR in Draft until you have read all of it and are ready to defend it ([AI policy](../AI_POLICY.md), rule 2). Triage starts when it leaves Draft.
 - Normative text changes come only through section 5. A PR that changes what a conforming implementation must do, with no linked issue, is parked.
 - **Editorial changes.** A clarification, an example or a rewording that does not change what a conforming implementation must do needs no issue. Open a PR labelled `editorial` and say in its description that the meaning is unchanged. It merges after 7 days of lazy consensus and one maintainer approval. If a maintainer says it changes the meaning, it becomes a `protocol-change` and goes through section 5. A typo or broken-link fix merges on one approval with no wait.
 - **README.** An edit to `README.md` is an editorial change. A time-sensitive edit (a new partner, an event link) merges at once on one other maintainer's approval, with the reason in the PR description.
