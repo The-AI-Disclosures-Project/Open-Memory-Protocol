@@ -230,7 +230,16 @@ type Memory = {                       // the runtime representation (SPEC.md 3.4
 };
 type Link = { target: string; rel: string; rev?: string; origin?: string };                       // SPEC.md I-5b, rev for version
 type Evidence = { ref?: string; relation: string; dangling?: boolean; at?: string; rev?: string; origin?: string };   // U-2
-type Contributor = { id: string; kind: "human" | "agent" | "system"; contribution?: string; name?: string; model?: string; at?: string; accountable?: boolean };   // SPEC.md 3.1
+type Contributor = {                  // SPEC.md 3.1
+  id: string;
+  contribution?: string;
+  name?: string;
+  at?: string;
+  accountable?: boolean;
+} & (
+  | { kind: "agent"; model?: string }
+  | { kind: "human" | "system"; model?: never }
+);
 ```
 
 
