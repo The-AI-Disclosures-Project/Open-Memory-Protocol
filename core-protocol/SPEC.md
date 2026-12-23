@@ -210,11 +210,11 @@ For example:
 {
   "tombstones": [
     {
-      "identifier": "9b2e7c14-...",
+      "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31",
       "rev": "a41c9d02"
     },
     {
-      "identifier": "4f1a0d22-..."
+      "identifier": "4f1a0d22-8c3b-4e91-a210-7d6e5c4b3a29"
     }
   ]
 }
@@ -231,6 +231,8 @@ A snapshot or full-history export SHOULD carry every tombstone the store holds. 
 After a delete, the content of every covered revision MUST NOT be retrievable from the store or its exports. What the audit profile records about a delete is stated in Part 6.
 
 Deleting a memory SHOULD NOT automatically delete memories derived from it. References to deleted memories or revisions become dangling references (4.3) and MUST be preserved and marked as such. Derived memories remain until the implementation's policy deletes them, invalidates them using `valid_until` (3.3.3), or re-derives them.
+
+For example, store B has imported `r1`, the only revision of a daily recap from store A. The user retracts one of the three messages paraphrased in the recap. Even after the source message is deleted, the recap itself may still disclose what it said. If A sets `valid_until` on the recap, §3.3.3 recommends that B exclude it from current reads once that time passes. If B retains `r1`, its text can still appear in an explicit historical read or a `history` export (4.1). To propagate the deletion of `r1`, A sends `{ "identifier": "24feeca9-2073-42dc-8029-2cf24c2c01a8", "rev": "r1" }` in its `tombstones` list. Once B applies it, the content of `r1` is no longer retrievable from B or its exports. B can apply the tombstone before a replacement is ready. A can later write a clean `r2` under the same identifier.
 
 Receivers identify forgotten memories by their `origin` and `identifier`, and by `rev` where provided. A tombstone applies to every copy of the covered revision, regardless of when that copy was exported. The `forgotten_at` timestamp is not required for anti-resurrection.
 
@@ -291,8 +293,8 @@ Example manifest:
   "intent": "copy",
   "media_types": ["text/markdown", "application/json"],
   "files": [
-    { "path": "tombstones.jsonl", "kind": "tombstones", "count": 12, "checksum": "sha256:..." },
-    { "path": "memories.jsonl", "kind": "memories", "count": 1840211, "checksum": "sha256:..." },
+    { "path": "tombstones.jsonl", "kind": "tombstones", "count": 12, "checksum": "sha256:25f8959b7480bd3dd7401d9670ba1705bd74dc0c2fe194d4e048abc3425a7695" },
+    { "path": "memories.jsonl", "kind": "memories", "count": 1840211, "checksum": "sha256:29823c1b5d24abecbb757edc88608d3990da2f43664f355862924988af2681df" },
     { "path": "references/", "kind": "references", "count": 3402 }
   ]
 }
