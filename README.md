@@ -136,10 +136,11 @@ core-protocol/README.md      the two core files, their status and open questions
 meetings/                    current: minutes, call notes and decisions for the drafts
 community/contributing.md    how to take part: issues, pull requests, meetings
 GOVERNANCE.md                how decisions are made
+AI_POLICY.md                 rules for contributing with AI tools
 background/                  history: scoping note, prior-art survey, AMS card, the Memory Walled Garden essay
 background/old/              history: the contributed proposals that SPEC.md and RUNTIME.md replaced
 community/history.md         history: dated events and convenings
-AGENTS.md · CLAUDE.md        guide for AI agents (CLAUDE.md points to AGENTS.md)
+AGENTS.md · CLAUDE.md        guide for AI agents (CLAUDE.md imports AGENTS.md and AI_POLICY.md)
 SECURITY.md · LICENSE        security policy, license
 media/ · tools/              logos, the HTML and EPUB build of SPEC.md
 .github/ · .claude/          the spec render workflow; the repository maintenance skill and link check
@@ -149,7 +150,7 @@ Code is not in this repository: reference code and the index of outside implemen
 
 ## How to contribute
 
-- Issues and pull requests against the two core files, [SPEC.md](core-protocol/SPEC.md) and [RUNTIME.md](core-protocol/RUNTIME.md). Process and meetings: [community/contributing.md](community/contributing.md).
+- Issues and pull requests against the two core files, [SPEC.md](core-protocol/SPEC.md) and [RUNTIME.md](core-protocol/RUNTIME.md). Process and meetings: [community/contributing.md](community/contributing.md). Using AI tools? Read the [AI policy](AI_POLICY.md).
 - Discussion: [Discord](https://discord.gg/7emZPWAjHf) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance

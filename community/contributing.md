@@ -2,6 +2,8 @@
 
 How to shape the specification or join the working group.
 
+If you use AI tools, read the [AI policy](../AI_POLICY.md) first.
+
 ## Ways to contribute
 
 - **Specification feedback.** Read the two core files, [SPEC.md](../core-protocol/SPEC.md) (editors' draft v0.6.1) and [RUNTIME.md](../core-protocol/RUNTIME.md) (v0.1 proposal), and open an issue or a pull request against them. Earlier contributed proposals are kept for the record in [`background/old/`](../background/old/).
