@@ -1,0 +1,72 @@
+name: Repository hygiene
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Relative links
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check relative links in Markdown
+        run: python3 -I .claude/skills/ompi-repo-maintenance/check_links.py
+
+  dco:
+    name: DCO sign-off
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify Signed-off-by trailer on all PR commits
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          missing=0
+          while IFS= read -r sha; do
+            msg=$(git log -1 --format=%B "$sha")
+            if ! printf '%s\n' "$msg" | grep -qE '^Signed-off-by: .+ <.+@.+>$'; then
+              echo "::error::Commit $sha is missing a DCO Signed-off-by trailer (use 'git commit -s')."
+              missing=1
+            fi
+          done < <(git rev-list --no-merges "${BASE_SHA}..${HEAD_SHA}")
+          exit "$missing"
+
+  size-label:
+    name: PR size label
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Apply size/* label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const total = (pr.additions || 0) + (pr.deletions || 0);
+            const target =
+              total < 10 ? 'size/XS' :
+              total < 30 ? 'size/S' :
+              total < 100 ? 'size/M' :
+              total < 500 ? 'size/L' : 'size/XL';
+            const existing = (pr.labels || []).map(l => l.name).filter(n => n.startsWith('size/'));
+            for (const old of existing) {
+              if (old !== target) {
+                await github.rest.issues.removeLabel({ ...context.repo, issue_number: pr.number, name: old }).catch(() => {});
+              }
+            }
+            if (!existing.includes(target)) {
+              await github.rest.issues.addLabels({ ...context.repo, issue_number: pr.number, labels: [target] });
+            }
