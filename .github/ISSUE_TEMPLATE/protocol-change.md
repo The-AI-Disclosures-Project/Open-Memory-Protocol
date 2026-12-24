@@ -1,7 +1,7 @@
 ---
 name: Protocol change
-about: A correction, extension, new field or conformance change to SPEC.md or RUNTIME.md
-labels: protocol-change
+about: A correction, extension, new field or conformance change to SPEC.md, RUNTIME.md or BINDING.md
+labels: kind/protocol-change
 ---
 
 ## Summary (about 100 words)
@@ -10,7 +10,7 @@ labels: protocol-change
 
 ## Section
 
-<!-- SPEC.md 3.3.6, RUNTIME.md 4.1, an open question id (U-n, I-n, R-n). -->
+<!-- SPEC.md 3.3.6, RUNTIME.md 4.1, BINDING.md 1.3, or an open question id (U-n, I-n, R-n). -->
 
 ## Proposed text
 
