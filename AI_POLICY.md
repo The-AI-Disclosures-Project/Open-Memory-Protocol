@@ -23,7 +23,7 @@ It applies to issues, pull requests, review comments and discussion threads. It 
 
 7. **Check what it claims.** Before you submit, check every spec section, field name, issue number, link and test result the text mentions. Every one has to exist and say what you say it says.
 
-8. **Keep AI reviews readable.** Before you post an AI summary or review on someone else's issue or PR, check what it found. Then either write it up yourself or trim it until it's easy to read.
+8. **Keep AI reviews readable.** Before you post an AI summary or review on someone else's issue or PR, check what it found. Then either write it up yourself or trim it until it's easy to read. Agents and contributors can use the [readability skill](.claude/skills/ompi-readability/SKILL.md) to tighten dense drafts before posting.
 
 ## What maintainers will do
 

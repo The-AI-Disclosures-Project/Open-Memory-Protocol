@@ -14,6 +14,7 @@ OMP is pre-1.0. Nothing in this repository is an adopted standard, and every MUS
 - [`GOVERNANCE.md`](GOVERNANCE.md): how decisions are made.
 - [`community/contributing.md`](community/contributing.md): how to open an issue or pull request. Commits need a DCO sign-off (`git commit -s`).
 - [`.claude/skills/ompi-repo-maintenance/`](.claude/skills/ompi-repo-maintenance/SKILL.md): rules for editing the README and docs, and the link check to run before pushing.
+- [`.claude/skills/ompi-readability/`](.claude/skills/ompi-readability/SKILL.md): required readability pass for tightening prose, issues, PRs, and reviews before posting.
 
 ## Rules for AI agents
 
@@ -24,7 +25,7 @@ Full policy: [`AI_POLICY.md`](AI_POLICY.md). These rules apply to issues, pull r
 - **Keep unreviewed PRs in Draft.** If you open a PR with the human's approval before they have read every line of prose, open it as a Draft until they are ready to defend it.
 - **Verify every claim and run code.** Check that every spec section, field name, issue number, link and test result you cite actually exists and says what you claim. Run any code you change and confirm it works.
 - **Disclose AI use.** Include a short note in the issue or PR description saying which tool was used and what it did (an `Assisted-by: <tool and model>` commit trailer is optional).
-- **Keep it short and readable.** Put the problem and proposed change in the first paragraph, stick to one proposal per issue, put long tables/logs in a linked file or gist, and trim AI-generated reviews so they are easy for a busy reviewer to read.
+- **Keep it short and readable.** Put the problem and proposed change in the first paragraph, stick to one proposal per issue, put long tables/logs in a linked file or gist, and run the [readability skill](.claude/skills/ompi-readability/SKILL.md) to tighten prose and AI-generated reviews for a busy reviewer.
 
 ## Not current: history and context only
 
