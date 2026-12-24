@@ -42,3 +42,31 @@ jobs:
             fi
           done < <(git rev-list --no-merges "${BASE_SHA}..${HEAD_SHA}")
           exit "$missing"
+
+  size-label:
+    name: PR size label
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Apply size/* label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const total = (pr.additions || 0) + (pr.deletions || 0);
+            const target =
+              total < 10 ? 'size/XS' :
+              total < 30 ? 'size/S' :
+              total < 100 ? 'size/M' :
+              total < 500 ? 'size/L' : 'size/XL';
+            const existing = (pr.labels || []).map(l => l.name).filter(n => n.startsWith('size/'));
+            for (const old of existing) {
+              if (old !== target) {
+                await github.rest.issues.removeLabel({ ...context.repo, issue_number: pr.number, name: old }).catch(() => {});
+              }
+            }
+            if (!existing.includes(target)) {
+              await github.rest.issues.addLabels({ ...context.repo, issue_number: pr.number, labels: [target] });
+            }

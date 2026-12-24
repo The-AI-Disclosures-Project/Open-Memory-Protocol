@@ -1,7 +1,7 @@
 ---
 name: Discussion / Open question
 about: A protocol question or design direction that is not yet a concrete text change
-labels: Discussion
+labels: kind/discussion
 ---
 
 ## Question (first paragraph)
