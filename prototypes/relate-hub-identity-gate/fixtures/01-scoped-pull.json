@@ -1,0 +1,89 @@
+{
+  "scenario": "01-scoped-pull",
+  "title": "Scoped pull — no unreadable spaces leak",
+  "spec_refs": ["RUNTIME 5.1", "RUNTIME 5.2 Rule 3", "SPEC 4.1"],
+  "related_issues": ["#72", "#67", "#73"],
+  "description": "An edge agent pulls from a multi-space hub while requesting both authorized and unauthorized spaces. Only readable spaces enter pull_params and SelectionManifest (zero_delegation=true), no unreadable spaces leak, and unreadable evidence references are redacted as dangling without ref.",
+  "hub_setup": {
+    "hub_origin": "store:11111111-1111-4111-8111-111111111111",
+    "spaces": [
+      {"name": "agent:codex-1", "owner": "agent:codex-1", "acl": {"ref": "agent:codex-1", "version": 1}},
+      {"name": "user:alice", "owner": "user:alice", "acl": {"ref": "user:alice", "version": 2}},
+      {"name": "user:bob", "owner": "user:bob", "acl": {"ref": "user:bob", "version": 1}},
+      {"name": "team:platform", "owner": "user:alice", "acl": {"ref": "team:platform", "version": 5}},
+      {"name": "org:acme", "owner": "user:admin", "acl": {"ref": "org:acme", "version": 3}}
+    ],
+    "grants": {
+      "user:alice": {"agent:codex-1": ["read"]},
+      "team:platform": {"agent:codex-1": ["read"]}
+    },
+    "memories": [
+      {
+        "identifier": "11111111-1111-4111-8111-111111111101",
+        "rev": "r-agent-1",
+        "media_type": "text/plain",
+        "created_at": "2026-12-08T08:00:00Z",
+        "scope": ["agent:codex-1"],
+        "body": "Agent scratchpad: prefer ripgrep for repo scans."
+      },
+      {
+        "identifier": "11111111-1111-4111-8111-111111111102",
+        "rev": "r-alice-1",
+        "media_type": "text/plain",
+        "created_at": "2026-12-08T08:05:00Z",
+        "scope": ["user:alice"],
+        "body": "Alice prefers concise PR checklists."
+      },
+      {
+        "identifier": "11111111-1111-4111-8111-111111111103",
+        "rev": "r-bob-1",
+        "media_type": "text/plain",
+        "created_at": "2026-12-08T08:10:00Z",
+        "scope": ["user:bob"],
+        "body": "CONFIDENTIAL BOB PRIVATE NOTE — must never leak."
+      },
+      {
+        "identifier": "11111111-1111-4111-8111-111111111104",
+        "rev": "r-team-1",
+        "media_type": "text/markdown",
+        "created_at": "2026-12-08T08:15:00Z",
+        "scope": ["team:platform"],
+        "evidence": [
+          {"ref": "11111111-1111-4111-8111-111111111103", "relation": "derived_from"}
+        ],
+        "body": "Team platform deploys on Tuesdays and Thursdays."
+      },
+      {
+        "identifier": "11111111-1111-4111-8111-111111111105",
+        "rev": "r-org-1",
+        "media_type": "text/plain",
+        "created_at": "2026-12-08T08:20:00Z",
+        "scope": ["org:acme"],
+        "body": "ORG EXECUTIVE MEMO — unreadable by agent:codex-1."
+      }
+    ]
+  },
+  "caller": {
+    "id": "agent:codex-1",
+    "acting_for": "user:alice"
+  },
+  "requested_spaces": ["agent:codex-1", "user:alice", "user:bob", "team:platform", "org:acme"],
+  "now": "2026-12-08T10:00:00Z",
+  "ttl_seconds": 3600,
+  "expected": {
+    "readable_spaces": ["agent:codex-1", "team:platform", "user:alice"],
+    "excluded_spaces": ["user:bob", "org:acme"],
+    "acl_versions": {"agent:codex-1": 1, "team:platform": 5, "user:alice": 2},
+    "zero_delegation": true,
+    "returned_identifiers": [
+      "11111111-1111-4111-8111-111111111101",
+      "11111111-1111-4111-8111-111111111102",
+      "11111111-1111-4111-8111-111111111104"
+    ],
+    "leaked_identifiers": [
+      "11111111-1111-4111-8111-111111111103",
+      "11111111-1111-4111-8111-111111111105"
+    ],
+    "dangling_evidence_on": "11111111-1111-4111-8111-111111111104"
+  }
+}

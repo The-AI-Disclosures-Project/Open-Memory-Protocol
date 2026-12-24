@@ -1,0 +1,94 @@
+{
+  "scenario": "e2e-multi-agent-loop",
+  "title": "Issue #72 end-to-end loop: Agent 1 push -> private admit -> human promote -> Agent 2 pull & build -> Web UI inspect",
+  "spec_refs": ["RUNTIME 5.1", "RUNTIME 5.2 Rule 1", "RUNTIME 5.2 Rule 3", "RUNTIME 5.3", "SPEC 3.1"],
+  "related_issues": ["#72", "#67", "#73"],
+  "description": "Exercises the complete organization-wide memory hub loop tracked in Issue #72: Agent 1 pushes a new learning which lands privately; Agent 2 cannot see it yet; Agent 1 proposes promotion to team:engineering (pending_review); human reviewer approves promotion; Agent 2 pulls and receives the promoted learning, builds a derived learning on top of it (allowed within team:engineering, blocked from widening to org:acme); and every gate/pull/promotion/hub artifact serializes cleanly to JSON for Web UI inspection.",
+  "hub_setup": {
+    "hub_origin": "store:99999999-9999-4999-8999-999999999911",
+    "spaces": [
+      {"name": "agent:researcher-1", "owner": "agent:researcher-1", "acl": {"ref": "agent:researcher-1", "version": 1}},
+      {"name": "agent:builder-2", "owner": "agent:builder-2", "acl": {"ref": "agent:builder-2", "version": 1}},
+      {"name": "user:alice", "owner": "user:alice", "acl": {"ref": "user:alice", "version": 1}},
+      {"name": "team:engineering", "owner": "user:alice", "acl": {"ref": "team:engineering", "version": 1}},
+      {"name": "org:acme", "owner": "user:admin", "acl": {"ref": "org:acme", "version": 1}}
+    ],
+    "grants": {
+      "agent:researcher-1": {"user:alice": ["read"]},
+      "team:engineering": {
+        "agent:researcher-1": ["read"],
+        "agent:builder-2": ["read", "write"]
+      },
+      "org:acme": {
+        "agent:builder-2": ["read", "write"]
+      }
+    }
+  },
+  "actors": {
+    "agent_1": {"id": "agent:researcher-1", "acting_for": "user:alice"},
+    "human_approver": {"id": "user:alice"},
+    "agent_2": {"id": "agent:builder-2", "acting_for": "user:bob"}
+  },
+  "edge_origins": {
+    "agent_1": "store:e1111111-1111-4111-8111-111111111111",
+    "agent_2": "store:e2222222-2222-4222-8222-222222222222"
+  },
+  "learning_1": {
+    "identifier": "99999999-9999-4999-8999-999999999901",
+    "media_type": "text/markdown",
+    "title": "Neo4j vector index warmup latency",
+    "tags": ["performance", "neo4j"],
+    "provenance_hint": [{"id": "user:alice", "contribution": "instructed"}],
+    "relate.card_id": "learn-001",
+    "body": "Warming the Neo4j vector index on cold start reduces p99 recall latency from 420ms to 38ms."
+  },
+  "learning_2_private": {
+    "identifier": "99999999-9999-4999-8999-999999999902",
+    "media_type": "text/markdown",
+    "title": "Startup hook checklist based on warmup finding",
+    "tags": ["performance", "runbook"],
+    "links": [
+      {"rel": "derived_from", "type": "memory", "target": "99999999-9999-4999-8999-999999999901"}
+    ],
+    "body": "Add a non-blocking index warmup probe to the service readiness script before serving traffic."
+  },
+  "learning_2_team": {
+    "identifier": "99999999-9999-4999-8999-999999999903",
+    "space": "team:engineering",
+    "media_type": "text/markdown",
+    "title": "Team readiness probe standard",
+    "links": [
+      {"rel": "derived_from", "type": "memory", "target": "99999999-9999-4999-8999-999999999901"}
+    ],
+    "body": "All engineering services should run the index warmup probe in startup hooks."
+  },
+  "learning_2_org_violation": {
+    "identifier": "99999999-9999-4999-8999-999999999904",
+    "space": "org:acme",
+    "media_type": "text/markdown",
+    "links": [
+      {"rel": "derived_from", "type": "memory", "target": "99999999-9999-4999-8999-999999999901"}
+    ],
+    "body": "Attempt to widen a team:engineering-derived learning directly into org:acme."
+  },
+  "timestamps": {
+    "t1_agent1_push": "2026-12-08T10:00:00Z",
+    "t2_agent2_early_pull": "2026-12-08T10:02:00Z",
+    "t3_agent1_propose_promote": "2026-12-08T10:05:00Z",
+    "t4_human_approve_promote": "2026-12-08T10:10:00Z",
+    "t5_agent2_pull_after_promote": "2026-12-08T10:15:00Z",
+    "t6_agent2_build_push": "2026-12-08T10:20:00Z"
+  },
+  "expected": {
+    "t1_admitted_space": "agent:researcher-1",
+    "t1_promotion_status": "private",
+    "t2_agent2_sees_learning_1": false,
+    "t3_propose_outcome": "pending_review",
+    "t4_approve_outcome": "promoted",
+    "t4_conflict_resolved": true,
+    "t5_agent2_sees_learning_1": true,
+    "t6_outcomes": ["created", "created", "rejected"],
+    "t6_org_rejection_reason": "scope_ceiling_exceeded",
+    "t6_org_limiting_space": "team:engineering"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "scenario": "04-forget-while-offline",
+  "title": "Forget while offline — stale revision rejected; next pull drops local copy",
+  "spec_refs": ["SPEC 3.3.4", "RUNTIME 3.4", "RUNTIME 4.4"],
+  "related_issues": ["#72", "#67", "#73"],
+  "description": "A memory is forgotten on the hub while an edge agent is offline. When the edge pushes a stale revision, the gate rejects it with reason='forgotten' (anti-resurrection). Within the same push batch, staged tombstones run before staged memories. On the next pull, the forgotten memory is omitted and its tombstone is delivered so the edge drops its local copy.",
+  "hub_setup": {
+    "hub_origin": "store:44444444-4444-4444-8444-444444444411",
+    "spaces": [
+      {"name": "agent:edge-1", "owner": "agent:edge-1", "acl": {"ref": "agent:edge-1", "version": 1}},
+      {"name": "team:platform", "owner": "user:alice", "acl": {"ref": "team:platform", "version": 1}}
+    ],
+    "grants": {
+      "team:platform": {
+        "agent:edge-1": ["read", "write"]
+      }
+    },
+    "memories": [
+      {
+        "identifier": "44444444-4444-4444-8444-444444444401",
+        "rev": "r1",
+        "media_type": "text/plain",
+        "created_at": "2026-12-08T08:00:00Z",
+        "scope": ["team:platform"],
+        "body": "Legacy incident note that will be forgotten under GDPR request."
+      },
+      {
+        "identifier": "44444444-4444-4444-8444-444444444402",
+        "rev": "r1",
+        "media_type": "text/plain",
+        "created_at": "2026-12-08T08:05:00Z",
+        "scope": ["agent:edge-1"],
+        "body": "Same-batch memory forgotten before staged revision."
+      }
+    ]
+  },
+  "offline_forget": {
+    "caller": {"id": "user:alice"},
+    "tombstone": {
+      "origin": "store:44444444-4444-4444-8444-444444444411",
+      "identifier": "44444444-4444-4444-8444-444444444401",
+      "reason": "user_request"
+    },
+    "at": "2026-12-08T09:00:00Z"
+  },
+  "edge_caller": {
+    "id": "agent:edge-1",
+    "acting_for": "user:alice"
+  },
+  "edge_push": {
+    "at": "2026-12-08T10:00:00Z",
+    "staged_tombstones": [
+      {
+        "origin": "store:44444444-4444-4444-8444-444444444411",
+        "identifier": "44444444-4444-4444-8444-444444444402",
+        "reason": "error"
+      }
+    ],
+    "staged_memories": [
+      {
+        "identifier": "44444444-4444-4444-8444-444444444401",
+        "origin": "store:44444444-4444-4444-8444-444444444411",
+        "rev": "r2-offline",
+        "supersedes": ["r1"],
+        "space": "team:platform",
+        "media_type": "text/plain",
+        "body": "Offline edit attempting to resurrect forgotten memory M1."
+      },
+      {
+        "identifier": "44444444-4444-4444-8444-444444444402",
+        "origin": "store:44444444-4444-4444-8444-444444444411",
+        "rev": "r2-same-batch",
+        "supersedes": ["r1"],
+        "space": "agent:edge-1",
+        "media_type": "text/plain",
+        "body": "Staged revision arriving in the same batch as its own tombstone."
+      }
+    ]
+  },
+  "expected": {
+    "tombstone_outcomes": ["forgotten"],
+    "memory_outcomes": ["rejected", "rejected"],
+    "memory_reasons": ["forgotten", "forgotten"],
+    "next_pull_memory_identifiers": [],
+    "next_pull_tombstone_identifiers": [
+      "44444444-4444-4444-8444-444444444401",
+      "44444444-4444-4444-8444-444444444402"
+    ]
+  }
+}

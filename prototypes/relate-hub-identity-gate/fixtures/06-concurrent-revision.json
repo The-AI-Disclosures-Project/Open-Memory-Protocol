@@ -1,0 +1,105 @@
+{
+  "scenario": "06-concurrent-revision",
+  "title": "Concurrent revision — second agent's push returns branched with conflict",
+  "spec_refs": ["RUNTIME 3.2", "RUNTIME 4.1", "RUNTIME 5.4"],
+  "related_issues": ["#72", "#67", "#73"],
+  "description": "Two agents hold r1 of a shared team memory. Agent alpha pushes r2a superseding r1 (updated). Agent beta, offline with r1, pushes r2b superseding r1 (lagging current head r2a) and receives outcome='branched' with both heads kept and an open concurrent conflict. Re-pushing r2a is skipped idempotently, and pushing resolution r3 superseding [r2a, r2b] merges both heads.",
+  "hub_setup": {
+    "hub_origin": "store:66666666-6666-4666-8666-666666666611",
+    "spaces": [
+      {"name": "agent:alpha", "owner": "agent:alpha", "acl": {"ref": "agent:alpha", "version": 1}},
+      {"name": "agent:beta", "owner": "agent:beta", "acl": {"ref": "agent:beta", "version": 1}},
+      {"name": "team:paper", "owner": "user:alice", "acl": {"ref": "team:paper", "version": 1}}
+    ],
+    "grants": {
+      "team:paper": {
+        "agent:alpha": ["read", "write"],
+        "agent:beta": ["read", "write"]
+      }
+    },
+    "memories": [
+      {
+        "identifier": "66666666-6666-4666-8666-666666666601",
+        "rev": "r1",
+        "media_type": "text/plain",
+        "created_at": "2026-12-08T08:00:00Z",
+        "scope": ["team:paper"],
+        "body": "Section 3 uses the 2025 dataset, n=412."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "name": "alpha_updates_r1_to_r2a",
+      "caller": {"id": "agent:alpha", "acting_for": "user:alice"},
+      "at": "2026-12-08T09:00:00Z",
+      "staged_memories": [
+        {
+          "identifier": "66666666-6666-4666-8666-666666666601",
+          "origin": "store:66666666-6666-4666-8666-666666666611",
+          "rev": "r2a",
+          "supersedes": ["r1"],
+          "space": "team:paper",
+          "media_type": "text/plain",
+          "body": "Section 3 uses the 2025 dataset, n=398 after exclusions."
+        }
+      ],
+      "expected_outcome": "updated",
+      "expected_heads": ["r2a"]
+    },
+    {
+      "name": "beta_concurrent_r2b_branches",
+      "caller": {"id": "agent:beta", "acting_for": "user:bob"},
+      "at": "2026-12-08T09:05:00Z",
+      "staged_memories": [
+        {
+          "identifier": "66666666-6666-4666-8666-666666666601",
+          "origin": "store:66666666-6666-4666-8666-666666666611",
+          "rev": "r2b",
+          "supersedes": ["r1"],
+          "space": "team:paper",
+          "media_type": "text/plain",
+          "body": "Section 3 uses the 2025 dataset, n=412 across two clinical sites."
+        }
+      ],
+      "expected_outcome": "branched",
+      "expected_heads": ["r2a", "r2b"],
+      "expected_conflict_kind": "concurrent"
+    },
+    {
+      "name": "alpha_idempotent_retry_r2a",
+      "caller": {"id": "agent:alpha", "acting_for": "user:alice"},
+      "at": "2026-12-08T09:06:00Z",
+      "staged_memories": [
+        {
+          "identifier": "66666666-6666-4666-8666-666666666601",
+          "origin": "store:66666666-6666-4666-8666-666666666611",
+          "rev": "r2a",
+          "supersedes": ["r1"],
+          "space": "team:paper",
+          "media_type": "text/plain",
+          "body": "Section 3 uses the 2025 dataset, n=398 after exclusions."
+        }
+      ],
+      "expected_outcome": "skipped_idempotent"
+    },
+    {
+      "name": "alpha_resolves_both_heads",
+      "caller": {"id": "agent:alpha", "acting_for": "user:alice"},
+      "at": "2026-12-08T09:10:00Z",
+      "staged_memories": [
+        {
+          "identifier": "66666666-6666-4666-8666-666666666601",
+          "origin": "store:66666666-6666-4666-8666-666666666611",
+          "rev": "r3",
+          "supersedes": ["r2a", "r2b"],
+          "space": "team:paper",
+          "media_type": "text/plain",
+          "body": "Section 3 uses the 2025 dataset, n=398 after exclusions across two clinical sites."
+        }
+      ],
+      "expected_outcome": "updated",
+      "expected_heads": ["r3"]
+    }
+  ]
+}
