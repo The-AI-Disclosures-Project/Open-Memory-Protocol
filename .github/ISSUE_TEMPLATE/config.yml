@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Implementation report
+    url: https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/discussions/new?category=implementation-report
+    about: Built something against OMP? Share what mapped cleanly and what didn't in Discussions.
+  - name: Implementations, adapters, SDKs & registry
+    url: https://github.com/The-AI-Disclosures-Project/omp-implementations
+    about: Submit shared code, conformance tooling, or register your implementation in registry/.
+  - name: Join the working group (Discord)
+    url: https://discord.gg/7emZPWAjHf
+    about: Working-group coordination and meeting announcements.
