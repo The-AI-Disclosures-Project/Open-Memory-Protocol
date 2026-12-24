@@ -1,0 +1,13 @@
+{
+  "protocol_version": "0.6",
+  "origin": "store:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "origin_name": "Synthetic portability fixture A",
+  "exported_at": "2026-12-08T18:00:00Z",
+  "profiles": ["minimal"],
+  "selection": "history",
+  "intent": "copy",
+  "media_types": ["text/plain"],
+  "files": [
+    { "path": "memories.jsonl", "kind": "memories", "count": 3 }
+  ]
+}
