@@ -144,6 +144,8 @@ Any process that writes a memory, including consolidation and other maintenance 
 
 A store that does not know who wrote a memory (for example a folder of markdown files) MUST leave `provenance` out rather than fill it with guesses. A receiving system MUST read a missing `provenance` as "author unknown". In particular, it MUST NOT read it as the user's own words.
 
+> **Example (conversation handoff).** A revision names a recording service as its author. Its body says “I’d suggest the 7 pm train.” With no speaker label or accessible transcript, the speaker is unknown. Even if the record attributes the suggestion to the assistant, the user’s choice and the booking status remain unconfirmed. A later statement attributed to the user, “I choose the 7 pm train. I haven’t booked it yet,” reports a choice and an unbooked ticket. Authorization to buy a ticket is a separate question.
+
 ### 3.2 Links and lineage
 
 In addition to knowing who saved a memory, it is also important to know why a memory was saved and how it relates to other memories. The `links` field on a memory object records both what a memory is based on and how it connects to other memories and external sources:
