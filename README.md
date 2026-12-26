@@ -136,6 +136,7 @@ core-protocol/README.md      the two core files, their status and open questions
 meetings/                    current: minutes, call notes and decisions for the drafts
 community/contributing.md    how to take part: issues, pull requests, meetings
 GOVERNANCE.md                how decisions are made
+MAINTAINERS.md               who the maintainers are and whose week it is to triage
 AI_POLICY.md                 rules for contributing with AI tools
 background/                  history: scoping note, prior-art survey, AMS card, the Memory Walled Garden essay
 background/old/              history: the contributed proposals that SPEC.md and RUNTIME.md replaced
