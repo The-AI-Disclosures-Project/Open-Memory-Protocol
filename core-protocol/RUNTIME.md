@@ -41,9 +41,9 @@
       "checksum": "sha256:9f2c1e0b6d4a8f3e2b1c7d5a9e0f4b3c8d2a6e1f7b9c3d5e8a0f2b4c6d1e3a5",
       "provenance": [
         { "id": "user:jordan", "kind": "human", "contribution": "instructed", "at": "2026-09-15T09:28:00Z" },
-        { "id": "agent:notes-assistant", "kind": "agent", "contribution": "authored", "name": "example-model-1" },
+        { "id": "agent:notes-assistant", "kind": "agent", "contribution": "authored", "name": "Notes Assistant", "model": "example-model-1", "at": "2026-09-15T09:29:00Z" },
         { "id": "user:sam", "kind": "human", "contribution": "approved", "at": "2026-09-15T09:30:00Z" },
-        { "id": "agent:review-judge", "kind": "agent", "contribution": "verified", "name": "example-judge-1", "at": "2026-10-01T12:00:00Z" }
+        { "id": "agent:review-judge", "kind": "agent", "contribution": "verified", "model": "example-judge-1", "at": "2026-10-01T12:00:00Z" }
       ],
       "evidence": [
         { "ref": "transcripts/2026-09-15-standup#turn-14", "relation": "stated" },
@@ -167,6 +167,7 @@ Some fields are the memory system's, never the agent's: the ones that would let 
 
 - The agent never authors `provenance`. The harness is the source of truth for who is in the session; the memory system is responsible for the record.
 - A write through a runtime surface MAY carry a **provenance hint**: `[{ id, contribution }]`, `contribution` one of `instructed`, `approved`, `edited`, `id` a human principal the system knows for the session: `SessionContext.user_id` where the harness supplies one (4.6), else the human the authenticated principal belongs to. The system writes each as `kind: human`, writes the authenticated principal as `authored` with `kind: agent` or `kind: human` as it is, and drops an entry naming anyone else, listing it in `receipt.ignored`. A runtime caller MUST NOT set `accountable`, `verified`, `corrected`, `forgot` or any `kind: system` entry.
+- The system MAY record `model` on an agent's entry using the identifier returned in the API response for that contribution (SPEC.md 3.1). It MUST ignore or reject an agent-supplied value (1.2).
 - On entry from another origin the system records `{ id: <its own origin>, kind: system, contribution: imported, at }` locally and keeps the exporter's entries as the exporter's claims (SPEC.md 4.5). The imported entry is the receiver's own record of the revision: it mints no new `rev` and never goes onto a sync wire (no phantom edits), so a receiver can tell what the exporter claimed from what it added itself.
 
 ### 3.4 Deletion
@@ -229,7 +230,16 @@ type Memory = {                       // the runtime representation (SPEC.md 3.4
 };
 type Link = { target: string; rel: string; rev?: string; origin?: string };                       // SPEC.md I-5b, rev for version
 type Evidence = { ref?: string; relation: string; dangling?: boolean; at?: string; rev?: string; origin?: string };   // U-2
-type Contributor = { id: string; kind: "human" | "agent" | "system"; contribution?: string; name?: string; at?: string; accountable?: boolean };   // SPEC.md 3.1
+type Contributor = {                  // SPEC.md 3.1
+  id: string;
+  contribution?: string;
+  name?: string;
+  at?: string;
+  accountable?: boolean;
+} & (
+  | { kind: "agent"; model?: string }
+  | { kind: "human" | "system"; model?: never }
+);
 ```
 
 

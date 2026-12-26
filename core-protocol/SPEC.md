@@ -82,9 +82,9 @@ Implementations MAY add fields. Unknown fields MUST be preserved on export and M
   "checksum": "sha256:9f2c1e0b6d4a8f3e2b1c7d5a9e0f4b3c8d2a6e1f7b9c3d5e8a0f2b4c6d1e3a5",
   "provenance": [
     { "id": "user:jordan", "kind": "human", "contribution": "instructed", "at": "2026-09-15T09:28:00Z" },
-    { "id": "agent:notes-assistant", "kind": "agent", "contribution": "authored", "name": "example-model-1" },
+    { "id": "agent:notes-assistant", "kind": "agent", "contribution": "authored", "name": "Notes Assistant", "model": "example-model-1", "at": "2026-09-15T09:29:00Z" },
     { "id": "user:sam", "kind": "human", "contribution": "approved", "at": "2026-09-15T09:30:00Z" },
-    { "id": "agent:review-judge", "kind": "agent", "contribution": "verified", "name": "example-judge-1", "at": "2026-10-01T12:00:00Z" }
+    { "id": "agent:review-judge", "kind": "agent", "contribution": "verified", "model": "example-judge-1", "at": "2026-10-01T12:00:00Z" }
   ],
   "links": [
     { "rel": "supersedes", "type": "memory", "target": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31", "rev": "a41c9d02" },
@@ -135,8 +135,24 @@ We therefore introduce the `provenance` field, which takes a list of contributor
 | `kind` | required | `human`, `agent` or `system`. |
 | `contribution` | optional | What the contributor did, for example `authored`, `instructed`, `approved`, `edited`, `imported`, `verified`, `corrected`, `contradicted`, `forgot`. |
 | `ai_usage` | optional | How much AI was involved. Values to be aligned directly with EU AI Act terminology. |
-| `name` | optional | A name for the contributor, whether a human, an agent, a model or a system. |
+| `name` | optional | The contributor's display name. |
+| `model` | optional | For `kind: agent` only. The model identifier returned for the call that produced this contribution, as an opaque string. Omit it if unavailable. |
 | `at` | optional | ISO 8601 timestamp for when this contributor acted. |
+
+A receiver cannot infer a missing `model` from `name`.
+
+In 1.3, Notes Assistant used `example-model-1`. A month later, the same agent writes another memory using a different model. Its entry in the new memory's `provenance` keeps the same `id` and `name`.
+
+```json
+{
+  "id": "agent:notes-assistant",
+  "kind": "agent",
+  "contribution": "authored",
+  "name": "Notes Assistant",
+  "model": "example-model-2",
+  "at": "2026-10-15T09:29:00Z"
+}
+```
 
 Attribution is per revision and records who contributed to a revision and in what sequence, not who wrote each line. An implementation that needs line-level attribution MAY derive it from the diffs between revisions. Entries in `provenance` SHOULD be ordered chronologically (earliest first), with `at` giving the timestamp when available.
 
