@@ -10,6 +10,7 @@ The core contributors at the [December 21, 2026 working session](meetings/2026-1
 |---|---|---|
 | Vasilije1990 | Vasilije Markovic | Cognee |
 | onlydole | Taylor Dolezal | Dosu |
+| duncan | Duncan Davidson | Independent |
 
 ## Technical Steering Group (interim)
 
