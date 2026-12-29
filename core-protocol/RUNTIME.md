@@ -61,7 +61,7 @@
 }
 ```
 
-**The calls, in one line each.** An agent saves with `remember`, searches with `recall`, fetches one memory by name with `lookup` and, where it holds the permission, erases one with `forget`; a harness may also run `observe` after each turn to save what is worth keeping and `decorate` before each turn to attach what the agent will need. Part 4 defines each, with its request, response and an example; Part 1 first says what a memory contains.
+**The calls, in one line each.** An agent saves with `remember`, searches with `recall`, fetches one memory by name with `lookup` and, where it holds the permission, erases one with `forget`; a harness may also run `prime` when a session starts to load what holds for the whole session, `observe` after each turn to save what is worth keeping and `decorate` before each turn to attach what the agent will need. Part 4 defines each, with its request, response and an example; Part 1 first says what a memory contains.
 
 ## Part 1. The memory object at runtime
 
@@ -73,7 +73,7 @@ The fields are SPEC.md 1.2's; what they mean in interchange is SPEC.md's busines
 - the **harness**: the code around the model. It can carry any field at no cost, and it needs the ones it writes back with (`rev`), checks (`auditable`, `provenance`) or filters on (`risk`);
 - the **model**: the agent's context window. Every field here is paid for in tokens on every turn, so the model gets what changes its answer: the content, what kind of memory it is, and when it was true.
 
-The `Memory` type of 4.0 is the harness shape. The **model projection** is the subset of it marked "yes" in the Model column below: the shape a binding SHOULD put in front of the model when it injects memories (`decorate`, 4.6, or a harness-rendered `recall` result). Where the model calls the tools itself and no harness sits between, it receives the harness shape; a binding MAY trim it to the model projection plus `rev`, which the model needs only when it revises (4.1). `recall`'s `shape` parameter (4.2) is how a caller asks for a different projection.
+The `Memory` type of 4.0 is the harness shape. The **model projection** is the subset of it marked "yes" in the Model column below: the shape a binding SHOULD put in front of the model when it injects memories (`decorate` or `prime`, 4.6, or a harness-rendered `recall` result). Where the model calls the tools itself and no harness sits between, it receives the harness shape; a binding MAY trim it to the model projection plus `rev`, which the model needs only when it revises (4.1). `recall`'s `shape` parameter (4.2) is how a caller asks for a different projection.
 
 ### 1.1 Fields
 
@@ -132,14 +132,14 @@ Some fields are the memory system's, never the agent's: the ones that would let 
 
 ## Part 2. Scope
 
-**The decision.** Standardize the agent runtime first and build store-to-store sync (6.3) as a binding on the same building blocks (Part 3), not as a competing track; batching through the manifest is the step from the runtime toward sync (R-4). The runtime is three things: messages sent to the memory server as they arrive, memories injected into the model's context, and explicit saves. The first two are the optional surfaces `observe` and `decorate` (4.6); the third is `remember` (4.1).
+**The decision.** Standardize the agent runtime first and build store-to-store sync (6.3) as a binding on the same building blocks (Part 3), not as a competing track; batching through the manifest is the step from the runtime toward sync (R-4). The runtime is three things: messages sent to the memory server as they arrive, memories injected into the model's context, and explicit saves. The first two are the optional surfaces `observe` and `decorate`, with `prime` for the start of a session (4.6); the third is `remember` (4.1).
 
 **Spec and guidance.** The shape of a memory crossing a runtime surface (4.0), the required/optional split and the fields an agent may never set (1.2) are spec; the `remember` and `recall` signatures (4.1, 4.2) are suggested, so that implementations converge on one shape without being bound to it; tool names, interceptor descriptors and endpoint paths are guidance (Part 6).
 
 **Out of scope.** Each of these stays with its owner:
 
 - ranking, the retrieval algorithm and the backend (4.2);
-- harness internals: how a harness invokes `observe` and `decorate` (4.6);
+- harness internals: how a harness invokes `observe`, `decorate` and `prime` (4.6);
 - a latency budget (4.5);
 - how a server detects or resolves conflicts and unexpected access (3.2, 5.3);
 - the sync binding's own rules: `auto` and `auto_edits_allowed` (6.3);
@@ -191,7 +191,7 @@ A forget tombstone is U-10's object with `origin` and an optional `rev`. Forget 
 
 ## Part 4. The runtime surface
 
-Six calls. Four belong to the agent or the harness acting for it: `remember` saves something, `recall` searches, `lookup` fetches one memory by its name, `forget` erases one. Two belong to the harness and run around each turn without the agent asking: `observe` watches the conversation and saves what is worth keeping, `decorate` attaches relevant memories to a turn before the agent sees it. Each section below says what the call is for, who calls it and when, the request, the response, the rules and an example.
+Seven calls. Four belong to the agent or the harness acting for it: `remember` saves something, `recall` searches, `lookup` fetches one memory by its name, `forget` erases one. Three belong to the harness and run without the agent asking: `observe` watches the conversation after each turn and saves what is worth keeping, `decorate` attaches relevant memories to a turn before the agent sees it, and `prime` loads what the agent should hold for the whole session before its first turn. Each section below says what the call is for, who calls it and when, the request, the response, the rules and an example.
 
 | Call | Who calls it | When | The question it answers | Blocks the agent's turn? | Status |
 |---|---|---|---|---|---|
@@ -201,8 +201,9 @@ Six calls. Four belong to the agent or the harness acting for it: `remember` sav
 | `forget` (4.4) | a principal holding `forget`: a person, the harness, or an agent the system allows | when a memory must go, everywhere | "erase this" | yes | suggested signature |
 | `observe` (4.6) | the harness | after every turn | none; it saves as a side effect | never | optional |
 | `decorate` (4.6) | the harness | before the agent sees a turn | "what should the agent know for this turn?" | yes, behind a deadline; fails open | optional |
+| `prime` (4.6) | the harness | when a session starts, before the agent's first turn | "what should the agent hold for this whole session?" | yes, behind a deadline; fails open | optional |
 
-Signatures are written as TypeScript types; a binding renders them as a tool schema, a function, a subcommand or an endpoint (Part 6). `remember`, `recall` and `forget` are suggested signatures: a system SHOULD offer them in this shape and MAY extend them; what it MUST keep is the memory shape of 4.0, the trust boundary of 1.2, the receiving rule of 3.2 and the tombstone rules of 3.4. `lookup` is required of every system. `observe` and `decorate` are optional; a system that offers either declares it (4.7). A system MAY offer only the passive calls: `remember` and `recall` declared `false`, `observe` or `decorate` `true`, and `lookup` kept so the harness can read back and pin (4.7).
+Signatures are written as TypeScript types; a binding renders them as a tool schema, a function, a subcommand or an endpoint (Part 6). `remember`, `recall` and `forget` are suggested signatures: a system SHOULD offer them in this shape and MAY extend them; what it MUST keep is the memory shape of 4.0, the trust boundary of 1.2, the receiving rule of 3.2 and the tombstone rules of 3.4. `lookup` is required of every system. `observe`, `decorate` and `prime` are optional; a system that offers any of them declares it (4.7). A system MAY offer only the passive calls: `remember` and `recall` declared `false`, at least one of `observe`, `decorate` and `prime` `true`, and `lookup` kept so the harness can read back and pin (4.7).
 
 ### 4.0 Shapes
 
@@ -346,7 +347,7 @@ type RecallResponse = {
 **Rules.**
 
 - The protocol fixes the request and response shape, not the retrieval. Ranking, the retrieval algorithm and the backend (vector, graph, text) stay with the implementation and MUST NOT leak into the request. Any further parameter is implementation-defined, declared in the capability declaration (4.7), and MUST NOT carry a query language or traversal; implementations SHOULD NOT add a parameter whose meaning overlaps one above under another name. This replaces the first sentence of SPEC.md v0.6 3.6.2 for runtime surfaces: the protocol fixes the shape of `recall` and still not its ranking or retrieval. `tags`: every listed tag must be present (U-9). `limit` bounds result entries, heads counted separately.
-- Results are memory objects in the runtime representation, without the fields 1.2 withholds on read, plus `rev`. Results exclude superseded revisions and memories not valid at `valid_at`, or now when it is absent (SPEC.md 3.3.3). A result MAY carry `consent` (1.2). A system MAY further suppress or filter results by `risk` (1.1) and need not return it; the filter is the system's, since the agent can neither set nor lift `risk` (1.2). A memory with unresolved heads is returned once per head, each carrying the same `conflict` id (3.2). A memory linked `contradicts` (I-23a) is a different memory and gets no conflict id here. A `decorate` result (4.6) is a `recall` result: it MUST NOT contain a memory `recall` would not return for the same principal and `session_id`.
+- Results are memory objects in the runtime representation, without the fields 1.2 withholds on read, plus `rev`. Results exclude superseded revisions and memories not valid at `valid_at`, or now when it is absent (SPEC.md 3.3.3). A result MAY carry `consent` (1.2). A system MAY further suppress or filter results by `risk` (1.1) and need not return it; the filter is the system's, since the agent can neither set nor lift `risk` (1.2). A memory with unresolved heads is returned once per head, each carrying the same `conflict` id (3.2). A memory linked `contradicts` (I-23a) is a different memory and gets no conflict id here. A `decorate` or `prime` result (4.6) is a `recall` result: it MUST NOT contain a memory `recall` would not return for the same principal and `session_id`.
 - A system that supports `shape` declares so (4.7) and returns `data` conforming to the schema beside the memory; `data` is absent for a result the system cannot project, and a system that does not support `shape` MUST ignore the field. The memory object itself is never reshaped. The schema is plain JSON Schema, tied to no vendor. The `memory` returned is the harness shape; what of it reaches the model is the binding's choice, with the model projection of Part 1 as the default. `shape` is how a caller asks for a projection of its own.
 
 **Example.**
@@ -449,12 +450,13 @@ Which calls hold up the agent's turn, and which run beside it.
 | `recall`, `lookup`, `forget` | yes | latency is the implementation's |
 | `observe` | never (4.6) | side effects only |
 | `decorate` | yes, behind a harness deadline; fails open (4.6) | an enhancement, never a gate |
+| `prime` | yes, before the first turn, behind a harness deadline; fails open (4.6) | an enhancement, never a gate |
 
 The protocol sets no latency budget; it says which operations are off the agent's turn.
 
-### 4.6 observe and decorate
+### 4.6 observe, decorate and prime
 
-**Purpose.** The three calls above are explicit: someone asks. These two are passive: the harness runs them around every turn, so a memory system can watch a session and help without the agent having to think about memory at all. `observe` is the system-driven counterpart of `remember`: it looks at each turn after it happens and saves what is worth keeping. `decorate` is the system-driven counterpart of `recall`: it looks at each turn before the agent sees it and attaches the memories the agent will need. Neither is required; a system that offers either declares it (4.7). How a harness invokes them is the harness's own (Part 6).
+**Purpose.** The three calls above are explicit: someone asks. The calls here are passive: the harness runs them without the agent asking, so a memory system can watch a session and help without the agent having to think about memory at all. `observe` is the system-driven counterpart of `remember`: it looks at each turn after it happens and saves what is worth keeping. `decorate` is the system-driven counterpart of `recall`: it looks at each turn before the agent sees it and attaches the memories the agent will need. `prime` covers the start of a session: before the first turn, with no message yet to match, it returns what the agent should hold throughout. None is required; a system that offers any of them declares it (4.7). How a harness invokes them is the harness's own (Part 6).
 
 **Shared types.** The harness, not the agent, supplies both; neither carries a scope (1.2).
 
@@ -488,9 +490,28 @@ type DecoratedTurn = {
 - It SHOULD return an empty list for turns that need nothing (a greeting) and memories for turns where the agent would otherwise lack context: the user states a preference, refers to a past decision, names a project or file.
 - A `decorate` result is a `recall` result: it MUST NOT contain a memory `recall` would not return for the same principal and `session_id` (4.2). The `reason` is for the agent ("matches the project", "the user mentioned this earlier"), not a score.
 
-**Together.** A turn may trigger both. `decorate` runs first, so the agent has context; `observe` runs after, so the turn can be kept. Both receive the same `Turn` and `SessionContext` and decide independently.
+**prime.**
+
+```ts
+prime(session: SessionContext, budget?: number): PrimedSession   // budget in characters, as below
+
+type PrimedSession = {
+  memories: { memory: Memory; reason?: string }[];  // Memory as 4.0; reason: why the agent should hold it
+  omitted?: number;                                 // how many the system left out for size; required when it left any out
+};
+```
+
+- Runs when a session starts, before the agent's first turn, under a deadline the harness sets, and fails open: a timeout or an error starts the session without it. The harness places the returned memories in the agent's context in its own way; the protocol defines no system prompt. A harness MAY run `prime` again when it clears or compacts the context, since what it placed may be gone by then.
+- It returns anything that the memory system thinks the agent should know before a conversation or task starts, for example memories the user pinned to every session, the user's profile, or procedures for the agent itself. The memory system decides what is important enough to send at session start; how it marks those memories (a tag, a field of its own, a rule kept per principal) is its own. A system SHOULD give each entry a `reason` that names the rule ("pinned by the user", "procedure for this agent", "profile").
+- Progressive disclosure is the system's own. The memory in an entry MAY be a stub of one the system holds in full: `stub: true` (1.1), with the `body` empty or a summary. `lookup` (4.3) returns that memory whole, as held.
+- `budget` is the size in characters (Unicode code points) that the harness asks the memory system to stay within; characters, because a system cannot count another model's tokens. It counts what the system returns, the `title` and `body` of each memory, not the text the harness renders from them, so both sides arrive at the same number. A system SHOULD stay within it. A system that leaves out memories it wanted to send, to fit the `budget` or a size of its own, MUST tell the harness by giving their number in `omitted`; an absent `omitted` means it left none out. The count lets the agent tell a cut list from a small store and, where the system offers `recall`, ask it for the rest. There is no default budget, and the protocol sets no maximum and no minimum: when the harness passes no `budget`, the system returns what it thinks is important and reasonable (R-9).
+- A `prime` result is a `recall` result: it MUST NOT contain a memory `recall` would not return for the same principal and `session_id` (4.2).
+
+**Together.** `prime` comes first, before any turn, so the agent starts with what holds for the session. After that a turn may trigger both of the others: `decorate` runs first, so the agent has context; `observe` runs after, so the turn can be kept. Both receive the same `Turn` and `SessionContext` and decide independently, and `decorate` need not repeat what `prime` returned in the same session.
 
 **Example.** The user writes "Actually the project is called northwind, not north-wind." `decorate` returns the existing project memory with the reason "the user named the project"; after the turn, `observe` saves the correction as a new revision of that memory, `supersedes` naming its current `rev`, with Jordan as `instructed` and the agent as `authored`.
+
+**Example, `prime`.** Jordan opens a new session. `prime` returns Jordan's profile with the reason "profile" and the team's release checklist with the reason "procedure for this agent". A recap of last week's sessions stays behind `recall`: even its title could pull a fresh session back toward an old thread.
 
 ### 4.7 Capability declaration
 
@@ -500,7 +521,7 @@ A system that claims a profile of Part 7 MUST declare what it implements, in a J
 {
   "protocol_version": "0.6",
   "runtime": {
-    "calls": { "remember": true, "recall": true, "lookup": "harness-only", "forget": "harness-only", "observe": false, "decorate": true },
+    "calls": { "remember": true, "recall": true, "lookup": "harness-only", "forget": "harness-only", "observe": false, "decorate": true, "prime": true },
     "bindings": ["tools", "http"],
     "system_fields": "reject",
     "recall": { "shape": false, "extra_parameters": ["language"], "risk_assessed": true },
@@ -511,7 +532,7 @@ A system that claims a profile of Part 7 MUST declare what it implements, in a J
 }
 ```
 
-`calls.*` is `true`, `false` or `"harness-only"`; `lookup` is never `false` (4.3), and a passive-only system declares `remember` and `recall` `false` with `observe` or `decorate` `true` (Part 4); `system_fields` is `"ignore"` or `"reject"` (1.2); `risk_assessed` says `risk: none` is an assessment, not a default (R-8); `async_remember` says `queued` can be returned (4.1); `shared_memory.profile` is `"endpoint-per-space"` or `"functions"`, `functions` lists the functions of 5.3 implemented, `auto_commit` is 5.3's, and `default_space` is the space a `remember` without `space` lands in (4.1), `"narrowest"` meaning the narrowest space the principal may write to; `sync.profile` is the sync binding's `reader`, `peer` or `server` (6.3).
+`calls.*` is `true`, `false` or `"harness-only"`; `lookup` is never `false` (4.3), and a passive-only system declares `remember` and `recall` `false` with at least one of `observe`, `decorate` and `prime` `true` (Part 4); `system_fields` is `"ignore"` or `"reject"` (1.2); `risk_assessed` says `risk: none` is an assessment, not a default (R-8); `async_remember` says `queued` can be returned (4.1); `shared_memory.profile` is `"endpoint-per-space"` or `"functions"`, `functions` lists the functions of 5.3 implemented, `auto_commit` is 5.3's, and `default_space` is the space a `remember` without `space` lands in (4.1), `"narrowest"` meaning the narrowest space the principal may write to; `sync.profile` is the sync binding's `reader`, `peer` or `server` (6.3).
 
 ## Part 5. Shared memory (optional profile)
 
@@ -553,7 +574,7 @@ These fields are a label and a duty on conforming receivers; they do not protect
 
 ### 5.3 The function set
 
-These functions are in addition to Part 4, not instead of it: every system has the runtime surface of Part 4 (`remember`, `recall`, `lookup`, `forget`, and the passive `observe` and `decorate`); a system that claims this profile in its functions form adds the space administration below. They split into agent functions (`commit`, `diff`) and administration functions (`merge`, `list_conflicts`, `grant`, `revoke`, `promote`, `demote`, `get_policy`, `set_policy`). The administration functions are signatures first; a server MAY expose them as tools, MUST mark `grant`, `revoke`, `promote`, `demote`, `merge` and `set_policy` as destructive, and SHOULD confirm with a person before running a destructive one for an `agent` principal. Identity is the authenticated caller, never an argument. A server claiming the functions implements at least `promote` and `demote`; the rest are optional and declared (4.7). How a single server detects, lists and resolves its own conflicts is its own business (3.2): `list_conflicts` is offered as one shape for it, not required, and the kinds and statuses in its row are guidance. What is normative across servers is only 3.2: heads are kept, a resolution is a revision, the conflict id is opaque. The full TypeScript signatures, `get_policy` and `set_policy`, and the conformance cases for these functions are to be filed in a companion document once the direction is accepted.
+These functions are in addition to Part 4, not instead of it: every system has the runtime surface of Part 4 (`remember`, `recall`, `lookup`, `forget`, and the passive `observe`, `decorate` and `prime`); a system that claims this profile in its functions form adds the space administration below. They split into agent functions (`commit`, `diff`) and administration functions (`merge`, `list_conflicts`, `grant`, `revoke`, `promote`, `demote`, `get_policy`, `set_policy`). The administration functions are signatures first; a server MAY expose them as tools, MUST mark `grant`, `revoke`, `promote`, `demote`, `merge` and `set_policy` as destructive, and SHOULD confirm with a person before running a destructive one for an `agent` principal. Identity is the authenticated caller, never an argument. A server claiming the functions implements at least `promote` and `demote`; the rest are optional and declared (4.7). How a single server detects, lists and resolves its own conflicts is its own business (3.2): `list_conflicts` is offered as one shape for it, not required, and the kinds and statuses in its row are guidance. What is normative across servers is only 3.2: heads are kept, a resolution is a revision, the conflict id is opaque. The full TypeScript signatures, `get_policy` and `set_policy`, and the conformance cases for these functions are to be filed in a companion document once the direction is accepted.
 
 | Function | Needs | What it does |
 |---|---|---|
@@ -594,12 +615,12 @@ Exported and re-imported, the memories follow 5.2 rule 1: they land in the impor
 ### 6.1 Tools and interceptors
 
 - `remember`, `recall` and `lookup` as tools with the schemas of Part 4; `lookup` MAY be omitted from the list the agent sees (4.3).
-- `observe` as a non-blocking interceptor that only observes; `decorate` as a blocking interceptor on user turns that may attach memories and fails open. The interceptors are named `observe` and `decorate`, nothing else.
+- `observe` as a non-blocking interceptor that only observes; `decorate` as a blocking interceptor on user turns that may attach memories and fails open; `prime` as a blocking interceptor at session start that fails open. The interceptors are named `observe`, `decorate` and `prime`, nothing else.
 - `forget` (4.4) and the destructive administration functions of 5.3 as tools are marked destructive in the binding's own way and ask a person before running.
 
 ### 6.2 Harness hooks, CLI, HTTP
 
-The same three calls as functions, subcommands or endpoints. A harness exposes hooks, a CLI or a tool protocol; an implementation targets whichever its harness has, and the shapes of Part 4 do not change.
+The same three calls as functions, subcommands or endpoints. A harness exposes hooks, a CLI or a tool protocol; an implementation targets whichever its harness has, and the shapes of Part 4 do not change. A harness with a session-start hook carries `prime` there, in the slot where some harnesses load files such as `AGENTS.md`, `CLAUDE.md` or `GEMINI.md` today.
 
 ### 6.3 Store-to-store sync
 
@@ -616,8 +637,8 @@ A federation layer fans `recall` out to several servers that implement Part 4 an
 | Profile | Requires |
 |---|---|
 | **runtime** | `identifier` and `rev` as 1.1 defines them, the trust boundary of 1.2, and Part 3; the memory object shape of 4.0; `remember`, `recall` and `forget` in the suggested signatures of 4.1, 4.2 and 4.4 or declared variants that keep 4.0, 1.2 and 3.4; `lookup` (4.3); a capability declaration where the binding carries one (4.7) |
-| **runtime + passive** | runtime, plus `observe` or `decorate` (4.6) |
-| **passive only** | `lookup` (4.3), Part 3, the shape of 4.0 and the trust boundary of 1.2, plus `observe` or `decorate` (4.6), with `remember` and `recall` declared `false` (4.7) |
+| **runtime + passive** | runtime, plus one or more of `observe`, `decorate` and `prime` (4.6) |
+| **passive only** | `lookup` (4.3), Part 3, the shape of 4.0 and the trust boundary of 1.2, plus one or more of `observe`, `decorate` and `prime` (4.6), with `remember` and `recall` declared `false` (4.7) |
 | **shared memory** | runtime, plus either endpoint-per-space (5.1) or the fields and rules of 5.2 with the functions of 5.3; a system whose memories cross a store boundary SHOULD carry the fields of 5.2 |
 | **sync** | the sync draft's Reader, Peer or Server level (6.3) |
 
@@ -633,7 +654,8 @@ A federation layer fans `recall` out to several servers that implement Part 4 an
 - **R-6.** Whether the fields of 5.2 are ever required, or stay a SHOULD for memories that cross a store boundary, given the position that access control belongs beside the memory.
 - **R-7.** `risk` across a store boundary: whether a receiver keeps the exporter's value beside its own, as `access.imported` does for `access`, or replaces it with its own assessment.
 - **R-8.** Whether `risk_assessed` in the capability declaration (4.7) is enough for a caller to tell an unassessed `none` from an assessed one, or `risk` should be absent when not assessed.
+- **R-9.** Whether the protocol should suggest a default `budget` for `prime` (4.6), or a minimum. Proposed: neither, since the memory system decides what to send. A harness that wants a number can start from the measurements on [#117](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/117#issuecomment-7793602182): 4,000 characters held every listed title with a one-line body in 23 of 24 simulated and fictional stores of Protocol Chaos ([#91](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/91)), most with Chinese titles.
 
 ## Appendix A. Sources
 
-This proposal draws on the exchange-and-runtime working group's discussion: a note to the group of 2026-12-02 on which runtime to standardize first, and the calls of 2026-11-12, 2026-12-03 and 2026-12-04. Where the group leaned one way, the body states it as a proposal rather than attributing it; every unattributed position is the author's. The per-person record is not kept in this document.
+This proposal draws on the exchange-and-runtime working group's discussion: a note to the group of 2026-12-02 on which runtime to standardize first, and the calls of 2026-11-12, 2026-12-03 and 2026-12-04. Where the group leaned one way, the body states it as a proposal rather than attributing it; every unattributed position is the author's. The per-person record is not kept in this document. `prime` (4.6) comes from [#100](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/100) and its discussion, which began in the agent runtime breakout of the 2026-12-08 coding sprint.
