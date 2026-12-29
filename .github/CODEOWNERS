@@ -1,0 +1,21 @@
+# Area ownership for Open-Memory-Protocol (aligned with the Q1/Q2 2027 division of labor).
+# Maintainers opt in via MAINTAINERS.md; update handles as roles are finalized.
+
+# Governance, policy, and contributor process
+/GOVERNANCE.md                  @onlydole @IlanStrauss
+/MAINTAINERS.md                 @onlydole @SrulyRosenblat
+/AI_POLICY.md                   @onlydole @SrulyRosenblat
+/CODE_OF_CONDUCT.md             @onlydole
+/community/                     @onlydole @SrulyRosenblat
+
+# Core specification surfaces
+/core-protocol/SPEC.md          @gabe-l-hart @SrulyRosenblat
+/core-protocol/BINDING.md       @gabe-l-hart @SrulyRosenblat
+/core-protocol/RUNTIME.md       @Vasilije1990 @SrulyRosenblat
+/core-protocol/schema/          @IlanStrauss @SrulyRosenblat @onlydole
+
+# Spec rendering, templates, and repository maintenance
+/tools/spec-render/             @SrulyRosenblat
+/.github/                       @SrulyRosenblat @onlydole
+/.claude/                       @SrulyRosenblat @onlydole
+/README.md                      @IlanStrauss @SrulyRosenblat
