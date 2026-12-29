@@ -210,11 +210,11 @@ For example:
 {
   "tombstones": [
     {
-      "identifier": "9b2e7c14-...",
+      "identifier": "9b2e7c14-3f6a-4d1e-8a5b-2c7f9e0d4b31",
       "rev": "a41c9d02"
     },
     {
-      "identifier": "4f1a0d22-..."
+      "identifier": "4f1a0d22-8c3b-4e91-a210-7d6e5c4b3a29"
     }
   ]
 }
@@ -293,8 +293,8 @@ Example manifest:
   "intent": "copy",
   "media_types": ["text/markdown", "application/json"],
   "files": [
-    { "path": "tombstones.jsonl", "kind": "tombstones", "count": 12, "checksum": "sha256:..." },
-    { "path": "memories.jsonl", "kind": "memories", "count": 1840211, "checksum": "sha256:..." },
+    { "path": "tombstones.jsonl", "kind": "tombstones", "count": 12, "checksum": "sha256:25f8959b7480bd3dd7401d9670ba1705bd74dc0c2fe194d4e048abc3425a7695" },
+    { "path": "memories.jsonl", "kind": "memories", "count": 1840211, "checksum": "sha256:29823c1b5d24abecbb757edc88608d3990da2f43664f355862924988af2681df" },
     { "path": "references/", "kind": "references", "count": 3402 }
   ]
 }

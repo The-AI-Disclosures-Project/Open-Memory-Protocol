@@ -67,27 +67,29 @@ It is hosted at the [AI Disclosures Project](https://ai-disclosures.org/) ([Code
 
 Start here. These two files are the protocol; everything else in the repository is process, history or code.
 
-| File | What it specifies | Status |
+| File | What it specifies | Status and key open questions |
 |---|---|---|
-| **[SPEC.md](core-protocol/SPEC.md)** | **Moving memory.** The memory object (a body plus metadata), the standard fields, provenance, links and lineage, versioning, forgetting, and how a set of memories is exported and imported. | Editors' draft v0.6.1, November 25, 2026 ([rendered](https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/)). Revision history, the export manifest, transfer intent and conformance still marked "needs work". |
-| **[RUNTIME.md](core-protocol/RUNTIME.md)** | **Sharing memory.** The calls an agent uses to write and read memory (`remember`, `recall`, `lookup`, `forget`, `observe`, `decorate`), a capability declaration, shared memory as an optional profile, and conformance profiles. | v0.1 proposal from Vasilije Markovic (Cognee), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)). Open questions in Part 8. |
+| **[SPEC.md](core-protocol/SPEC.md)** | **Moving memory.** The memory object (a body plus metadata), the standard fields, provenance, links and lineage, versioning, forgetting, and how a set of memories is exported and imported. | **Not yet v1.0.** Editors' draft v0.6.1, November 25, 2026 ([rendered](https://the-ai-disclosures-project.github.io/Open-Memory-Protocol/)). Open: how revision history is kept (3.3.2), what the export manifest must list (4.1), how copy, move and federation exports behave (4.2), and what each conformance profile requires (Part 6). |
+| **[RUNTIME.md](core-protocol/RUNTIME.md)** | **Sharing memory.** The calls an agent uses to write and read memory (`remember`, `recall`, `lookup`, `forget`, `observe`, `decorate`), a capability declaration, shared memory as an optional profile, and conformance profiles. | **Not yet v1.0.** v0.1 proposal from Vasilije Markovic (Cognee), merged December 7, 2026 ([PR #53](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/53)). Open (Part 8): whether an agent may hold the administration functions (R-3), whether the harness and memory system agree on who is in a session before the first write (R-5), how a withdrawal or a risk rating travels to another store (R-2, R-7), and loading memory at session start ([#117](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/117)). |
 
 A third file, BINDING.md (how a memory system is bound to an agent harness), is in review in [PR #109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109) and is due to merge before v1.0.
 
 ## Current work (as of December 22, 2026)
 
-**Version 1.0 is in progress**, due at the end of December 2026 or the first week of January 2027. OMP is pre-1.0 and has no reference implementation yet. The first target is coding-agent harnesses such as Claude Code, Codex, goose and Letta Code.
+**Version 1.0 of the Open Memory Protocol is in progress**: Due at the end of December 2026 or the first week of January 2027. 
+- OMP is pre-1.0 and has no reference implementation yet. The first target is coding-agent harnesses such as Claude Code, Codex, goose and Letta Code.
 
-**Latest Minutes & Action Items:** core contributor working session, December 21, 2026 ([minutes, pdf](meetings/2026-12-21-core-contributor-working-session.pdf)). The call agreed on weekly rotating maintainers from January 1, with one approval from another maintainer enough to merge; on two repositories, this one for the specification and a second for reference code and an index of outside implementations; on human-written pull request descriptions; and on renaming "admin" to "binding" and merging it before v1.0.
+**Latest Minutes & Action Items:** Core contributor working session, December 21, 2026 ([minutes, pdf](meetings/2026-12-21-core-contributor-working-session.pdf)). 
+- The call agreed on weekly rotating maintainers from January 1, with one approval from another maintainer enough to merge; on two repositories, this one for the specification and a second for reference code and an index of outside implementations; on human-written pull request descriptions; and on renaming "admin" to "binding" and merging it before v1.0.
 
-Action items from the call:
+*Action Items*:
 
 - Vasilije updates [PR #113](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/113) (contributing rules) with the call notes; comments this week.
 - Gabe renames "admin" to "binding" in [PR #109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109); Vasilije reviews it and tests it with a mock.
 - Set up the second repository for reference code and the implementations index, and choose the listing format (owner needed).
 - Add the agreed contribution rules to [PR #106](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/106), then prepare the PR template and the readability skill (owner needed).
 
-Under discussion:
+*Under Discussion*:
 
 - Pull requests: BINDING.md ([#109](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/109)); `prime`, loading memory at session start, RUNTIME 4.6 ([#117](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/117)); and review text for promoting a memory to a wider audience, RUNTIME 5.3 ([#105](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pull/105)). [All open pull requests](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/pulls).
 - Proposed protocol changes: what forgetting does to memories derived from the forgotten one ([#98](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/98), [#114](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/114)), signed exports and tombstones ([#97](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/97)), a minimal lifecycle event ([#110](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/110)), and a read-only conformance profile ([#107](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues/107)). [All protocol-change issues](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/issues?q=is%3Aissue+is%3Aopen+label%3Aprotocol-change).
@@ -96,10 +98,10 @@ How the drafts came out of the contributed proposals: the [September 28 notes](m
 
 ## Timeline
 
-- **End of December 2026 or first week of January 2027:** version 1.0 of the specification.
-- **January–February 2027:** implementation and testing against v1.0.
-- **March–April 2027:** launch.
-- **By the end of 2027:** OMP moves to the Agentic AI Foundation.
+- **End of December 2026 / Early 2027:** Version 1.0 released.
+- **January – February 2027:** Implementation and testing against v1.0.
+- **March – April 2027:** Official protocol launch.
+- **End of 2027:** OMP moves to the Agentic AI Foundation (AAIF), Linux Foundation.
 
 ## Implementations
 
@@ -108,6 +110,12 @@ How the drafts came out of the contributed proposals: the [September 28 notes](m
 *Coming soon. Watch this space.*
 
 ### Third-party implementations
+
+*Coming soon. Watch this space.*
+
+## Testing
+
+### Conformance tests
 
 *Coming soon. Watch this space.*
 
@@ -122,28 +130,33 @@ The coding-agent harnesses surveyed (Claude Code, Codex, goose, OpenClaw, Letta 
 Current first, history last. AI agents: start with [AGENTS.md](AGENTS.md).
 
 ```
-core-protocol/SPEC.md                 current: the memory object, export and import (editors' draft v0.6.1)
-core-protocol/RUNTIME.md              current: the runtime and shared memory (v0.1 proposal)
-meetings/                             current: minutes, call notes and decisions for the drafts
-GOVERNANCE.md · docs/contributing.md  process
-background/                           history: scoping note, prior-art survey, AMS card, the Memory Walled Garden essay
-background/old/                       history: the contributed proposals that SPEC.md and RUNTIME.md replaced
-docs/history.md                       dated events
-AGENTS.md · CLAUDE.md                 guide for AI agents (CLAUDE.md points to AGENTS.md)
-SECURITY.md · LICENSE                 security policy, license
-media/ · tools/spec-render/           logos, the HTML and EPUB build of SPEC.md
+core-protocol/SPEC.md        current: the memory object, export and import (editors' draft v0.6.1)
+core-protocol/RUNTIME.md     current: the runtime and shared memory (v0.1 proposal)
+core-protocol/README.md      the two core files, their status and open questions
+meetings/                    current: minutes, call notes and decisions for the drafts
+community/contributing.md    how to take part: issues, pull requests, meetings
+GOVERNANCE.md                how decisions are made
+MAINTAINERS.md               who the maintainers are and whose week it is to triage
+AI_POLICY.md                 rules for contributing with AI tools
+background/                  history: scoping note, prior-art survey, AMS card, the Memory Walled Garden essay
+background/old/              history: the contributed proposals that SPEC.md and RUNTIME.md replaced
+community/history.md         history: dated events and convenings
+AGENTS.md · CLAUDE.md        guide for AI agents (CLAUDE.md imports AGENTS.md and AI_POLICY.md)
+SECURITY.md · LICENSE        security policy, license
+media/ · tools/              logos, the HTML and EPUB build of SPEC.md
+.github/ · .claude/          the spec render workflow; the repository maintenance skill and link check
 ```
 
 Code is not in this repository: reference code and the index of outside implementations go in [omp-implementations](https://github.com/The-AI-Disclosures-Project/omp-implementations).
 
 ## How to contribute
 
-- Issues and pull requests against the latest version, the [runtime and shared-memory v0.1 proposal](core-protocol/RUNTIME.md); proposals go in `background/old/`. Process, meetings and code conventions: [docs/contributing.md](docs/contributing.md).
+- Issues and pull requests against the two core files, [SPEC.md](core-protocol/SPEC.md) and [RUNTIME.md](core-protocol/RUNTIME.md). Process and meetings: [community/contributing.md](community/contributing.md). Using AI tools? Read the [AI policy](AI_POLICY.md).
 - Discussion: [Discord](https://discord.gg/7emZPWAjHf) (by application) or [ompi@aidisclosures.org](mailto:ompi@aidisclosures.org).
 
 ## Governance
 
-Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.md](GOVERNANCE.md): lazy consensus among maintainers, simple-majority TSG votes for unresolved questions, two-thirds for breaking changes. Contributions use a DCO sign-off. OMP moves to the Agentic AI Foundation by the end of 2027; the AI Disclosures Project / CS&S stewards it until then. How the initiative got here: [docs/history.md](docs/history.md).
+Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.md](GOVERNANCE.md): lazy consensus among maintainers, simple-majority TSG votes for unresolved questions, two-thirds for breaking changes. Contributions use a DCO sign-off. OMP moves to the Agentic AI Foundation by the end of 2027; the AI Disclosures Project / CS&S stewards it until then. How the initiative got here: [community/history.md](community/history.md).
 
 ## License
 
@@ -159,7 +172,7 @@ Decisions go through a Technical Steering Group under the rules in [GOVERNANCE.m
 
 <p align="center">
   <sub><b>Project</b></sub><br>
-  <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> · <a href="#implementations"><strong>Implementations</strong></a> · <a href="docs/contributing.md"><strong>Contribute</strong></a> · <a href="background/"><strong>Background</strong></a>
+  <a href="https://openmemoryprotocol.org"><strong>Site</strong></a> · <a href="#implementations"><strong>Implementations</strong></a> · <a href="community/contributing.md"><strong>Contribute</strong></a> · <a href="background/"><strong>Background</strong></a>
 </p>
 
 <p align="center">
