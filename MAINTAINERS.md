@@ -11,6 +11,7 @@ The core contributors at the [December 21, 2026 working session](meetings/2026-1
 | Vasilije1990 | Vasilije Markovic | Cognee |
 | onlydole | Taylor Dolezal | Dosu |
 | SrulyRosenblat | Sruly Rosenblat | AI Disclosures Project |
+| sivaragavan | Siva Ragavan | Pinecone |
 
 ## Technical Steering Group (interim)
 
