@@ -8,10 +8,12 @@ The core contributors at the [December 21, 2026 working session](meetings/2026-1
 
 | GitHub | Name | Organization |
 |---|---|---|
-| Vasilije1990 | Vasilije Markovic | Cognee |
-| onlydole | Taylor Dolezal | Dosu |
-| SrulyRosenblat | Sruly Rosenblat | AI Disclosures Project |
+| duncan | Duncan Davidson | Independent |
 | mishamake | Misha Sulpovar | PromptOwl |
+| onlydole | Taylor Dolezal | Dosu |
+| sivaragavan | Siva Ragavan | Pinecone |
+| SrulyRosenblat | Sruly Rosenblat | AI Disclosures Project |
+| Vasilije1990 | Vasilije Markovic | Cognee |
 
 ## Technical Steering Group (interim)
 
